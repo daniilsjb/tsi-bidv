@@ -1,0 +1,28 @@
+# Print and Digital Borrowing at The Seattle Public Library
+
+This repository contains the data pipeline and analysis of book borrowing at The Seattle Public Library across print books, e-books, and e-audiobooks. The work was done for the Business Intelligence and Data Visualization course of the master's program in Data Analytics and Artificial Intelligence at Transport and Telecommunication Institute.
+
+## Data
+
+The main source is the City of Seattle's [Checkouts by Title](https://data.seattle.gov/Community/Checkouts-by-Title/tmmm-ytt6) (public domain): monthly checkouts per title at The Seattle Public Library since 2005, totaling about 52 million rows. The scripts query its API and aggregate the records on the server where possible to avoid downloading the entire dataset.
+
+## Setup
+
+Requires Python 3.14.
+
+```sh
+python3.14 -m venv .venv
+.venv/bin/pip install -e . --group dev
+```
+
+On Windows, use `py -3.14 -m venv .venv` and `.venv\Scripts\...` instead of `.venv/bin/...`.
+
+## Steps
+
+Run the scripts in `scripts/` in order with `.venv/bin/python`.
+
+| Script                                 | What it does                                         |
+| -------------------------------------- | ---------------------------------------------------- |
+| `01_aggregate_by_year_materialtype.py` | Total checkouts by year and material type since 2016 |
+
+Setting the optional `SOCRATA_APP_TOKEN` environment variable raises the API's rate limits.

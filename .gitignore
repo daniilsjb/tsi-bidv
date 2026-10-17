@@ -1,0 +1,7 @@
+# Downloads
+data/raw/
+
+# Python
+.venv/
+__pycache__/
+*.egg-info/

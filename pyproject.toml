@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=84"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tsi-bidv"
+version = "0.1.0"
+description = "Seattle Public Library checkouts: data pipeline and analysis"
+requires-python = ">=3.14"
+dependencies = [
+    "pandas==3.0.6",
+    "pyarrow==26.0.0",
+    "requests==2.34.2",
+]
+
+[dependency-groups]
+dev = ["ruff==0.17.6"]
+
+[tool.setuptools]
+packages = ["spl"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
