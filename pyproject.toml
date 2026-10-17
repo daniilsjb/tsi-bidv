@@ -15,6 +15,13 @@ dependencies = [
 
 [dependency-groups]
 dev = ["ruff==0.17.6"]
+notebooks = [
+    "altair==6.3.0",
+    "ipykernel==7.4.0",
+    "jupytext==1.19.8",
+    "nbconvert==7.17.2",
+    "vl-convert-python==1.9.0.post1",
+]
 
 [tool.setuptools]
 packages = ["spl"]
@@ -22,6 +29,10 @@ packages = ["spl"]
 [tool.ruff]
 line-length = 120
 target-version = "py314"
+extend-exclude = ["*.ipynb"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP"]
+
+[tool.jupytext]
+formats = "ipynb,py:percent"

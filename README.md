@@ -12,7 +12,7 @@ Requires Python 3.14.
 
 ```sh
 python3.14 -m venv .venv
-.venv/bin/pip install -e . --group dev
+.venv/bin/pip install -e . --group dev --group notebooks
 ```
 
 On Windows, use `py -3.14 -m venv .venv` and `.venv\Scripts\...` instead of `.venv/bin/...`.
@@ -27,3 +27,11 @@ Run the scripts in `scripts/` in order with `.venv/bin/python`.
 | `02_download_title_rows.py --months 10` | Every October title row for print books, e-books, and e-audiobooks, 2016-2025 |
 
 Setting the optional `SOCRATA_APP_TOKEN` environment variable raises the API's rate limits.
+
+## Notebooks
+
+The notebooks in `notebooks/` are paired with percent-format scripts by [Jupytext](https://jupytext.readthedocs.io/), so either file can be edited.
+
+| Notebook                 | What it covers                                                                 |
+| ------------------------ | ------------------------------------------------------------------------------ |
+| `01_initial_exploration` | A first look at the downloads: material types, missing values, and text fields |
