@@ -21,8 +21,9 @@ On Windows, use `py -3.14 -m venv .venv` and `.venv\Scripts\...` instead of `.ve
 
 Run the scripts in `scripts/` in order with `.venv/bin/python`.
 
-| Script                                 | What it does                                         |
-| -------------------------------------- | ---------------------------------------------------- |
-| `01_aggregate_by_year_materialtype.py` | Total checkouts by year and material type since 2016 |
+| Script                                  | What it does                                                                  |
+| --------------------------------------- | ----------------------------------------------------------------------------- |
+| `01_aggregate_by_year_materialtype.py`  | Total checkouts by year and material type since 2016                          |
+| `02_download_title_rows.py --months 10` | Every October title row for print books, e-books, and e-audiobooks, 2016-2025 |
 
 Setting the optional `SOCRATA_APP_TOKEN` environment variable raises the API's rate limits.
