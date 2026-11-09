@@ -58,6 +58,7 @@ Setting the optional `SOCRATA_APP_TOKEN` environment variable raises the API's r
 
 The notebooks in `notebooks/` are paired with percent-format scripts by [Jupytext](https://jupytext.readthedocs.io/), so either file can be edited.
 
-| Notebook                 | What it covers                                                                 |
-| ------------------------ | ------------------------------------------------------------------------------ |
-| `01_initial_exploration` | A first look at the downloads: material types, missing values, and text fields |
+| Notebook                 | What it covers                                                                               |
+| ------------------------ | -------------------------------------------------------------------------------------------- |
+| `01_initial_exploration` | A first look at the downloads: material types, missing values, and text fields               |
+| `02_data_quality`        | Checks against published figures: spellings, October, renewals, spending, and unusual months |
