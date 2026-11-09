@@ -2,6 +2,15 @@
 
 This repository contains the data pipeline and analysis of book borrowing at The Seattle Public Library across print books, e-books, and e-audiobooks. The work was done for the Business Intelligence and Data Visualization course of the master's program in Data Analytics and Artificial Intelligence at Transport and Telecommunication Institute.
 
+## Questions
+
+The library levy that Seattle voters approved in August 2026 funds the library's collections from 2027 to 2033. The analysis takes the view of the library's collections management, which has to decide how to split that budget across print books, e-books, and e-audiobooks, and which rules for digital access should come with the split. It asks four questions:
+
+1. How has demand shifted across print books, e-books, and e-audiobooks?
+2. What does each format cost per checkout, compared with its price per copy?
+3. How concentrated is digital demand?
+4. What would current trends cost by 2033, compared with the levy?
+
 ## Data
 
 The main source is the City of Seattle's [Checkouts by Title](https://data.seattle.gov/Community/Checkouts-by-Title/tmmm-ytt6) (public domain): monthly checkouts per title at The Seattle Public Library since 2005, totaling about 52 million rows. The scripts query its API and aggregate the records on the server where possible to avoid downloading the entire dataset.
