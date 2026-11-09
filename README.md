@@ -15,6 +15,14 @@ The library levy that Seattle voters approved in August 2026 funds the library's
 
 The main source is the City of Seattle's [Checkouts by Title](https://data.seattle.gov/Community/Checkouts-by-Title/tmmm-ytt6) (public domain): monthly checkouts per title at The Seattle Public Library since 2005, totaling about 52 million rows. The scripts query its API and aggregate the records on the server where possible to avoid downloading the entire dataset.
 
+The following are other sources of data used in this analysis:
+
+| Source                                                                | What it gives                                     |
+| --------------------------------------------------------------------- | ------------------------------------------------- |
+| [Checkouts By Title (Physical Items)][physical-log] (City of Seattle) | One row per physical checkout, excluding renewals |
+
+[physical-log]: <https://data.seattle.gov/Community/Checkouts-By-Title-Physical-Items-/5src-czff>
+
 ## Setup
 
 Requires Python 3.14.
@@ -34,6 +42,8 @@ Run the scripts in `scripts/` in order with `.venv/bin/python`.
 | --------------------------------------- | ----------------------------------------------------------------------------- |
 | `01_aggregate_by_year_materialtype.py`  | Total checkouts by year and material type since 2016                          |
 | `02_download_title_rows.py --months 10` | Every October title row for print books, e-books, and e-audiobooks, 2016-2025 |
+| `03_aggregate_by_month.py`              | Total checkouts by month, vendor, usage class, and material type since 2016   |
+| `04_physical_log_counts.py`             | Physical checkouts per year from the physical checkout log                    |
 
 Setting the optional `SOCRATA_APP_TOKEN` environment variable raises the API's rate limits.
 

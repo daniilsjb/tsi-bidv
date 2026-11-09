@@ -8,7 +8,7 @@ import requests
 from requests.adapters import HTTPAdapter, Retry
 
 DATASET_ID = "tmmm-ytt6"  # Checkouts by Title: monthly checkouts per title
-ENDPOINT = f"https://data.seattle.gov/resource/{DATASET_ID}.csv"
+PHYSICAL_LOG_ID = "5src-czff"  # Checkouts By Title (Physical Items): one row per physical checkout
 
 # An optional app token raises the API's rate limits.
 APP_TOKEN = os.environ.get("SOCRATA_APP_TOKEN")
@@ -32,12 +32,13 @@ def _session() -> requests.Session:
 SESSION = _session()
 
 
-def soql_csv(params: dict[str, str | int]) -> pd.DataFrame:
+def soql_csv(params: dict[str, str | int], dataset_id: str = DATASET_ID) -> pd.DataFrame:
     """Run one SoQL query and return the result with every column as a string.
 
     Reading strings keeps values such as "[2000]" in publicationyear exactly as published.
     """
-    response = SESSION.get(ENDPOINT, params=params, timeout=TIMEOUT_S)
+    endpoint = f"https://data.seattle.gov/resource/{dataset_id}.csv"
+    response = SESSION.get(endpoint, params=params, timeout=TIMEOUT_S)
     response.raise_for_status()
 
     return pd.read_csv(io.StringIO(response.text), dtype=str, keep_default_na=False, na_values=[""])
