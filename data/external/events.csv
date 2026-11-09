@@ -1,0 +1,8 @@
+event_id,start,end,label,description,source_id,location
+covid_closure,2020-03-14,,COVID-19 closures,"SPL closed its facilities on March 14, 2020, and they stayed mostly closed to the public through the end of 2020.",spl_levy_report_2020,p2
+curbside_pickup,2020-08,,Curbside pickup begins,"Returns resumed at select locations in July 2020, and no-contact curbside pickup launched in August 2020.",spl_levy_report_2020,p4
+digital_holds_limit,2024-03-19,,Digital holds limit cut,"The maximum number of holds on e-books and e-audiobooks dropped from 25 to 10.",spl_blog_holds_2024,
+cyberattack,2024-05,,Cyberattack,"A ransomware attack in late May 2024 took e-books offline for almost three weeks and paused new digital purchases for two months.",spl_levy_report_2024,p4 and p10
+levy_vote,2026-08-04,,Levy vote,"The 2026 Library Levy was on the 4 August 2026 ballot. A City Council release on 5 August thanked voters for their strong support.",seattle_council_levy_2026,title
+ils_migration,2026-09-06,2026-10,Library system migration,"Catalogue data frozen from 6 p.m. on 6 September 2026; the new system was expected to be complete in early October.",spl_blog_ils_2026,
+dataset_last_refresh,2026-09-06,,Last data refresh,"Last update of the Checkouts by Title dataset (rowsUpdatedAt in the dataset metadata, checked 9 November 2026).",socrata_checkouts_metadata,rowsUpdatedAt

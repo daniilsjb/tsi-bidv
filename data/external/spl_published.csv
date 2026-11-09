@@ -1,0 +1,42 @@
+period,metric,value,unit,source_id,location,quote
+2023,checkouts_print,4700000,checkouts,spl_summary_2023,p1,Physical circulation: Print 4.7 million
+2023,checkouts_physical_media,1200000,checkouts,spl_summary_2023,p1,"Media (CDs, DVDs, audiobooks) 1.2 million"
+2023,checkouts_physical_total,6000000,checkouts,spl_summary_2023,p1,Total physical circulation 6 million
+2023,checkouts_digital_books,5500000,checkouts,spl_summary_2023,p1,E-books and e-audiobooks 5.5 million
+2023,checkouts_digital_total,7400000,checkouts,spl_summary_2023,p1,Total digital circulation 7.4 million (17% increase)
+2023,checkouts_total,13400000,checkouts,spl_summary_2023,p1,Total circulation 13.4 million (8% increase)
+2023,holds_physical,2400000,holds,spl_summary_2023,p1,Physical holds placed 2.4 million
+2023,holds_digital,3100000,holds,spl_summary_2023,p1,Digital holds placed 3.1 million (16% increase)
+2023,collection_physical,1800000,items,spl_summary_2023,p1,Total physical collection 1.8 million
+2023,collection_digital,995000,items,spl_summary_2023,p1,"Digital collection 995,000"
+2023,borrowers_physical,124000,people,spl_summary_2023,p1,"Number of borrowers (of physical materials) 124,000"
+2023,borrowers_digital,175000,people,spl_summary_2023,p1,"Number of borrowers (of digital materials) 175,000"
+2023,budget_books_materials,10700000,USD,spl_summary_2023,p1,Books and materials $10.7 million
+2023,budget_operating_total,93900000,USD,spl_summary_2023,p1,Total operating budget $93.9 million
+2023,overdrive_holds_spend,3000000,USD,spl_levy_report_2024,p10,"the Library spent almost $3 million on high-demand titles, or 62% of our OverDrive spending"
+2023,overdrive_holds_share,0.62,share,spl_levy_report_2024,p10,"the Library spent almost $3 million on high-demand titles, or 62% of our OverDrive spending"
+2024,overdrive_holds_spend,2400000,USD,spl_levy_report_2024,p10,"The Library spent $2.4 million in 2024 to fulfill holds placed on popular titles, which represented about 50% of total OverDrive spending"
+2024,overdrive_holds_share,0.50,share,spl_levy_report_2024,p10,"The Library spent $2.4 million in 2024 to fulfill holds placed on popular titles, which represented about 50% of total OverDrive spending"
+2024,checkouts_total,10800000,checkouts,spl_levy_report_2024,p10,total checkouts declined by about 19% from 13.4 million in 2023 to 10.8 million in 2024
+2024,checkouts_e_materials,6300000,checkouts,spl_levy_report_2024,p10,"E-materials — including e-books, e-audiobooks, streaming services, and digital Special Collections — accounted for 6.3 million (58%) of total checkouts."
+2024,checkouts_digital_books,5400000,checkouts,spl_levy_report_2024,p10,annual checkouts of e-books and e-audiobooks have grown from one million to 5.4 million in 2024
+2024,borrowers_digital_books,188500,people,spl_levy_report_2024,p10,"The number of Library patrons checking out e-books and e-audiobooks increased by 8% in 2024, from 175,000 to over 188,500"
+2024,levy_collections_funding,6200000,USD,spl_levy_report_2024,p9,"In 2024, the 2019 Levy funded $6.2 million, or 47% of our 2024 Collections spending, including $4.8 million for books and materials."
+2024,levy_collections_share,0.47,share,spl_levy_report_2024,p9,"In 2024, the 2019 Levy funded $6.2 million, or 47% of our 2024 Collections spending, including $4.8 million for books and materials."
+2024,levy_books_materials,4800000,USD,spl_levy_report_2024,p9,"In 2024, the 2019 Levy funded $6.2 million, or 47% of our 2024 Collections spending, including $4.8 million for books and materials."
+2021,eaudiobook_share_of_digital_books,0.37,share,spl_blog_audio_2026,,"In 2021, e-audiobooks made up 37% of digital book checkouts."
+2025,eaudiobook_share_of_digital_books,0.49,share,spl_blog_audio_2026,,That share grew to 49% in 2025.
+2025,checkouts_digital_books,6100000,checkouts,spl_blog_audio_2026,,"Last year, our patrons checked out 6.1 million copies of digital books, compared to 4.3 million copies of print books."
+2025,checkouts_print,4300000,checkouts,spl_blog_audio_2026,,"Last year, our patrons checked out 6.1 million copies of digital books, compared to 4.3 million copies of print books."
+2026-06,collection_ebook_copies,555000,copies,spl_blog_audio_2026,,"We now have a collection of close to 1.1 million copies of digital books, including 555,000 e-books and 483,000 e-audiobooks."
+2026-06,collection_eaudiobook_copies,483000,copies,spl_blog_audio_2026,,"We now have a collection of close to 1.1 million copies of digital books, including 555,000 e-books and 483,000 e-audiobooks."
+2026-06,example_print_price,12.40,USD per copy,spl_blog_audio_2026,table for Theo of Golden,Print book 750 $12.40 per copy
+2026-06,example_ebook_price,59.99,USD per 24-month licence,spl_blog_audio_2026,table for Theo of Golden,"E-book 1,900 $59.99 for a 24-month license, one user at a time"
+2026-06,example_eaudiobook_price,89.99,USD per 24-month licence,spl_blog_audio_2026,table for Theo of Golden,"E-audiobook 2,700 $89.99, 24-month license, one user at a time"
+2026-06,example_print_holds,750,holds,spl_blog_audio_2026,table for Theo of Golden (holds as of 6-26-26),Print book 750 $12.40 per copy
+2026-06,example_ebook_holds,1900,holds,spl_blog_audio_2026,table for Theo of Golden (holds as of 6-26-26),"E-book 1,900 $59.99 for a 24-month license, one user at a time"
+2026-06,example_eaudiobook_holds,2700,holds,spl_blog_audio_2026,table for Theo of Golden (holds as of 6-26-26),"E-audiobook 2,700 $89.99, 24-month license, one user at a time"
+2026,ebook_price_multiple_low,3,times print price,spl_blog_audio_2026,,"public libraries are charged 3 to 5 times more for an e-book as for its physical counterpart."
+2026,ebook_price_multiple_high,5,times print price,spl_blog_audio_2026,,"public libraries are charged 3 to 5 times more for an e-book as for its physical counterpart."
+2027-2033,levy_total,480000000,USD,spl_levy_factsheet_2026,p1,The 2026 Library Levy proposes a $480 million investment to continue supplementary funding for Seattle libraries over seven years (2027-2033).
+2027-2033,levy_collections,69400000,USD,spl_levy_factsheet_2026,p1,Collections: $69.4 million

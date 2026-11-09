@@ -21,6 +21,9 @@ The following are other sources of data used in this analysis:
 | ---------------------------------------------------------------------------------------- | ------------------------------------------------- |
 | [Checkouts By Title (Physical Items)][physical-log] (City of Seattle)                    | One row per physical checkout, excluding renewals |
 | [Public Libraries Survey][pls] (Institute of Museum and Library Services), FY2016-FY2024 | Yearly print and electronic materials spending    |
+| The Seattle Public Library's reports, fact sheets, and blog posts                        | Published totals, spending, prices, and dates     |
+
+Figures from the library's publications are entered by hand in `data/external/`, each with its source and a verbatim quote.
 
 [physical-log]: <https://data.seattle.gov/Community/Checkouts-By-Title-Physical-Items-/5src-czff>
 [pls]: <https://www.imls.gov/research-evaluation/surveys/public-libraries-survey-pls>
