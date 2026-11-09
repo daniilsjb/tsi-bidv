@@ -43,13 +43,14 @@ On Windows, use `py -3.14 -m venv .venv` and `.venv\Scripts\...` instead of `.ve
 
 Run the scripts in `scripts/` in order with `.venv/bin/python`.
 
-| Script                                  | What it does                                                                  |
-| --------------------------------------- | ----------------------------------------------------------------------------- |
-| `01_aggregate_by_year_materialtype.py`  | Total checkouts by year and material type since 2016                          |
-| `02_download_title_rows.py --months 10` | Every October title row for print books, e-books, and e-audiobooks, 2016-2025 |
-| `03_aggregate_by_month.py`              | Total checkouts by month, vendor, usage class, and material type since 2016   |
-| `04_physical_log_counts.py`             | Physical checkouts per year from the physical checkout log                    |
-| `05_federal_survey.py`                  | Seattle's rows from the Public Libraries Survey                               |
+| Script                                  | What it does                                                                                     |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `01_aggregate_by_year_materialtype.py`  | Total checkouts by year and material type since 2016                                             |
+| `02_download_title_rows.py --months 10` | Every October title row for print books, e-books, and e-audiobooks, 2016-2025                    |
+| `03_aggregate_by_month.py`              | Total checkouts by month, vendor, usage class, and material type since 2016                      |
+| `04_physical_log_counts.py`             | Physical checkouts per year from the physical checkout log                                       |
+| `05_federal_survey.py`                  | Seattle's rows from the Public Libraries Survey                                                  |
+| `06_clean_book_checkouts.py`            | Cleaned monthly checkouts of print books, e-books, and e-audiobooks, January 2016 to August 2026 |
 
 Setting the optional `SOCRATA_APP_TOKEN` environment variable raises the API's rate limits.
 
