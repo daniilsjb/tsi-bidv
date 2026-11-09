@@ -17,11 +17,13 @@ The main source is the City of Seattle's [Checkouts by Title](https://data.seatt
 
 The following are other sources of data used in this analysis:
 
-| Source                                                                | What it gives                                     |
-| --------------------------------------------------------------------- | ------------------------------------------------- |
-| [Checkouts By Title (Physical Items)][physical-log] (City of Seattle) | One row per physical checkout, excluding renewals |
+| Source                                                                                   | What it gives                                     |
+| ---------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| [Checkouts By Title (Physical Items)][physical-log] (City of Seattle)                    | One row per physical checkout, excluding renewals |
+| [Public Libraries Survey][pls] (Institute of Museum and Library Services), FY2016-FY2024 | Yearly print and electronic materials spending    |
 
 [physical-log]: <https://data.seattle.gov/Community/Checkouts-By-Title-Physical-Items-/5src-czff>
+[pls]: <https://www.imls.gov/research-evaluation/surveys/public-libraries-survey-pls>
 
 ## Setup
 
@@ -44,6 +46,7 @@ Run the scripts in `scripts/` in order with `.venv/bin/python`.
 | `02_download_title_rows.py --months 10` | Every October title row for print books, e-books, and e-audiobooks, 2016-2025 |
 | `03_aggregate_by_month.py`              | Total checkouts by month, vendor, usage class, and material type since 2016   |
 | `04_physical_log_counts.py`             | Physical checkouts per year from the physical checkout log                    |
+| `05_federal_survey.py`                  | Seattle's rows from the Public Libraries Survey                               |
 
 Setting the optional `SOCRATA_APP_TOKEN` environment variable raises the API's rate limits.
 
