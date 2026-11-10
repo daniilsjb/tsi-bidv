@@ -54,6 +54,7 @@ Run the scripts in `scripts/` in order with `.venv/bin/python`.
 | `07_q1_demand.py`                       | Question 1: yearly checkouts, 12-month totals, and growth by format                              |
 | `08_q2_cost.py`                         | Question 2: cost per checkout and price per copy, digital against print                          |
 | `09_q3_concentration.py`                | Question 3: how much of each format's borrowing goes to its most borrowed titles                 |
+| `10_q4_scenarios.py`                    | Question 4: spending to 2033 under three scenarios, against the levy                             |
 
 Setting the optional `SOCRATA_APP_TOKEN` environment variable raises the API's rate limits.
 
@@ -68,3 +69,4 @@ The notebooks in `notebooks/` are paired with percent-format scripts by [Jupytex
 | `03_demand`              | Question 1: how demand shifted across formats, and how to chart it                           |
 | `04_cost`                | Question 2: cost per checkout and price per copy, and how to chart them                      |
 | `05_concentration`       | Question 3: how concentrated demand is, and how to chart it                                  |
+| `06_scenarios`           | Question 4: spending to 2033 against the levy, and how to chart it                           |

@@ -1,0 +1,10 @@
+scenario,format,growth_rate,cost_per_checkout,checkouts_2025
+Low,Print,-0.04,1.17,2691032
+Low,E-book,0.007,0.88,3113180
+Low,E-audiobook,0.05,0.88,2963016
+Central,Print,-0.04,1.17,2691032
+Central,E-book,0.014,0.88,3113180
+Central,E-audiobook,0.099,0.88,2963016
+High,Print,-0.042,1.17,2691032
+High,E-book,0.038,0.88,3113180
+High,E-audiobook,0.155,0.88,2963016
