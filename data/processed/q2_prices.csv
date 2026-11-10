@@ -1,0 +1,4 @@
+format,price,unit,holds,multiple_of_print
+Print,12.4,"per copy, kept",750.0,1.0
+E-book,59.99,"per 24-month license, one reader at a time",1900.0,4.837903225806452
+E-audiobook,89.99,"per 24-month license, one reader at a time",2700.0,7.257258064516129

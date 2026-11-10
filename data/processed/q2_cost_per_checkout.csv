@@ -1,0 +1,22 @@
+year,measure,spend,checkouts,kind,cost_per_checkout
+2023,"Digital books, OverDrive spending",4838709.677419355,5476658.0,estimate,0.8835150336974401
+2024,"Digital books, OverDrive spending",4800000.0,5366644.0,estimate,0.8944137155361899
+2016,"Digital books, all electronic spending (upper bound)",3706724.0,2022736.0,upper bound,1.832529801219734
+2017,"Digital books, all electronic spending (upper bound)",3748872.0,2309086.0,upper bound,1.6235306956951798
+2018,"Digital books, all electronic spending (upper bound)",3851088.0,2843657.0,upper bound,1.3542730364456754
+2019,"Digital books, all electronic spending (upper bound)",4404735.0,3407322.0,upper bound,1.2927263698587923
+2020,"Digital books, all electronic spending (upper bound)",6225290.0,4307586.0,upper bound,1.4451922724235802
+2021,"Digital books, all electronic spending (upper bound)",5489450.0,4393189.0,upper bound,1.2495364984297284
+2022,"Digital books, all electronic spending (upper bound)",5760537.0,4691368.0,upper bound,1.2279013285677014
+2023,"Digital books, all electronic spending (upper bound)",6416791.0,5476658.0,upper bound,1.1716618054295156
+2024,"Digital books, all electronic spending (upper bound)",6784184.0,5366644.0,upper bound,1.2641390038169105
+2023,"Print, per checkout including renewals",3422406.0,4700000.0,estimate,0.7281714893617022
+2016,"Print, per first checkout",3551557.0,3892986.0,estimate,0.9122963709604915
+2017,"Print, per first checkout",3685758.0,3971593.0,estimate,0.9280301380327742
+2018,"Print, per first checkout",4033255.0,3987569.0,estimate,1.011457105820614
+2019,"Print, per first checkout",3933675.0,3931688.0,estimate,1.0005053808949236
+2020,"Print, per first checkout",2985848.0,1241999.0,estimate,2.4040663478795072
+2021,"Print, per first checkout",2995672.0,2266438.0,estimate,1.3217533415871072
+2022,"Print, per first checkout",3364266.0,2877911.0,estimate,1.1689958445553041
+2023,"Print, per first checkout",3422406.0,2921746.0,estimate,1.17135644234646
+2024,"Print, per first checkout",3203165.0,2311037.0,estimate,1.3860293019973284

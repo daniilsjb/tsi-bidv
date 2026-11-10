@@ -19,6 +19,9 @@ FORMAT_COLORS = {
     "E-audiobook": "#1baf7a",
 }
 
+# E-books and e-audiobooks combined. Too similar to e-book orange, don't use them together.
+DIGITAL = "#e87ba4"
+
 # Axis labels in thousands: 250000 -> 250K.
 K_LABELS = "datum.value === 0 ? '0' : format(datum.value / 1000, '.0f') + 'K'"
 

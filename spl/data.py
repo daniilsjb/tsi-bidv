@@ -28,6 +28,11 @@ def published() -> pd.Series:
     return figures.set_index(["period", "metric"])["value"]
 
 
+def survey() -> pd.DataFrame:
+    """Seattle's Public Libraries Survey rows, indexed by fiscal year (the calendar year)."""
+    return pd.read_csv(PROCESSED_DIR / "pls_seattle.csv").set_index("fiscal_year")
+
+
 def cagr(start: float, end: float, years: float) -> float:
     """Compound annual growth rate."""
     return (end / start) ** (1 / years) - 1
