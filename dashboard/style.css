@@ -26,3 +26,14 @@ section { background: var(--surface); border: 1px solid var(--line); border-radi
 .vega-embed { display: flex !important; flex-direction: column-reverse; }
 .vega-bindings { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 4px 0 14px; font-size: 13px; color: var(--ink2); }
 .vega-bind input[type=range] { width: 150px; accent-color: var(--ink2); vertical-align: middle; }
+
+details { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 14px; overflow-x: auto; }
+summary { cursor: pointer; font-weight: 500; color: var(--ink2); }
+summary:hover { color: var(--ink); }
+table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; margin-top: 10px; }
+caption { text-align: left; font-size: 13px; font-weight: 600; color: var(--ink); padding: 8px 0 6px; }
+th, td { padding: 4px 10px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+
+footer { color: var(--ink2); font-size: 13px; margin-top: 28px; }
+footer ul { padding-left: 18px; }
