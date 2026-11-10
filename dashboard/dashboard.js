@@ -1,19 +1,25 @@
 // Draws the charts in the reader's light or dark setting, and runs the two interactive panels.
 // SPECS, DARK, SCENARIO, and MONTHLY are written into the page by the build script.
 
-const isDark = matchMedia("(prefers-color-scheme: dark)").matches;
+const isDark = () => matchMedia("(prefers-color-scheme: dark)").matches;
 
 // In dark mode, every light color in a spec is swapped for its dark equivalent, in one pass.
 function themed(spec) {
-  if (!isDark) return spec;
+  if (!isDark()) return spec;
   return JSON.parse(JSON.stringify(spec).replace(/#[0-9a-f]{6}\b/gi, color => DARK[color.toLowerCase()] || color));
 }
 
-const options = { renderer: "svg", actions: false, tooltip: { theme: isDark ? "dark" : "light" } };
 const views = {};
-const drawn = Object.entries(SPECS).map(([id, spec]) =>
-  vegaEmbed("#" + id, themed(spec), options).then(result => { views[id] = result.view; })
-);
+// The charts are set in the page's serif, so they wait for it: Vega measures labels as it draws them.
+const faces = ['12px "Source Serif 4"', 'italic 12px "Source Serif 4"'].map(face => document.fonts.load(face));
+const fontsReady = Promise.race([Promise.all(faces), new Promise(resolve => setTimeout(resolve, 3000))]).catch(() => {});
+
+function drawCharts() {
+  const options = { renderer: "svg", actions: false, tooltip: { theme: isDark() ? "dark" : "light" } };
+  return fontsReady.then(() => Promise.all(Object.entries(SPECS).map(([id, spec]) =>
+    vegaEmbed("#" + id, themed(spec), options).then(result => { views[id] = result.view; })
+  )));
+}
 
 // Panel 1: two slider handles on one track, over the chart's time axis. Months count from January 2016.
 const period = document.querySelector(".period");
@@ -94,13 +100,26 @@ function updateScenarioHeading() {
   scenarioHeading.textContent = `At these settings, ${spending} and uses ${use} of the extra levy money`;
 }
 
-updatePeriod();
-Promise.all(drawn).then(() => {
+// Panel 4's sliders, as Vega signals.
+const SCENARIO_SIGNALS = ["g_print", "g_ebook", "g_audio", "c_print", "c_digital"];
+
+// Panel 4's key sits between its sliders and its chart, inside the chart's container, which each drawing empties.
+const scenarioKey = document.querySelector("#scenario-key");
+
+function placeKey() {
+  const chart = document.querySelector("#scenario");
+  chart.insertBefore(scenarioKey, chart.querySelector(".vega-bindings"));
+}
+
+// Once the charts are drawn: line up the slider, place the key, and connect the headings to the controls.
+function connect() {
+  placeKey();
   updatePeriod();
   alignPeriod();
   views.demand.addResizeListener(alignPeriod);
-  for (const name of ["g_print", "g_ebook", "g_audio", "c_print", "c_digital"]) {
-    views.scenario.addSignalListener(name, updateScenarioHeading);
-  }
+  for (const name of SCENARIO_SIGNALS) views.scenario.addSignalListener(name, updateScenarioHeading);
   updateScenarioHeading();
-});
+}
+
+updatePeriod();
+drawCharts().then(connect);

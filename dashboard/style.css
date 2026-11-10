@@ -1,119 +1,306 @@
+/* The well-set book: ink on laid paper, one oxblood accent, a serif throughout, hairline rules, chapters for panels. */
 :root {
   color-scheme: light;
-  --page: #f9f9f7;
-  --surface: #fcfcfb;
-  --ink: #0b0b0b;
-  --ink2: #52514e;
-  --ink3: #6f6e69;  /* the faintest text that still meets 4.5:1 */
-  --line: #e1e0d9;
-  --link: #1c5cab;
+  --paper: #f5efe3;
+  --paper-deep: #ede5d4;  /* the popovers and the open data tables, one shade into the page */
+  --ink: #1f1a14;
+  --ink2: #4d453a;
+  --ink3: #6e6455;  /* the faintest text, 5.1:1 on the paper */
+  --rule: #d6cab3;
+  --rule-strong: #1f1a14;
+  --accent: #8a1c2b;  /* oxblood: chapter numerals, links, the chosen months, e-audiobooks in the charts */
+  --accent-soft: rgb(138 28 43 / 0.08);
+  --serif: "Source Serif 4", "Source Serif Pro", Georgia, serif;
+  --display: "EB Garamond", "Garamond", Georgia, serif;
 }
 
-/* Follows the reader's system setting; the chart colors are swapped by the page's script. */
+/* Dark pages, following the reader's system setting. */
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --page: #121211;
-    --surface: #1a1a19;
-    --ink: #f0efec;
-    --ink2: #c3c2b7;
-    --ink3: #96958c;
-    --line: #33332f;
-    --link: #7fb0f0;
+    --paper: #16130f;
+    --paper-deep: #1f1b16;
+    --ink: #ede5d6;
+    --ink2: #c6bba8;
+    --ink3: #9d9180;
+    --rule: #3a3329;
+    --rule-strong: #b8ad9a;
+    --accent: #e0838b;
+    --accent-soft: rgb(224 131 139 / 0.1);
   }
 }
 
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
-main { max-width: 1280px; margin: 0 auto; padding: 28px 16px 48px; }
-h1 { font-size: 26px; line-height: 1.2; font-weight: 650; margin: 0 0 8px; text-wrap: balance; }
-h2 { font-size: 14px; font-weight: 600; color: var(--ink2); margin: 0 0 10px; }
-h3 { font-size: 19px; line-height: 1.3; font-weight: 600; margin: 0 0 12px; text-wrap: balance; }
-p { margin: 0; }
-a { color: var(--link); }
-
-/* The title and the introduction, with the author and the disclaimer beside them on wide screens. */
-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 32px; }
-.lede { color: var(--ink2); max-width: 85ch; text-wrap: pretty; }
-.byline { display: flex; flex-direction: column; align-items: flex-end; align-self: stretch; margin-top: 6px; text-align: right; font-size: 14px; color: var(--ink2); }
-.byline .disclaimer { margin-top: auto; padding-top: 10px; font-size: 13px; color: var(--ink3); }  /* at the bottom, level with the introduction's last line */
-@media (max-width: 1100px) {
-  header { flex-direction: column; gap: 14px; }
-  /* The author on the left and the disclaimer on the right, level with the email; the disclaimer wraps below when the row is too narrow. */
-  .byline { flex-direction: row; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 6px 24px; margin-top: 0; text-align: left; }
-  .byline .disclaimer { margin-top: 0; padding-top: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 18px/1.6 var(--serif);
+  font-optical-sizing: auto;
+  font-variant-numeric: oldstyle-nums proportional-nums;
+  font-kerning: normal;
+  text-rendering: optimizeLegibility;
 }
-.byline .author { font-weight: 650; color: var(--ink); }
-.byline a { color: inherit; text-decoration: none; }
-.byline a:hover { text-decoration: underline; }
+main { max-width: 1200px; margin: 0 auto; padding: 0 clamp(20px, 5vw, 72px) 56px; }
+p { margin: 0; }
+a { color: var(--accent); text-decoration-thickness: 0.06em; text-underline-offset: 0.18em; }
+a:hover { text-decoration-thickness: 0.12em; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
 
-/* The budget the dashboard informs, as a row of facts. */
-.context { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 24px 0 0; }
-.context div { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; }
-.context dt { font-size: 13px; color: var(--ink2); }
-.context dd { margin: 4px 0 0; font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+/* Small capitals, used for every label: the running head, the questions, the facts, and the disclosures. */
+.running-head, .byline .author, .context dt, h2 .q, summary, .colophon h2, .about dt, .vega-bind-name {
+  font-variant-caps: all-small-caps;
+  font-variant-numeric: lining-nums;
+  letter-spacing: 0.08em;
+}
 
-/* Info buttons beside the figures they qualify, and the dialogs they open. */
-.info { display: inline-grid; place-items: center; width: 16px; height: 16px; margin-left: 4px; padding: 0; vertical-align: 1px; border: 1.5px solid currentColor; border-radius: 50%; background: none; font: 700 10px/1 system-ui, sans-serif; color: var(--ink2); cursor: pointer; }
-.info:hover { color: var(--ink); }
-.about { width: min(440px, calc(100vw - 32px)); max-height: calc(100vh - 64px); padding: 16px 20px 20px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); box-shadow: 0 12px 40px rgb(0 0 0 / 0.18); }
-.about::backdrop { background: rgb(0 0 0 / 0.25); }
+/* ---------- The title page ---------- */
+.masthead { padding-top: 22px; }
+.running-head {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 6px 32px; flex-wrap: wrap;
+  padding-bottom: 9px; border-bottom: 1px solid var(--rule-strong);
+  font-size: 16px; color: var(--ink3); line-height: 1.3;
+}
+h1 {
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: clamp(42px, 6.4vw, 84px);
+  line-height: 0.98;
+  letter-spacing: -0.012em;
+  margin: clamp(40px, 7vw, 88px) 0 0;
+  max-width: 13em;
+  text-wrap: balance;
+}
+.h1-tail { display: block; font-style: italic; font-weight: 400; color: var(--accent); }
+.lede {
+  max-width: 34em;
+  margin-top: clamp(24px, 3.4vw, 40px);
+  font-size: clamp(19px, 1.7vw, 22px);
+  line-height: 1.55;
+  color: var(--ink2);
+  text-wrap: pretty;
+}
+.lede::first-line { font-variant-caps: small-caps; letter-spacing: 0.03em; color: var(--ink); }
+.byline { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 14px; margin-top: 22px; font-size: 17px; }
+.byline .author { color: var(--ink); font-size: 19px; }
+.byline .author::after { content: "\00B7"; margin-left: 14px; color: var(--ink3); }
+.byline .email { font-style: italic; }
+.byline .email a { color: var(--ink2); text-decoration: none; }
+.byline .email a:hover { color: var(--accent); text-decoration: underline; }
+.nowrap { white-space: nowrap; }
+.byline .disclaimer { flex-basis: 100%; margin-top: 4px; font-size: 15px; font-style: italic; color: var(--ink3); }
+
+/* ---------- The facts: a ruled table of four figures ---------- */
+.context {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: clamp(40px, 5vw, 64px) 0 0;
+  border-top: 3px double var(--rule-strong);
+  border-bottom: 1px solid var(--rule-strong);
+}
+.context div { display: flex; flex-direction: column-reverse; justify-content: flex-end; padding: 18px 20px 20px; position: relative; }
+/* The year on its own line, so every label breaks in the same place; the info button in the card's corner. */
+.context .when { display: block; }
+.context .info { position: absolute; top: 22px; right: 20px; margin: 0; }
+.context div + div { border-left: 1px solid var(--rule); }
+.context div:first-child { padding-left: 0; }
+.context dt { font-size: 15.5px; line-height: 1.35; color: var(--ink2); margin-top: 6px; }
+.context dd {
+  margin: 0; font-family: var(--display); font-size: clamp(38px, 4vw, 54px); line-height: 1; font-weight: 500;
+  font-variant-numeric: oldstyle-nums proportional-nums; color: var(--ink);
+}
+@media (max-width: 860px) {
+  .context { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .context div:nth-child(3) { border-left: 0; padding-left: 0; }
+  .context div:nth-child(n + 3) { border-top: 1px solid var(--rule); }
+}
+
+/* ---------- Chapters ---------- */
+.chapter { position: relative; margin-top: 8px; }
+.context + .chapter { margin-top: clamp(56px, 7vw, 96px); }
+h2 { margin: 0; font-weight: 400; }
+.num {
+  display: block;
+  font-family: var(--display); font-style: italic; font-weight: 400;
+  font-size: 92px; line-height: 0.8; color: var(--accent);
+  font-variant-numeric: oldstyle-nums;
+}
+.num .dot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+h2 .q { display: block; margin-top: 18px; font-size: 18px; line-height: 1.35; color: var(--ink2); }
+h3 {
+  font-family: var(--display); font-weight: 500;
+  font-size: clamp(27px, 2.9vw, 38px); line-height: 1.14; letter-spacing: -0.005em;
+  margin: 6px 0 38px; max-width: 30em; text-wrap: pretty;
+}
+/* On wide pages the numeral hangs beside the question and headline only, like a chapter opening; the slider,
+   charts, and tables below keep the full width. */
+@media (min-width: 900px) {
+  .chapter h2, .chapter h3 { padding-left: 120px; }
+  .num { position: absolute; left: 0; top: -6px; width: 96px; font-size: 128px; text-align: left; }
+  h2 .q { margin-top: 0; padding-top: 4px; }
+}
+
+.chart-title { font-style: italic; font-size: 17px; color: var(--ink); padding-left: 12px; }
+.chart { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+.chart.pair { grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 20px 40px; }
+.chart.pair > div + div { position: relative; }
+@media (min-width: 900px) {
+  .chart.pair > div + div::before { content: ""; position: absolute; left: -20px; top: 6px; bottom: 6px; border-left: 1px solid var(--rule); }
+}
+
+.asterism {
+  text-align: center; font-family: var(--display); font-size: 30px; line-height: 1; color: var(--accent);
+  margin: clamp(52px, 6vw, 84px) 0 clamp(44px, 5vw, 72px);
+}
+
+/* Panel 4's key (not .key, which Vega's tooltips use for their labels): the formats' swatches and the central scenario's tick. */
+.chart-key { display: flex; flex-wrap: wrap; gap: 6px 24px; padding-left: 12px; margin: 2px 0 6px; font-size: 15.5px; color: var(--ink2); }
+.chart-key span { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.chart-key i { display: inline-block; }
+.swatch { width: 12px; height: 12px; }
+.swatch.print { background: var(--print); }
+.swatch.ebook { background: var(--ebook); }
+.swatch.eaudiobook { background: var(--eaudiobook); }
+.chart-key .tick { width: 18px; height: 2px; background: var(--ink); }
+
+/* ---------- Info marks and their notes ---------- */
+/* The mark is drawn as a vector, so its ring stays sharp at any position on the line. */
+.info {
+  display: inline-block; width: 19px; height: 19px; margin-left: 5px; padding: 0; vertical-align: -2px;
+  border: 0; border-radius: 50%; background: none; color: var(--accent); cursor: pointer;
+}
+.info svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.info .ring { fill: none; stroke: currentColor; stroke-width: 1.2; transition: fill 120ms; }
+.info .glyph { fill: currentColor; }
+.info .stem { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
+h3 .info { vertical-align: 0.25em; }
+.info:hover .ring { fill: currentColor; }
+.info:hover .glyph { fill: var(--paper); }
+.info:hover .stem { stroke: var(--paper); }
+.about {
+  width: min(440px, calc(100vw - 32px)); max-height: calc(100vh - 64px); padding: 22px 26px 22px;
+  border: 1px solid var(--rule-strong); border-top-width: 3px; border-top-style: double; border-radius: 0;
+  background: var(--paper-deep); color: var(--ink); box-shadow: 0 18px 40px -12px rgb(40 25 10 / 0.35);
+}
+.about::backdrop { background: rgb(20 14 8 / 0.25); }
 @supports (position-area: bottom) {
-  .about { margin: 6px 0; inset: auto; position-area: bottom span-right; position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline; }
+  .about { margin: 8px 0; inset: auto; position-area: bottom span-right; position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline; }
   .about::backdrop { background: none; }
 }
-.close { position: absolute; top: 10px; right: 10px; width: 28px; height: 28px; border: 0; border-radius: 6px; background: none; font-size: 20px; line-height: 1; color: var(--ink2); cursor: pointer; }
-.close:hover { background: var(--line); color: var(--ink); }
-.about dl { margin: 0; font-size: 14px; line-height: 1.45; }
-.about dt { font-weight: 600; margin-top: 10px; }
-.about dt:first-child { margin-top: 0; padding-right: 28px; }
+.close {
+  position: absolute; top: 10px; right: 10px; width: 30px; height: 30px; border: 0; border-radius: 50%;
+  background: none; font: 22px/1 var(--display); color: var(--ink2); cursor: pointer;
+}
+.close:hover { background: var(--accent-soft); color: var(--accent); }
+.about dl { margin: 0; font-size: 16px; line-height: 1.5; }
+.about dt { font-size: 16px; color: var(--accent); margin-top: 14px; }
+.about dt:first-child { margin-top: 0; padding-right: 30px; }
 .about dd { margin: 2px 0 0; color: var(--ink2); text-wrap: pretty; }
-.chart-title { padding-left: 12px; font-size: 13px; font-weight: 600; }
 
-section { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 20px 16px; margin-top: 18px; }
-/* Columns may shrink below a drawn chart's width, so the charts can follow the window when it narrows. */
-.chart { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
-.chart.pair { grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 24px; }
-
-/* Sliders above the scenario chart, in rows. */
+/* ---------- Sliders ---------- */
 .vega-embed { display: flex !important; flex-direction: column-reverse; }
-.vega-bindings { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 32px; margin: 4px 0 16px; font-size: 13px; color: var(--ink2); }
-.vega-bind label { display: grid; grid-template-columns: 1fr 3em; align-items: center; column-gap: 8px; }
+.vega-embed svg text { font-variant-numeric: lining-nums tabular-nums; }
+.vega-bindings {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 40px;
+  margin: 0 0 22px;
+  font-size: 16px; color: var(--ink2);
+}
+.vega-bind label { display: grid; grid-template-columns: 1fr 3.2em; align-items: center; column-gap: 10px; }
 .vega-bind-name { grid-column: 1 / -1; }
-.vega-bind input[type=range] { width: 100%; margin: 4px 0 0; accent-color: var(--ink2); }
-.vega-bind input[type=range] + span { font-variant-numeric: tabular-nums; color: var(--ink); }
+.vega-bind input[type=range] { width: 100%; height: 18px; margin: 4px 0 0; background: none; appearance: none; cursor: pointer; }
+.vega-bind input[type=range]::-webkit-slider-runnable-track { height: 1px; background: var(--rule-strong); }
+.vega-bind input[type=range]::-moz-range-track { height: 1px; background: var(--rule-strong); }
+/* The same handle as the period slider's, moved by a whole pixel (not -7.5px, which would blur it). */
+.vega-bind input[type=range]::-webkit-slider-thumb {
+  appearance: none; width: 16px; height: 16px; margin-top: -7px; border-radius: 50%;
+  background: var(--paper); border: 2px solid var(--accent); box-shadow: inset 0 0 0 2.5px var(--paper), inset 0 0 0 8px var(--accent);
+}
+.vega-bind input[type=range]::-moz-range-thumb {
+  box-sizing: border-box; width: 16px; height: 16px; border-radius: 50%;
+  background: var(--accent); border: 2px solid var(--accent); box-shadow: inset 0 0 0 2.5px var(--paper);
+}
+.vega-bind input[type=range]:focus { outline: none; }
+.vega-bind input[type=range]:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--ink); outline-offset: 3px; }
+.vega-bind input[type=range]:focus-visible::-moz-range-thumb { outline: 2px solid var(--ink); outline-offset: 3px; }
+.vega-bind input[type=range] + span { font-variant-numeric: lining-nums tabular-nums; color: var(--ink); text-align: right; }
 @media (max-width: 700px) { .vega-bindings { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 480px) { .vega-bindings { grid-template-columns: 1fr; } }
 .vega-bindings:empty { display: none; }
 
-/* The demand panel's period slider: two handles drawn on one track, lined up with the chart by dashboard.js. */
-.period { margin-bottom: -8px; }
-.period-range { position: relative; height: 24px; --start: 0; --end: 1; }
+/* The demand panel's period slider: a hairline with the chosen months inked in oxblood, lined up by dashboard.js. */
+.period { margin-bottom: -10px; }
+.period-range { position: relative; height: 26px; --start: 0; --end: 1; }
 .period-range::before {
-  content: ""; position: absolute; left: 8px; right: 8px; top: 50%; height: 4px; margin-top: -2px; border-radius: 2px;
-  background: linear-gradient(to right, var(--line) calc(var(--start) * 100%), var(--ink2) calc(var(--start) * 100%),
-                                        var(--ink2) calc(var(--end) * 100%), var(--line) calc(var(--end) * 100%));
+  content: ""; position: absolute; left: 8px; right: 8px; top: 50%; height: 3px; margin-top: -1.5px;
+  background: linear-gradient(to right, transparent calc(var(--start) * 100%), var(--accent) calc(var(--start) * 100%),
+                                        var(--accent) calc(var(--end) * 100%), transparent calc(var(--end) * 100%)),
+              linear-gradient(to bottom, transparent 1px, var(--rule-strong) 1px, var(--rule-strong) 2px, transparent 2px);
 }
 .period-range input { position: absolute; inset: 0; width: 100%; margin: 0; background: none; appearance: none; pointer-events: none; }
-.period-range input::-webkit-slider-thumb { appearance: none; width: 16px; height: 16px; border-radius: 50%; background: var(--ink2); border: 2px solid var(--surface); cursor: pointer; pointer-events: auto; }
-.period-range input::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: var(--ink2); border: 2px solid var(--surface); cursor: pointer; pointer-events: auto; }
+/* THUMB = 16 in dashboard.js: the handle is 16px wide. */
+.period-range input::-webkit-slider-thumb {
+  appearance: none; width: 16px; height: 16px; border-radius: 50%;
+  background: var(--paper); border: 2px solid var(--accent); box-shadow: inset 0 0 0 2.5px var(--paper), inset 0 0 0 8px var(--accent);
+  cursor: grab; pointer-events: auto;
+}
+.period-range input::-moz-range-thumb {
+  box-sizing: border-box; width: 16px; height: 16px; border-radius: 50%;
+  background: var(--accent); border: 2px solid var(--accent); box-shadow: inset 0 0 0 2.5px var(--paper);
+  cursor: grab; pointer-events: auto;
+}
 .period-range input:focus { outline: none; }
 .period-range input:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--ink); outline-offset: 2px; }
 .period-range input:focus-visible::-moz-range-thumb { outline: 2px solid var(--ink); outline-offset: 2px; }
 
-details { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 14px; overflow-x: auto; }
-summary { cursor: pointer; font-weight: 500; color: var(--ink2); }
-summary:hover { color: var(--ink); }
-/* The data tables only: the chart tooltips are tables too, styled below. */
-details table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; margin-top: 10px; }
-details caption { text-align: left; font-size: 13px; font-weight: 600; color: var(--ink); padding: 8px 0 12px; }
-details th, details td { padding: 4px 10px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
-details th:first-child, details td:first-child { text-align: left; }
+/* ---------- The data, set as a book table ---------- */
+details { margin-top: 26px; padding-top: 12px; border-top: 1px solid var(--rule); font-size: 16px; overflow-x: auto; }
+summary { cursor: pointer; color: var(--ink2); font-size: 17px; list-style: none; display: inline-flex; align-items: baseline; gap: 10px; }
+summary::-webkit-details-marker { display: none; }
+summary::before {
+  content: "+"; display: inline-block; width: 0.8em; font: 400 20px/1 var(--display); color: var(--accent);
+  transition: transform 160ms;
+}
+details[open] summary::before { transform: rotate(45deg); }
+summary:hover { color: var(--accent); }
+details table {
+  width: 100%; border-collapse: collapse; font-size: 15px; margin-top: 12px;
+  font-variant-numeric: lining-nums tabular-nums;
+  border-top: 1.5px solid var(--rule-strong); border-bottom: 1.5px solid var(--rule-strong);
+}
+details caption { caption-side: top; text-align: left; font-style: italic; font-size: 17px; color: var(--ink); padding: 10px 0 10px; }
+details thead th { border-bottom: 0.75px solid var(--rule-strong); font-weight: 600; padding-top: 7px; }
+details th, details td { padding: 5px 12px; text-align: right; white-space: nowrap; }
+details tbody tr:last-child td { padding-bottom: 8px; }
+details th:first-child, details td:first-child { text-align: left; padding-left: 0; }
 
-/* A line between the tooltip's entries, none after the last. */
-.vg-tooltip tr + tr td { border-top: 1px solid var(--line); }
+/* Tooltips: a slip of paper. */
+#vg-tooltip-element.vg-tooltip {
+  font-family: var(--serif); font-size: 14px; border-radius: 0; padding: 8px 10px;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+#vg-tooltip-element.vg-tooltip.light-theme { background: #fbf7ef; color: #1f1a14; border: 1px solid #b3a58e; }
+#vg-tooltip-element.vg-tooltip.dark-theme { background: #1f1b16; color: #ede5d6; border: 1px solid #5e5447; }
+.vg-tooltip tr + tr td { border-top: 1px solid var(--rule); }
 .vg-tooltip td { padding: 3px 4px; }
 
-footer { color: var(--ink2); font-size: 13px; margin-top: 32px; }
-footer h2 { margin-top: 20px; color: var(--ink); }
-footer ul { padding-left: 18px; margin: 6px 0 0; }
+/* ---------- The colophon ---------- */
+.colophon { color: var(--ink2); font-size: 15.5px; line-height: 1.5; padding-top: 0; }
+.colophon h2 { text-align: center; font-size: 19px; color: var(--ink); margin: 0 0 22px; }
+.colophon ul {
+  list-style: none; padding: 26px 0 0; margin: 0; border-top: 1px solid var(--rule-strong);
+  columns: 2 22em; column-gap: 56px; column-rule: 1px solid var(--rule);
+}
+.colophon li { break-inside: avoid; padding-left: 1.4em; text-indent: -1.4em; margin: 0 0 10px; text-wrap: pretty; }
+.colophon li a { font-style: italic; }
+
+/* ---------- Narrow pages ---------- */
+@media (max-width: 560px) {
+  body { font-size: 17px; }
+  .running-head { font-size: 14px; }
+  .num { font-size: 76px; }
+  .context div { padding: 14px 12px 16px; }
+  .context div:nth-child(odd) { padding-left: 0; }
+  .context dd { font-size: 36px; }
+  .context dt { font-size: 14.5px; }
+  .chart-title { padding-left: 0; }
+}

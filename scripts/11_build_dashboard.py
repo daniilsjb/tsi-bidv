@@ -20,7 +20,6 @@ from spl.data import FORMATS, annual, monthly, published
 from spl.plots import AXIS, DARK, DIGITAL, FORMAT_COLORS, INK, INK_MUTED, INK_SOFT, K_LABELS, SURFACE, format_scale
 
 OUTPUT = PROJECT_ROOT / "dashboard" / "index.html"
-PAGE_FONT = 'system-ui, -apple-system, "Segoe UI", sans-serif'  # the page's font, for the charts too
 BASE_YEAR, END_YEAR, LEVY_FIRST = 2025, 2033, 2027
 LEVY_YEARS = END_YEAR - LEVY_FIRST + 1
 FIRST_MONTH, LAST_MONTH = "2016-01-01", "2026-08-01"
@@ -45,14 +44,14 @@ def month_name(month: int) -> str:
     return (pd.Timestamp(FIRST_MONTH) + pd.DateOffset(months=month)).strftime("%b %Y")
 
 
-def crosshair(wide: pd.DataFrame, x: alt.X, x_title: str, x_format: str, value_format: str) -> alt.Chart:
+def crosshair(wide: alt.Chart, x: alt.X, x_title: str, x_format: str, value_format: str) -> alt.Chart:
     """An invisible rule that shows every format's value for the point nearest the pointer."""
     hover = alt.selection_point(fields=[x.shorthand.split(":")[0]], nearest=True, on="pointerover", empty=False)
     tooltip = [alt.Tooltip(x.shorthand, title=x_title, format=x_format)]
     tooltip += [alt.Tooltip(f"{f}:Q", format=value_format) for f in FORMATS]
     opacity = alt.when(hover).then(alt.value(0.9)).otherwise(alt.value(0))
 
-    return alt.Chart(wide).mark_rule(color=INK_MUTED).encode(x=x, opacity=opacity, tooltip=tooltip).add_params(hover)
+    return wide.mark_rule(color=INK_MUTED).encode(x=x, opacity=opacity, tooltip=tooltip).add_params(hover)
 
 
 def event_lines(events: pd.DataFrame, x: alt.X) -> alt.LayerChart:
@@ -98,7 +97,7 @@ def demand_chart(data: pd.DataFrame) -> alt.LayerChart:
 
     events = pd.DataFrame({"date": pd.to_datetime(["2020-03-01", "2024-05-01"]), "label": ["Closures", "Cyberattack"]})
     wide = data.pivot_table(index="date", columns="format", values="checkouts").reset_index()
-    hover = crosshair(wide, alt.X("date:T"), "Month", "%b %Y", ",")
+    hover = crosshair(alt.Chart(wide), alt.X("date:T"), "Month", "%b %Y", ",")
 
     chart = alt.layer(shade, lines, event_lines(events, alt.X("date:T")), hover).add_params(start, end)
 
@@ -116,13 +115,11 @@ def share_chart(data: pd.DataFrame) -> alt.LayerChart:
 
     x = alt.X("share:Q", axis=None, scale=alt.Scale(domain=[0, 1]))
     y = alt.Y("format:N", sort=FORMATS, axis=None)
-    bars = shares.mark_bar(size=14, cornerRadiusEnd=4).encode(
-        x=x, y=y, color=alt.Color("format:N", scale=format_scale(), legend=None)
-    )
+    bars = shares.mark_bar(size=12).encode(x=x, y=y, color=alt.Color("format:N", scale=format_scale(), legend=None))
     labels = shares.mark_text(align="left", baseline="bottom", dy=-9, fontSize=12, color=INK)
     labels = labels.encode(x=alt.value(0), y=y, text="label:N")
 
-    chart = alt.layer(bars, labels).add_params(start, end).properties(title="Share of books borrowed in these months")
+    chart = alt.layer(bars, labels).add_params(start, end)  # its title is the page's, as for every chart
 
     return fitted(chart, 46 * len(FORMATS))
 
@@ -131,7 +128,8 @@ def dot_chart(df: pd.DataFrame, x_title: str, x_format: str) -> alt.LayerChart:
     """One row per item, a dot at its value, and the value written beside it."""
     axis = alt.Axis(labelLimit=200, labelFontSize=12, labelColor=INK, domain=False, ticks=False)
     y = alt.Y("item:N", sort=list(df["item"]), title=None, axis=axis)
-    x = alt.X("value:Q", title=x_title, scale=alt.Scale(domainMin=0), axis=alt.Axis(format=x_format))
+    x_axis = alt.Axis(format=x_format, labelOverlap=True, labelSeparation=8)  # drops labels that would touch
+    x = alt.X("value:Q", title=x_title, scale=alt.Scale(domainMin=0), axis=x_axis)
     color = alt.Color("color:N", scale=None)
 
     stems = alt.Chart(df).transform_calculate(zero="0").mark_rule(color=AXIS).encode(y=y, x="zero:Q", x2="value:Q")
@@ -194,7 +192,7 @@ def concentration_chart(concentration: pd.DataFrame) -> alt.LayerChart:
 
     closures = pd.DataFrame({"year": [2020], "label": ["Closures"]})
     wide = df.pivot_table(index="year", columns="format", values="top10_share").reset_index()
-    hover = crosshair(wide, x, "October", "d", ".1%")
+    hover = crosshair(alt.Chart(wide), x, "October", "d", ".1%")
 
     return fitted(alt.layer(event_lines(closures, x), lines, dots, ends, hover), 280)
 
@@ -253,20 +251,17 @@ def scenario_chart(inputs: pd.DataFrame, projection: pd.DataFrame, levy_extra: f
     level = pd.DataFrame({"year": range(LEVY_FIRST, END_YEAR + 1), "available": money})
     available = alt.Chart(level).mark_line(color=INK, strokeDash=[6, 4], strokeWidth=1.5)
     available = available.encode(x=x, y="available:Q")
-    first_year = alt.Chart(level[level["year"] == LEVY_FIRST])
-    available_label = first_year.mark_text(align="center", dy=-10, fontSize=11, color=INK_SOFT, text="Money available")
-    available_label = available_label.encode(x=x, y="available:Q")
 
-    # Direct labels on the last year's segments, instead of a legend.
-    stacked = spend.transform_filter(f"datum.year === {END_YEAR}")
-    stacked = stacked.transform_stack(stack="spend", groupby=["year"], as_=["y0", "y1"], sort=[{"field": "rank"}])
-    stacked = stacked.transform_calculate(middle="(datum.y0 + datum.y1) / 2")
-    stacked = stacked.transform_calculate(label="datum.format + ' $' + format(datum.spend, '.1f') + 'M'")
-    segment_labels = stacked.mark_text(align="left", dx=4, fontSize=11, color=INK)
-    bar_end = alt.X("year:O", bandPosition=1)  # the right edge of the year's band, wherever the bars end
-    segment_labels = segment_labels.encode(x=bar_end, y=alt.Y("middle:Q"), text="label:N")
+    # Named on the chart where the line starts; the line is fixed, so its label never moves.
+    start = alt.Chart(level[level["year"] == LEVY_FIRST])
+    label = {"align": "left", "baseline": "bottom", "dy": -6, "fontSize": 13}
+    position = {"x": x, "y": alt.Y("available:Q"), "text": alt.value("Money available")}
+    # A halo in the page's color under the label, so it stays readable where tall bars pass behind it.
+    halo = start.mark_text(**label, stroke=SURFACE, strokeWidth=4, strokeJoin="round").encode(**position)
+    available_label = halo + start.mark_text(**label, color=INK_SOFT).encode(**position)
 
-    chart = alt.layer(stacks, ticks, available, available_label, segment_labels).add_params(*sliders)
+    # The other labels are in the page's key, between the sliders and the chart, as they would collide with the bars.
+    chart = alt.layer(stacks, ticks, available, available_label).add_params(*sliders)
 
     return fitted(chart, 320)
 
@@ -287,6 +282,12 @@ def data_table(df: pd.DataFrame, caption: str) -> str:
     table = df.to_html(index=False, border=0, na_rep="n/a")
 
     return re.sub(r"<table[^>]*>", f"<table><caption>{html.escape(caption)}</caption>", table, count=1)
+
+
+INFO_ICON = (
+    "<svg viewBox='0 0 18 18' aria-hidden='true'><circle class='ring' cx='9' cy='9' r='8.1'/>"
+    "<circle class='glyph' cx='10.1' cy='5.2' r='1.15'/><path class='stem' d='M9.7 7.9 8.5 13.1'/></svg>"
+)
 
 
 class Caveats:
@@ -310,7 +311,7 @@ class Caveats:
 
         label = f"aria-label='About: {html.escape(title)}'"
 
-        return f" <button class='info' {target} style='anchor-name: {anchor}' {label}>i</button>"
+        return f" <button class='info' {target} style='anchor-name: {anchor}' {label}>{INFO_ICON}</button>"
 
 
 CHECKOUTS = (
@@ -351,6 +352,30 @@ def curly(text: str) -> str:
     return text.replace("'", "’")
 
 
+def whole_words(text: str) -> str:
+    """Keeps hyphenated format names on one line, so a line never ends in "e-"."""
+    return re.sub(r"\be-\w+", lambda m: f"<span class='nowrap'>{m.group(0)}</span>", text)
+
+
+def scenario_key() -> str:
+    swatches = "".join(f"<span><i class='swatch {css_name(f)}'></i>{f}</span>" for f in FORMATS)
+    lines = "<span><i class='tick'></i>Central scenario</span>"
+
+    return f"<div class='chart-key' id='scenario-key'>{swatches}{lines}</div>"
+
+
+def css_name(name: str) -> str:
+    return name.lower().replace("-", "")
+
+
+def format_colors() -> str:
+    """The formats' chart colors as page variables, in both themes, so the page's keys match the charts."""
+    light = " ".join(f"--{css_name(f)}: {color};" for f, color in FORMAT_COLORS.items())
+    dark = " ".join(f"--{css_name(f)}: {DARK[color]};" for f, color in FORMAT_COLORS.items())
+
+    return f":root {{ {light} }} :root[data-theme='dark'] {{ {dark} }}"
+
+
 def chart_title(title: str, info: str) -> str:
     return f"<p class='chart-title'>{html.escape(title)}{info}</p>"
 
@@ -361,27 +386,32 @@ def context_row(levy_collections: float, spend_2025: float, checkouts_2025: pd.S
     spending = caveats.button("spending-2025", "Estimated book spending, 2025", [SPENDING])
     borrowed = caveats.button("borrowed-2025", "Books borrowed, 2025", [CHECKOUTS])
     facts = [
-        ("Levy money for collections, 2027-2033", "", f"${levy_collections / 1e6:.1f}M"),
-        ("Estimated book spending, 2025", spending, f"${spend_2025 / 1e6:.1f}M"),
-        ("Books borrowed, 2025", borrowed, f"{total / 1e6:.1f}M"),
-        ("Books borrowed digitally, 2025", "", f"{digital_share:.0%}"),
+        ("Levy money for collections", "2027-2033", "", f"${levy_collections / 1e6:.1f}M"),
+        ("Estimated book spending", "2025", spending, f"${spend_2025 / 1e6:.1f}M"),
+        ("Books borrowed", "2025", borrowed, f"{total / 1e6:.1f}M"),
+        ("Books borrowed digitally", "2025", "", f"{digital_share:.0%}"),
     ]
-    item = "<div><dt>{}{}</dt><dd>{}</dd></div>"
-    items = "".join(item.format(html.escape(label), info, html.escape(value)) for label, info, value in facts)
+    item = "<div><dt>{0}<span class='when'>({1})</span>{3}</dt><dd>{2}</dd></div>"  # a <dl> allows only <dt> and <dd>
+    items = "".join(item.format(html.escape(name), when, html.escape(value), info) for name, when, info, value in facts)
 
     return f"<dl class='context'>{items}</dl>"
 
 
-def page(panels: list[dict], context: str, caveats: Caveats, sources: pd.DataFrame, constants: dict) -> str:
+ASTERISM = "<div class='asterism' aria-hidden='true'>⁂</div>"
+FONTS = (
+    "https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..700;1,400..700"
+    "&family=Source+Serif+4:ital,opsz,wght@0,8..60,300..700;1,8..60,300..700&display=swap"
+)
+
+
+def page(lede: str, panels: list[dict], context: str, caveats: Caveats, sources: pd.DataFrame, constants: dict) -> str:
     vega = [f"vega@{alt.VEGA_VERSION}", f"vega-lite@{alt.VEGALITE_VERSION}", f"vega-embed@{alt.VEGAEMBED_VERSION}"]
     scripts = "".join(f'<script src="https://cdn.jsdelivr.net/npm/{name}"></script>' for name in vega)
 
     specs = {}
     for p in panels:
         for chart_id, chart in p["charts"].items():
-            spec = chart.to_dict()
-            spec["config"]["font"] = PAGE_FONT
-            specs[chart_id] = spec
+            specs[chart_id] = chart.to_dict()
     specs_json = json.dumps(specs).replace("</", "<\\/")
 
     sections = []
@@ -391,8 +421,11 @@ def page(panels: list[dict], context: str, caveats: Caveats, sources: pd.DataFra
             f"<div>{titles.get(chart_id, '')}<div id='{chart_id}'></div></div>" for chart_id in p["charts"]
         )
         heading = f"<span id='{p['id']}-heading'>{html.escape(p['heading'])}</span>{p.get('heading_info', '')}"
+        number, question = p["question"].split(". ", 1)
+        numeral = f"<span class='num'>{number}<span class='dot'>.</span></span>"
         sections.append(
-            f"<section><h2>{html.escape(p['question'])}</h2><h3>{heading}</h3>{p.get('before', '')}"
+            f"<section class='chapter'><h2>{numeral} <span class='q'>{html.escape(question)}</span></h2>"
+            f"<h3>{heading}</h3>{p.get('before', '')}"
             f"<div class='chart {p.get('layout', '')}'>{p.get('controls', '')}{charts}</div>"
             f"<details><summary>Show the data</summary>{p['table']}</details></section>"
         )
@@ -408,29 +441,28 @@ def page(panels: list[dict], context: str, caveats: Caveats, sources: pd.DataFra
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Print and Digital Borrowing at The Seattle Public Library</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="{FONTS}">
 <link rel="stylesheet" href="style.css">
+<style>{format_colors()}</style>
 {scripts}
 </head>
 <body>
 <main>
-<header>
-<div>
-<h1>Print and Digital Borrowing at The Seattle Public Library</h1>
-<p class="lede">The library levy Seattle voters approved in 2026 funds the library’s collections from 2027 to 2033. This
-dashboard puts borrowing and spending side by side, to inform how that budget is split across print books, e-books, and
-e-audiobooks.</p>
+<header class="masthead">
+<div class="running-head"><p>Data Visualisation and Business Intelligence</p>
 </div>
-<div class="byline">
-<div>
-<p class="author">Daniils Buts</p>
-<p><a href="mailto:st78242@students.tsi.lv">st78242@students.tsi.lv</a></p>
-</div>
-<p class="disclaimer">Student coursework, not affiliated with The Seattle Public Library</p>
-</div>
+<h1>Print and Digital Borrowing <span class="h1-tail">at The Seattle Public Library</span></h1>
+<p class="lede">{whole_words(html.escape(lede))}</p>
+<div class="byline"><p class="author">Daniils Buts</p>
+<p class="email"><a href="mailto:st78242@students.tsi.lv">st78242@students.tsi.lv</a></p>
+<p class="disclaimer">Student coursework, not affiliated with The Seattle Public Library</p></div>
 </header>
 {context}
-{"".join(sections)}
-<footer>
+{ASTERISM.join(sections)}
+{ASTERISM}
+<footer class="colophon">
 <h2>Sources</h2>
 <ul>{"".join(links)}</ul>
 </footer>
@@ -493,8 +525,8 @@ def main() -> None:
     data = demand_data()
     ann = annual()
     cost_2023 = cost[cost["year"] == 2023].set_index("measure")["cost_per_checkout"]
-    multiple = prices.set_index("format")["multiple_of_print"]
     top10 = concentration.set_index(["format", "year"])["top10_share"]
+    multiple = prices.set_index("format")["multiple_of_print"]
     levy_extra = summary["levy_extra"].iloc[0]
     levy_collections = pub["2027-2033", "levy_collections"]
     old_levy = pub["2024", "levy_collections_funding"]
@@ -509,6 +541,13 @@ def main() -> None:
     shares = shares.T.map("{:.1%}".format)
     scenarios = projection.groupby(["year", "scenario"])["spend"].sum().div(1e6).unstack()[["Low", "Central", "High"]]
     copy_chart, checkout_chart = cost_charts(prices, cost)
+
+    lede = (
+        f"In 2026, Seattle voters renewed the library levy, a property tax that funds The Seattle Public Library. The "
+        f"levy includes ${levy_collections / 1e6:.1f}M for the library’s collections from 2027 to 2033. This dashboard "
+        f"compares how much people borrow print books, e-books, and e-audiobooks, and how much the library spends on "
+        f"each, to help decide how to divide that money."
+    )
 
     caveats = Caveats()
     context = context_row(levy_collections, summary.at["Central", "spend_2025"], ann.loc[BASE_YEAR], caveats)
@@ -552,6 +591,7 @@ def main() -> None:
             "question": "1. How has demand shifted across formats?",
             "heading": demand_heading(data, *DEFAULT_PERIOD),
             "charts": {"demand": demand_chart(data), "demand-shares": share_chart(data)},
+            "titles": {"demand-shares": chart_title("Share of books borrowed in these months", "")},
             "controls": period_control(),
             "heading_info": caveats.button("demand", "Books borrowed", [CHECKOUTS, DISRUPTIONS]),
             "table": data_table(yearly, "First checkouts per year"),
@@ -605,15 +645,19 @@ def main() -> None:
             "heading": scenario_heading(summary.loc["Central"]),
             "heading_info": caveats.button("scenario", "Scenarios", [SPENDING, scenarios_note, levy_note, chart_note]),
             "charts": {"scenario": scenario_chart(inputs, projection, levy_extra)},
+            "titles": {"scenario": scenario_key()},
             "table": data_table(scenarios.T.map("${:.2f}M".format), "Spending on books by scenario"),
         },
     ]
 
     by_month = data.pivot_table(index="month", columns="format", values="checkouts")[FORMATS]
-    constants = {"scenario": scenario_constants(inputs, levy_extra), "monthly": by_month.astype(int).values.tolist()}
+    constants = {
+        "scenario": scenario_constants(inputs, levy_extra),
+        "monthly": by_month.astype(int).values.tolist(),
+    }
 
     OUTPUT.parent.mkdir(exist_ok=True)
-    OUTPUT.write_text(page(panels, context, caveats, sources, constants), encoding="utf-8")
+    OUTPUT.write_text(page(lede, panels, context, caveats, sources, constants), encoding="utf-8")
     print(f"Dashboard saved to {OUTPUT}")
 
 

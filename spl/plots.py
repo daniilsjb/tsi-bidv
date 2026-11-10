@@ -3,38 +3,38 @@
 import altair as alt
 import pandas as pd
 
-FONT = "Helvetica Neue, Arial, sans-serif"
+FONT = '"Source Serif 4", "Source Serif Pro", Georgia, serif'
 
-# Neutrals for the background, text, and axes.
-SURFACE = "#fcfcfb"
-INK = "#0b0b0b"
-INK_SOFT = "#52514e"
-INK_MUTED = "#898781"
-GRID = "#e1e0d9"
-AXIS = "#c3c2b7"
+# Ink on paper, for the background, text, and axes.
+SURFACE = "#f5efe3"
+INK = "#1f1a14"
+INK_SOFT = "#4d453a"
+INK_MUTED = "#8c806d"
+GRID = "#e2d8c6"
+AXIS = "#b3a58e"
 
-# One color per format. Some are below 3:1 contrast, so label values directly.
+# One color per format, as printing inks: blue-black, ochre, and oxblood.
 FORMAT_COLORS = {
-    "Print": "#2a78d6",
-    "E-book": "#eb6834",
-    "E-audiobook": "#1baf7a",
+    "Print": "#2f5486",
+    "E-book": "#b8771c",
+    "E-audiobook": "#8a1c2b",
 }
 
-# E-books and e-audiobooks combined. Too similar to e-book orange, don't use them together.
-DIGITAL = "#e87ba4"
+# E-books and e-audiobooks combined. Close to e-audiobook oxblood, don't use them together.
+DIGITAL = "#a4471f"
 
 # Charts are drawn in the colors above. In dark mode, the page swaps each one for its counterpart here.
 DARK = {
-    SURFACE: "#1a1a19",
-    INK: "#f0efec",
-    INK_SOFT: "#c3c2b7",
-    INK_MUTED: "#9a9890",
-    GRID: "#2f2f2c",
-    AXIS: "#55544e",
-    FORMAT_COLORS["Print"]: "#3987e5",
-    FORMAT_COLORS["E-book"]: "#d95926",
-    FORMAT_COLORS["E-audiobook"]: "#199e70",
-    DIGITAL: "#d55181",
+    SURFACE: "#16130f",
+    INK: "#ede5d6",
+    INK_SOFT: "#c6bba8",
+    INK_MUTED: "#9d9180",
+    GRID: "#2e2820",
+    AXIS: "#5e5447",
+    FORMAT_COLORS["Print"]: "#86a6d8",
+    FORMAT_COLORS["E-book"]: "#d9a24e",
+    FORMAT_COLORS["E-audiobook"]: "#e0838b",
+    DIGITAL: "#e39662",
 }
 
 # Axis labels in thousands: 250000 -> 250K.
@@ -50,15 +50,25 @@ def theme() -> alt.theme.ThemeConfig:
         "labelColor": INK_SOFT,
         "titleColor": INK_SOFT,
         "titleFontWeight": "normal",
-        "labelFontSize": 12,
-        "titleFontSize": 12,
+        "titleFontStyle": "italic",
+        "labelFontSize": 12.5,
+        "titleFontSize": 13,
+        "titlePadding": 10,
+        "labelPadding": 5,
+        "tickSize": 4,
+        "gridWidth": 0.75,
+        "domainWidth": 0.75,
+        "tickWidth": 0.75,
     }
     legend = {
         "title": None,
         "orient": "top",
         "direction": "horizontal",
         "labelColor": INK,
-        "labelFontSize": 12,
+        "labelFontSize": 13.5,
+        "symbolStrokeWidth": 2.5,
+        "symbolSize": 200,
+        "columnPadding": 14,
     }
     config = {
         "background": SURFACE,
@@ -71,13 +81,16 @@ def theme() -> alt.theme.ThemeConfig:
         },
         "view": {"stroke": None},
         "axis": axis,
+        "axisY": {"domain": False, "ticks": False},
         "legend": legend,
+        "text": {"font": FONT},
         "title": {
             "color": INK,
             "anchor": "start",
-            "fontSize": 13,
-            "fontWeight": 600,
-            "offset": 12,
+            "fontSize": 16,
+            "fontWeight": "normal",
+            "fontStyle": "italic",
+            "offset": 14,
         },
     }
 
