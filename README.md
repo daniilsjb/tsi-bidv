@@ -55,8 +55,13 @@ Run the scripts in `scripts/` in order with `.venv/bin/python`.
 | `08_q2_cost.py`                         | Question 2: cost per checkout and price per copy, digital against print                          |
 | `09_q3_concentration.py`                | Question 3: how much of each format's borrowing goes to its most borrowed titles                 |
 | `10_q4_scenarios.py`                    | Question 4: spending to 2033 under three scenarios, against the levy                             |
+| `11_build_dashboard.py`                 | The dashboard, `dashboard/index.html`                                                            |
 
 Setting the optional `SOCRATA_APP_TOKEN` environment variable raises the API's rate limits.
+
+## Dashboard
+
+Open `dashboard/index.html` in a browser. It loads its chart library from the internet.
 
 ## Notebooks
 
