@@ -1,24 +1,31 @@
 """Step 11: build the dashboard, one HTML page with a panel for each question.
 
-Each panel is headed by its takeaway, written from the computed numbers, and has a "Show the data" table. The demand
-panel has a period selection, and the scenario panel recomputes spending from five sliders in the browser.
+A context row gives the budget the dashboard informs. Each panel is headed by its takeaway, which stays true for any
+setting of the panel's controls, and has a "Show the data" table. The demand panel has a period slider, and the
+scenario panel recomputes spending from five sliders in the browser. Charts fit their container, and the page follows
+the reader's light or dark system setting.
 
 Writes dashboard/index.html.
 """
 
 import html
 import json
+import re
 
 import altair as alt
 import pandas as pd
 
 from spl.config import EXTERNAL_DIR, PROCESSED_DIR, PROJECT_ROOT
-from spl.data import FORMATS, annual, monthly
-from spl.plots import AXIS, FORMAT_COLORS, INK, INK_MUTED, INK_SOFT, K_LABELS, SURFACE, format_scale
+from spl.data import FORMATS, annual, monthly, published
+from spl.plots import AXIS, DARK, DIGITAL, FORMAT_COLORS, INK, INK_MUTED, INK_SOFT, K_LABELS, SURFACE, format_scale
 
 OUTPUT = PROJECT_ROOT / "dashboard" / "index.html"
-WIDTH = 820
+PAGE_FONT = 'system-ui, -apple-system, "Segoe UI", sans-serif'  # the page's font, for the charts too
 BASE_YEAR, END_YEAR, LEVY_FIRST = 2025, 2033, 2027
+LEVY_YEARS = END_YEAR - LEVY_FIRST + 1
+FIRST_MONTH, LAST_MONTH = "2016-01-01", "2026-08-01"
+MONTHS = 127  # months from the first to the last, which the period slider spans
+DEFAULT_PERIOD = (72, 119)  # 2022 to 2025, as months since January 2016
 SLIDERS = [  # name, label, minimum, maximum, step
     ("g_print", "Print growth, % a year", -10, 5, 0.1),
     ("g_ebook", "E-book growth, % a year", -5, 15, 0.1),
@@ -26,111 +33,145 @@ SLIDERS = [  # name, label, minimum, maximum, step
     ("c_print", "Print cost per checkout, $", 0.5, 2, 0.01),
     ("c_digital", "Digital cost per checkout, $", 0.5, 2, 0.01),
 ]
+GROWTH = {"Print": "g_print", "E-book": "g_ebook", "E-audiobook": "g_audio"}
+FIT = {"type": "fit-x", "contains": "padding"}  # charts take the width of their container; heights are set
 
 
-def crosshair(wide: pd.DataFrame, x: str, x_title: str, x_format: str, value_format: str) -> alt.Chart:
+def fitted(chart: alt.TopLevelMixin, height: int) -> alt.TopLevelMixin:
+    return chart.properties(width="container", height=height, autosize=FIT)
+
+
+def month_name(month: int) -> str:
+    return (pd.Timestamp(FIRST_MONTH) + pd.DateOffset(months=month)).strftime("%b %Y")
+
+
+def crosshair(wide: pd.DataFrame, x: alt.X, x_title: str, x_format: str, value_format: str) -> alt.Chart:
     """An invisible rule that shows every format's value for the point nearest the pointer."""
-    field = x.split(":")[0]  # "date:T" -> "date"; the selection needs the bare field name
-    hover = alt.selection_point(fields=[field], nearest=True, on="pointerover", empty=False, clear="pointerout")
-    tooltip = [alt.Tooltip(x, title=x_title, format=x_format)]
+    hover = alt.selection_point(fields=[x.shorthand.split(":")[0]], nearest=True, on="pointerover", empty=False)
+    tooltip = [alt.Tooltip(x.shorthand, title=x_title, format=x_format)]
     tooltip += [alt.Tooltip(f"{f}:Q", format=value_format) for f in FORMATS]
     opacity = alt.when(hover).then(alt.value(0.9)).otherwise(alt.value(0))
 
     return alt.Chart(wide).mark_rule(color=INK_MUTED).encode(x=x, opacity=opacity, tooltip=tooltip).add_params(hover)
 
 
-def demand_chart() -> alt.VConcatChart:
+def event_lines(events: pd.DataFrame, x: alt.X) -> alt.LayerChart:
+    # Dashed, so the events are not mistaken for the solid hover line.
+    rules = alt.Chart(events).mark_rule(color=AXIS, strokeDash=[4, 3]).encode(x=x)
+    labels = alt.Chart(events).mark_text(align="left", dx=4, baseline="top", fontSize=11, color=INK_SOFT)
+
+    return rules + labels.encode(x=x, y=alt.value(2), text="label:N")
+
+
+def period_params() -> tuple[alt.Parameter, alt.Parameter, str]:
+    first, last = DEFAULT_PERIOD
+    start, end = alt.param(name="start", value=first), alt.param(name="end", value=last)
+
+    return start, end, "datum.month >= start && datum.month <= end"
+
+
+def demand_data() -> pd.DataFrame:
     data = monthly()[["date", "format", "checkouts"]]
-    brush = alt.BrushConfig(fill=INK_MUTED, fillOpacity=0.15, stroke=INK_SOFT, strokeWidth=1)
-    period = alt.selection_interval(encodings=["x"], mark=brush)
+    data["month"] = (data["date"].dt.year - 2016) * 12 + data["date"].dt.month - 1
+
+    return data
+
+
+def demand_chart(data: pd.DataFrame) -> alt.LayerChart:
+    start, end, _ = period_params()
     color = alt.Color("format:N", scale=format_scale(), legend=alt.Legend(symbolType="stroke"))
 
-    # The detail shows the period chosen on the strip below: its time axis follows the selection, all months if none.
-    zoom = alt.Scale(domain=period)
-    x = alt.X("date:T", title=None, scale=zoom, axis=alt.Axis(grid=False, format="%b %Y", tickCount=6))
+    domain = [pd.Timestamp(FIRST_MONTH).isoformat(), pd.Timestamp(LAST_MONTH).isoformat()]
+    x = alt.X("date:T", title=None, scale=alt.Scale(domain=domain), axis=alt.Axis(grid=False, format="%b %Y"))
     y = alt.Y(
         "checkouts:Q",
-        title="Checkouts per month",
+        title="First checkouts per month",
         scale=alt.Scale(domain=[0, 400_000]),
         axis=alt.Axis(values=[0, 100_000, 200_000, 300_000, 400_000], labelExpr=K_LABELS),
     )
-    lines = alt.Chart(data).mark_line(strokeWidth=2, clip=True).encode(x=x, y=y, color=color)
+    lines = alt.Chart(data).mark_line(strokeWidth=2).encode(x=x, y=y, color=color)
 
-    dates = pd.to_datetime(["2020-03-01", "2024-05-01"])
-    events = pd.DataFrame({"date": dates, "label": ["Closures", "Cyberattack"]})
-    # Dashed, so the events are not mistaken for the solid hover line.
-    rules = alt.Chart(events).mark_rule(color=AXIS, strokeDash=[4, 3], clip=True).encode(x=x)
-    labels = alt.Chart(events).mark_text(align="left", dx=4, baseline="top", fontSize=11, color=INK_SOFT, clip=True)
-    labels = labels.encode(x=x, y=alt.value(2), text="label:N")
+    # The selected months, shaded from one slider handle to the other.
+    shade = alt.Chart(pd.DataFrame({"row": [0]})).mark_rect(color=INK_MUTED, opacity=0.15, clip=True)
+    shade = shade.transform_calculate(x0="datetime(2016, start, 1)", x1="datetime(2016, end, 1)")
+    shade = shade.encode(x=alt.X("x0:T"), x2="x1:T")
 
+    events = pd.DataFrame({"date": pd.to_datetime(["2020-03-01", "2024-05-01"]), "label": ["Closures", "Cyberattack"]})
     wide = data.pivot_table(index="date", columns="format", values="checkouts").reset_index()
-    hover = crosshair(wide, "date:T", "Month", "%b %Y", ",").encode(x=x)  # on the same, zoomed time axis
-    detail = alt.layer(lines, rules, labels, hover).properties(width=WIDTH, height=260)
+    hover = crosshair(wide, alt.X("date:T"), "Month", "%b %Y", ",")
 
-    strip_x = alt.X("date:T", title=None, axis=alt.Axis(format="%Y", grid=False, tickCount="year"))
-    strip_y = alt.Y("checkouts:Q", axis=None)
-    strip = alt.Chart(data).mark_line(strokeWidth=1).encode(x=strip_x, y=strip_y, color=color.legend(None))
-    strip = strip.add_params(period).properties(width=WIDTH, height=50)
+    chart = alt.layer(shade, lines, event_lines(events, alt.X("date:T")), hover).add_params(start, end)
 
-    totals = alt.Chart(data).transform_filter(period).transform_aggregate(total="sum(checkouts)", groupby=["format"])
-    bars = totals.mark_bar(size=14, cornerRadiusEnd=4).encode(
-        x=alt.X("total:Q", axis=None),
-        y=alt.Y("format:N", sort=FORMATS, axis=None),
-        color=color.legend(None),
+    return fitted(chart, 280)
+
+
+def share_chart(data: pd.DataFrame) -> alt.LayerChart:
+    """Each format's share of the selected months. Periods differ in length, so only shares compare across them."""
+    start, end, selected = period_params()
+    shares = alt.Chart(data).transform_filter(selected)
+    shares = shares.transform_aggregate(checkouts="sum(checkouts)", groupby=["format"])
+    shares = shares.transform_joinaggregate(total="sum(checkouts)")
+    shares = shares.transform_calculate(share="datum.checkouts / datum.total")
+    shares = shares.transform_calculate(label="datum.format + '  ' + format(datum.share, '.1%')")
+
+    x = alt.X("share:Q", axis=None, scale=alt.Scale(domain=[0, 1]))
+    y = alt.Y("format:N", sort=FORMATS, axis=None)
+    bars = shares.mark_bar(size=14, cornerRadiusEnd=4).encode(
+        x=x, y=y, color=alt.Color("format:N", scale=format_scale(), legend=None)
     )
-    bar_labels = totals.transform_calculate(label="datum.format + '  ' + format(datum.total / 1e6, '.2f') + 'M'")
-    bar_labels = bar_labels.mark_text(align="left", baseline="bottom", dy=-9, fontSize=12, color=INK)
-    bar_labels = bar_labels.encode(x=alt.value(0), y=alt.Y("format:N", sort=FORMATS, axis=None), text="label:N")
-    in_period = alt.layer(bars, bar_labels).properties(width=WIDTH, height=alt.Step(46), title="In the selected period")
+    labels = shares.mark_text(align="left", baseline="bottom", dy=-9, fontSize=12, color=INK)
+    labels = labels.encode(x=alt.value(0), y=y, text="label:N")
 
-    # Separate time scales, so the detail can follow the strip's selection; separate legends, so the hidden ones
-    # don't conflict with the detail's.
-    charts = alt.vconcat(detail, strip, in_period, spacing=12)
+    chart = alt.layer(bars, labels).add_params(start, end).properties(title="Share of books borrowed in these months")
 
-    return charts.resolve_scale(x="independent").resolve_legend(color="independent")
+    return fitted(chart, 46 * len(FORMATS))
 
 
-def multiple_label(low: float, high: float) -> str:
-    if low == high:
-        return f"{low:.1f}x"
+def dot_chart(df: pd.DataFrame, x_title: str, x_format: str) -> alt.LayerChart:
+    """One row per item, a dot at its value, and the value written beside it."""
+    axis = alt.Axis(labelLimit=200, labelFontSize=12, labelColor=INK, domain=False, ticks=False)
+    y = alt.Y("item:N", sort=list(df["item"]), title=None, axis=axis)
+    x = alt.X("value:Q", title=x_title, scale=alt.Scale(domainMin=0), axis=alt.Axis(format=x_format))
+    color = alt.Color("color:N", scale=None)
 
-    return f"{low:.2f}x to {high:.2f}x" if high < 2 else f"{low:.0f}x to {high:.0f}x"
+    stems = alt.Chart(df).transform_calculate(zero="0").mark_rule(color=AXIS).encode(y=y, x="zero:Q", x2="value:Q")
+    dots = alt.Chart(df).mark_point(filled=True, size=110, opacity=1, stroke=SURFACE, strokeWidth=2)
+    labels = alt.Chart(df).mark_text(align="left", dx=10, fontSize=12, color=INK)
+
+    chart = alt.layer(stems, dots.encode(y=y, x=x, color=color), labels.encode(y=y, x=x, text="label:N"))
+
+    return fitted(chart, 150)
 
 
-def cost_chart(multiples: pd.DataFrame) -> alt.LayerChart:
+def cost_charts(prices: pd.DataFrame, cost: pd.DataFrame) -> tuple[alt.LayerChart, alt.LayerChart]:
+    per_copy = prices[["format", "price"]].rename(columns={"format": "item", "price": "value"})
+    per_copy["color"] = per_copy["item"].map(FORMAT_COLORS)
+    per_copy["label"] = per_copy["value"].map("${:.2f}".format)
+
     rows = {
-        ("Price per copy, one title (June 2026)", "E-book"): "E-book copy, one title",
-        ("Price per copy, one title (June 2026)", "E-audiobook"): "E-audiobook copy, one title",
-        ("Price per copy, SPL's general statement", "E-book"): "E-book copy, the library’s range",
-        ("Cost per checkout (2023)", "Digital books"): "Digital checkout, 2023",
+        "Print, per first checkout": ("Print, first checkouts", FORMAT_COLORS["Print"]),
+        "Print, per checkout including renewals": ("Print, with renewals", FORMAT_COLORS["Print"]),
+        "Digital books, OverDrive spending": ("E-books and e-audiobooks", DIGITAL),
     }
-    df = multiples.copy()
-    df["row"] = [rows[key] for key in zip(df["comparison"], df["item"])]
-    df["label"] = [multiple_label(low, high) for low, high in zip(df["low"], df["high"])]
-
-    axis = alt.Axis(labelLimit=220, labelFontSize=12, labelColor=INK, domain=False, ticks=False)
-    y = alt.Y("row:N", sort=list(rows.values()), title=None, axis=axis)
-    x = alt.X(
-        "low:Q",
-        title="Times the print figure",
-        scale=alt.Scale(domain=[0, 8]),
-        axis=alt.Axis(values=list(range(9)), labelExpr="datum.value + 'x'"),
+    per_checkout = cost[(cost["year"] == 2023) & cost["measure"].isin(rows)]
+    per_checkout = pd.DataFrame(
+        {
+            "item": per_checkout["measure"].map(lambda m: rows[m][0]),
+            "value": per_checkout["cost_per_checkout"],
+            "color": per_checkout["measure"].map(lambda m: rows[m][1]),
+        }
     )
-    base = alt.Chart(df)
-    dot = {"filled": True, "size": 90, "opacity": 1, "color": INK_SOFT, "stroke": SURFACE, "strokeWidth": 2}
-    ranges = base.mark_rule(strokeWidth=3, color=INK_SOFT).encode(y=y, x=x, x2="high:Q")
-    lows = base.mark_point(**dot).encode(y=y, x=x)
-    highs = base.mark_point(**dot).encode(y=y, x="high:Q")
-    text = base.mark_text(align="left", dx=10, fontSize=12, color=INK).encode(y=y, x="high:Q", text="label:N")
+    per_checkout["label"] = per_checkout["value"].map("${:.2f}".format)
 
-    one = alt.Chart(pd.DataFrame({"x": [1]})).mark_rule(color=FORMAT_COLORS["Print"], strokeWidth=1.5).encode(x="x:Q")
+    copy_chart = dot_chart(per_copy, "Price", "$,.0f")
+    checkout_chart = dot_chart(per_checkout, "Spending per checkout", "$,.2f")
 
-    return alt.layer(one, ranges, lows, highs, text).properties(width=WIDTH - 220, height=alt.Step(44))
+    return copy_chart, checkout_chart
 
 
 def concentration_chart(concentration: pd.DataFrame) -> alt.LayerChart:
     df = concentration[["year", "format", "top10_share"]]
-    x = alt.X("year:Q", title=None, axis=alt.Axis(format="d", grid=False))
+    x = alt.X("year:Q", title=None, scale=alt.Scale(zero=False), axis=alt.Axis(format="d", grid=False))
     y = alt.Y(
         "top10_share:Q",
         title="Share of checkouts to the top 10% of titles",
@@ -139,7 +180,7 @@ def concentration_chart(concentration: pd.DataFrame) -> alt.LayerChart:
     )
     color = alt.Color("format:N", scale=format_scale(), legend=None)
 
-    # E-audiobooks carry the story, so their line is stronger and the others step back.
+    # E-audiobooks changed most, so their line is stronger and the others step back.
     emphasis = alt.when(alt.datum.format == "E-audiobook")
     stroke = emphasis.then(alt.value(3)).otherwise(alt.value(1.5))
     opacity = emphasis.then(alt.value(1)).otherwise(alt.value(0.6))
@@ -151,79 +192,215 @@ def concentration_chart(concentration: pd.DataFrame) -> alt.LayerChart:
     dots = alt.Chart(last).mark_point(filled=True, size=50, opacity=1).encode(x=x, y=y, color=color)
     ends = alt.Chart(last).mark_text(align="left", dx=8, fontSize=12, color=INK).encode(x=x, y=y, text="label:N")
 
+    closures = pd.DataFrame({"year": [2020], "label": ["Closures"]})
     wide = df.pivot_table(index="year", columns="format", values="top10_share").reset_index()
-    hover = crosshair(wide, "year:Q", "October", "d", ".1%")
+    hover = crosshair(wide, x, "October", "d", ".1%")
 
-    return alt.layer(lines, dots, ends, hover).properties(width=WIDTH - 140, height=280)
+    return fitted(alt.layer(event_lines(closures, x), lines, dots, ends, hover), 280)
 
 
-def scenario_chart(inputs: pd.DataFrame, levy_extra: float) -> alt.VConcatChart:
+def scenario_defaults(inputs: pd.DataFrame) -> dict[str, float]:
     central = inputs[inputs["scenario"] == "Central"].set_index("format")
-    defaults = {"g_print": central.at["Print", "growth_rate"], "g_ebook": central.at["E-book", "growth_rate"]}
-    defaults |= {"g_audio": central.at["E-audiobook", "growth_rate"]}
-    defaults = {name: round(rate * 100, 1) for name, rate in defaults.items()}
-    defaults |= {
-        "c_print": central.at["Print", "cost_per_checkout"],
-        "c_digital": central.at["E-book", "cost_per_checkout"],
-    }
+    defaults = {name: round(central.at[f, "growth_rate"] * 100, 1) for f, name in GROWTH.items()}
+    defaults["c_print"] = central.at["Print", "cost_per_checkout"]
+    defaults["c_digital"] = central.at["E-book", "cost_per_checkout"]
 
+    return defaults
+
+
+def scenario_chart(inputs: pd.DataFrame, projection: pd.DataFrame, levy_extra: float) -> alt.LayerChart:
+    defaults = scenario_defaults(inputs)
     sliders = [
         alt.param(name=name, value=defaults[name], bind=alt.binding_range(min=low, max=high, step=step, name=label))
         for name, label, low, high, step in SLIDERS
     ]
 
+    central = inputs[inputs["scenario"] == "Central"].set_index("format")
     years = range(BASE_YEAR, END_YEAR + 1)
     rows = pd.DataFrame([(year, f, central.at[f, "checkouts_2025"]) for year in years for f in FORMATS])
     rows.columns = ["year", "format", "base"]
     growth = "datum.format === 'Print' ? g_print : datum.format === 'E-book' ? g_ebook : g_audio"
-    cost = "datum.format === 'Print' ? c_print : c_digital"
+    rows["base_cost"] = rows["format"].map(central["cost_per_checkout"])
+    cost = f"datum.year === {BASE_YEAR} ? datum.base_cost : datum.format === 'Print' ? c_print : c_digital"
     factor = f"pow(1 + datum.growth / 100, datum.year - {BASE_YEAR})"
     spend = alt.Chart(rows).transform_calculate(growth=growth, cost=cost)
-    spend = spend.transform_calculate(checkouts=f"datum.base * {factor}", rank=f"indexof({FORMATS}, datum.format)")
-    spend = spend.transform_calculate(spend="datum.checkouts * datum.cost / 1e6")
-    spend = spend.transform_calculate(extra=f"datum.spend * (1 - 1 / {factor})")  # spending above 2025's
+    spend = spend.transform_calculate(spend=f"datum.base * {factor} * datum.cost / 1e6")
+    spend = spend.transform_calculate(rank=f"indexof({FORMATS}, datum.format)")
 
-    x = alt.X("year:O", title=None, axis=alt.Axis(labelAngle=0, grid=False))
-    y = alt.Y("sum(spend):Q", title="Spending on books, $M a year", axis=alt.Axis(labelExpr="'$' + datum.value + 'M'"))
-    tooltip = [alt.Tooltip("format:N"), alt.Tooltip("spend:Q", title="Spending, $M", format=".2f")]
-    color = alt.Color("format:N", scale=format_scale(), sort=FORMATS)
-    stacks = spend.mark_bar(size=28, stroke=SURFACE, strokeWidth=2)
+    # A fixed axis, so settings compare; a total above it is clipped, and the note says so.
+    x = alt.X(
+        "year:O", title=None, scale=alt.Scale(paddingInner=0.55), axis=alt.Axis(labelAngle=0, labelOverlap="parity")
+    )
+    y = alt.Y("spend:Q", title="Spending on books, $M a year", scale=alt.Scale(domain=[0, 20]), stack="zero")
+    y = y.axis(labelExpr="'$' + datum.value + 'M'")
+    tooltip = [
+        alt.Tooltip("year:O", title="Year"),
+        alt.Tooltip("format:N", title="Format"),
+        alt.Tooltip("spend:Q", title="Spending, $M", format="$.2f"),
+    ]
+    color = alt.Color("format:N", scale=format_scale(), legend=None)
+    stacks = spend.mark_bar(stroke=SURFACE, strokeWidth=1, clip=True)
     stacks = stacks.encode(x=x, y=y, color=color, order="rank:Q", tooltip=tooltip)
-    stacks = stacks.add_params(*sliders).properties(width=WIDTH, height=300)
 
-    # The extra spending over the levy years, against the extra levy money, recomputed as the sliders move.
-    levy_years = spend.transform_filter(f"datum.year >= {LEVY_FIRST}").transform_aggregate(extra="sum(extra)")
-    share = f"format(datum.extra / {levy_extra / 1e6}, '.0%')"
-    line = f"'Extra spending over 2027-2033 compared with 2025: $' + format(datum.extra, '.1f') + 'M, ' + {share}"
-    line += f" + ' of the extra levy money ($' + format({levy_extra / 1e6}, '.1f') + 'M)'"
-    levy = levy_years.transform_calculate(line=line).mark_text(align="left", fontSize=14, fontWeight=600, color=INK)
-    levy = levy.encode(x=alt.value(0), y=alt.value(10), text="line:N").properties(width=WIDTH, height=20)
+    # The central scenario, as a tick on each year, so a change in the sliders reads as a difference from it.
+    totals = projection[projection["scenario"] == "Central"].groupby("year", as_index=False)["spend"].sum()
+    totals["spend"] = totals["spend"] / 1e6
+    ticks = alt.Chart(totals).mark_tick(color=INK, thickness=2).encode(x=x, y=alt.Y("spend:Q"))
 
-    return alt.vconcat(levy, stacks, spacing=8)
+    # The money available from 2027: the 2025 level plus the extra levy money spread over the years.
+    spend_2025 = (central["checkouts_2025"] * central["cost_per_checkout"]).sum()
+    money = (spend_2025 + levy_extra / LEVY_YEARS) / 1e6
+    level = pd.DataFrame({"year": range(LEVY_FIRST, END_YEAR + 1), "available": money})
+    available = alt.Chart(level).mark_line(color=INK, strokeDash=[6, 4], strokeWidth=1.5)
+    available = available.encode(x=x, y="available:Q")
+    first_year = alt.Chart(level[level["year"] == LEVY_FIRST])
+    available_label = first_year.mark_text(align="center", dy=-10, fontSize=11, color=INK_SOFT, text="Money available")
+    available_label = available_label.encode(x=x, y="available:Q")
+
+    # Direct labels on the last year's segments, instead of a legend.
+    stacked = spend.transform_filter(f"datum.year === {END_YEAR}")
+    stacked = stacked.transform_stack(stack="spend", groupby=["year"], as_=["y0", "y1"], sort=[{"field": "rank"}])
+    stacked = stacked.transform_calculate(middle="(datum.y0 + datum.y1) / 2")
+    stacked = stacked.transform_calculate(label="datum.format + ' $' + format(datum.spend, '.1f') + 'M'")
+    segment_labels = stacked.mark_text(align="left", dx=4, fontSize=11, color=INK)
+    bar_end = alt.X("year:O", bandPosition=1)  # the right edge of the year's band, wherever the bars end
+    segment_labels = segment_labels.encode(x=bar_end, y=alt.Y("middle:Q"), text="label:N")
+
+    chart = alt.layer(stacks, ticks, available, available_label, segment_labels).add_params(*sliders)
+
+    return fitted(chart, 320)
+
+
+def scenario_constants(inputs: pd.DataFrame, levy_extra: float) -> dict:
+    """What dashboard.js needs to rewrite panel 4's heading: 2025 checkouts and spending, the years, and the levy."""
+    central = inputs[inputs["scenario"] == "Central"].set_index("format")
+    base = {GROWTH[f]: float(central.at[f, "checkouts_2025"]) for f in FORMATS}
+    spend_2025 = (central["checkouts_2025"] * central["cost_per_checkout"]).sum() / 1e6
+    years = {"first": LEVY_FIRST - BASE_YEAR, "last": END_YEAR - BASE_YEAR}
+
+    return {"base": base, "spend_2025": spend_2025, "levy": levy_extra / 1e6, **years}
 
 
 def data_table(df: pd.DataFrame, caption: str) -> str:
-    """An HTML table with the index as its first column."""
+    """An HTML table with the index as its first column, and "n/a" where there is no figure."""
     df = df.rename_axis(index=str(df.index.name).capitalize(), columns=None).reset_index()
-    table = df.to_html(index=False, border=0, na_rep="")
+    table = df.to_html(index=False, border=0, na_rep="n/a")
 
-    return table.replace("<table", f"<table><caption>{caption}</caption", 1)
+    return re.sub(r"<table[^>]*>", f"<table><caption>{html.escape(caption)}</caption>", table, count=1)
 
 
-def page(panels: list[dict], sources: pd.DataFrame) -> str:
+class Caveats:
+    """Small info buttons beside the figures they qualify, each opening a dialog with the definitions and caveats."""
+
+    def __init__(self) -> None:
+        self.dialogs: list[str] = []
+
+    def button(self, name: str, title: str, entries: list[tuple[str, str]]) -> str:
+        dialog_id = f"about-{name}"
+        target = f"popovertarget='{dialog_id}'"
+        items = "".join(f"<dt>{html.escape(term)}</dt><dd>{html.escape(text)}</dd>" for term, text in entries)
+        close = f"<button class='close' {target} popovertargetaction='hide' aria-label='Close'>×</button>"
+
+        # The dialog opens beside its button where the browser can anchor it, and in the middle of the screen if not.
+        anchor = f"--{dialog_id}"
+        self.dialogs.append(
+            f"<div id='{dialog_id}' class='about' popover role='dialog' aria-label='About: {html.escape(title)}' "
+            f"style='position-anchor: {anchor}'>{close}<dl>{items}</dl></div>"
+        )
+
+        label = f"aria-label='About: {html.escape(title)}'"
+
+        return f" <button class='info' {target} style='anchor-name: {anchor}' {label}>i</button>"
+
+
+CHECKOUTS = (
+    "Books borrowed",
+    "This page counts first checkouts, from the City of Seattle’s Checkouts by Title data. Renewals are left out, "
+    "so the library’s own print totals, which include them, are about 60% higher.",
+)
+SPENDING = (
+    "Estimated spending",
+    "The estimate multiplies each format’s 2025 checkouts by its cost per checkout in 2023, the latest year with "
+    "spending figures for both print and digital. The library’s actual spending may differ.",
+)
+DISRUPTIONS = (
+    "Disruptions",
+    "The pandemic closures of 2020-2021 and the 2024 cyberattack, both marked on the chart, cut print checkouts "
+    "sharply. If the months you choose include them, print’s share will look lower.",
+)
+LICENSES = (
+    "Licenses",
+    "The library can lend each digital copy to one reader at a time, and the license expires after 24 months. A "
+    "print copy is the library’s to keep.",
+)
+COST_PER_CHECKOUT = (
+    "Cost per checkout",
+    "Each figure is a year’s spending on materials divided by that year’s checkouts. Print spending comes from the "
+    "Public Libraries Survey, and digital spending from the library’s levy reports. The reports give one figure "
+    "for e-books and e-audiobooks together, so they share a cost.",
+)
+PRINT_TWICE = (
+    "Two print figures",
+    "One divides print spending by first checkouts, which is how this page counts borrowing. The other includes "
+    "renewals, as the library’s own totals do, and is only available for 2023.",
+)
+
+
+def curly(text: str) -> str:
+    """Typographic apostrophes for text written elsewhere, such as the sources' titles."""
+    return text.replace("'", "’")
+
+
+def chart_title(title: str, info: str) -> str:
+    return f"<p class='chart-title'>{html.escape(title)}{info}</p>"
+
+
+def context_row(levy_collections: float, spend_2025: float, checkouts_2025: pd.Series, caveats: Caveats) -> str:
+    total = checkouts_2025.sum()
+    digital_share = (checkouts_2025["E-book"] + checkouts_2025["E-audiobook"]) / total
+    spending = caveats.button("spending-2025", "Estimated book spending, 2025", [SPENDING])
+    borrowed = caveats.button("borrowed-2025", "Books borrowed, 2025", [CHECKOUTS])
+    facts = [
+        ("Levy money for collections, 2027-2033", "", f"${levy_collections / 1e6:.1f}M"),
+        ("Estimated book spending, 2025", spending, f"${spend_2025 / 1e6:.1f}M"),
+        ("Books borrowed, 2025", borrowed, f"{total / 1e6:.1f}M"),
+        ("Books borrowed digitally, 2025", "", f"{digital_share:.0%}"),
+    ]
+    item = "<div><dt>{}{}</dt><dd>{}</dd></div>"
+    items = "".join(item.format(html.escape(label), info, html.escape(value)) for label, info, value in facts)
+
+    return f"<dl class='context'>{items}</dl>"
+
+
+def page(panels: list[dict], context: str, caveats: Caveats, sources: pd.DataFrame, constants: dict) -> str:
     vega = [f"vega@{alt.VEGA_VERSION}", f"vega-lite@{alt.VEGALITE_VERSION}", f"vega-embed@{alt.VEGAEMBED_VERSION}"]
     scripts = "".join(f'<script src="https://cdn.jsdelivr.net/npm/{name}"></script>' for name in vega)
-    specs = json.dumps({p["id"]: p["chart"].to_dict() for p in panels}).replace("</", "<\\/")
 
-    sections = "".join(
-        f"<section><h2>{html.escape(p['question'])}</h2><h3>{html.escape(p['heading'])}</h3>"
-        f"<div id='{p['id']}' class='chart'></div><p class='note'>{html.escape(p['note'])}</p>"
-        f"<details><summary>Show the data</summary>{p['table']}</details></section>"
-        for p in panels
-    )
-    titles = [html.escape(s.title).replace("&#x27;", "’") for s in sources.itertuples()]  # typographic apostrophes
-    links = [f"<li><a href='{html.escape(s.url)}'>{t}</a></li>" for s, t in zip(sources.itertuples(), titles)]
-    source_items = "".join(links)
+    specs = {}
+    for p in panels:
+        for chart_id, chart in p["charts"].items():
+            spec = chart.to_dict()
+            spec["config"]["font"] = PAGE_FONT
+            specs[chart_id] = spec
+    specs_json = json.dumps(specs).replace("</", "<\\/")
+
+    sections = []
+    for p in panels:
+        titles = p.get("titles", {})
+        charts = "".join(
+            f"<div>{titles.get(chart_id, '')}<div id='{chart_id}'></div></div>" for chart_id in p["charts"]
+        )
+        heading = f"<span id='{p['id']}-heading'>{html.escape(p['heading'])}</span>{p.get('heading_info', '')}"
+        sections.append(
+            f"<section><h2>{html.escape(p['question'])}</h2><h3>{heading}</h3>{p.get('before', '')}"
+            f"<div class='chart {p.get('layout', '')}'>{p.get('controls', '')}{charts}</div>"
+            f"<details><summary>Show the data</summary>{p['table']}</details></section>"
+        )
+
+    links = [
+        f"<li><a href='{html.escape(s.url)}'>{html.escape(curly(s.title))}</a>, {html.escape(s.publisher)}</li>"
+        for s in sources.itertuples()
+    ]
 
     return f"""<!doctype html>
 <html lang="en">
@@ -236,70 +413,164 @@ def page(panels: list[dict], sources: pd.DataFrame) -> str:
 </head>
 <body>
 <main>
+<header>
+<div>
 <h1>Print and Digital Borrowing at The Seattle Public Library</h1>
-<p class="lede">How readers have moved between formats since 2016, what each format costs, and what current trends
-could cost by 2033, when the new library levy ends. Data to August 2026.</p>
-{sections}
+<p class="lede">The library levy Seattle voters approved in 2026 funds the library’s collections from 2027 to 2033. This
+dashboard puts borrowing and spending side by side, to inform how that budget is split across print books, e-books, and
+e-audiobooks.</p>
+</div>
+<div class="byline">
+<div>
+<p class="author">Daniils Buts</p>
+<p><a href="mailto:st78242@students.tsi.lv">st78242@students.tsi.lv</a></p>
+</div>
+<p class="disclaimer">Student coursework, not affiliated with The Seattle Public Library</p>
+</div>
+</header>
+{context}
+{"".join(sections)}
 <footer>
-<p>Sources:</p>
-<ul>{source_items}</ul>
-<p>A student project, not affiliated with The Seattle Public Library.</p>
+<h2>Sources</h2>
+<ul>{"".join(links)}</ul>
 </footer>
 </main>
+{"".join(caveats.dialogs)}
 <script>
-const specs = {specs};
-for (const [id, spec] of Object.entries(specs)) vegaEmbed("#" + id, spec, {{renderer: "svg", actions: false}});
+const SPECS = {specs_json};
+const DARK = {json.dumps(DARK)};  // light color -> dark color
+const SCENARIO = {json.dumps(constants["scenario"])};
+const MONTHLY = {json.dumps(constants["monthly"])};  // first checkouts per month: print, e-book, e-audiobook
 </script>
+<script src="dashboard.js"></script>
 </body>
 </html>
 """
 
 
+def period_control() -> str:
+    """A two-handle slider over the chart's time axis; dashboard.js aligns it with the chart and connects them."""
+    first, last = DEFAULT_PERIOD
+    inputs = (
+        f"<input type='range' min='0' max='{MONTHS}' value='{first}' aria-label='First month'>"
+        f"<input type='range' min='0' max='{MONTHS}' value='{last}' aria-label='Last month'>"
+    )
+
+    return f"<div class='period'><div class='period-range'>{inputs}</div></div>"
+
+
+def scenario_heading(scenario: pd.Series) -> str:
+    """The same sentence dashboard.js writes when the sliders move."""
+    spend_2033 = scenario["spend_2033"] / 1e6
+    share = round(scenario["share_of_levy_extra"] * 100)
+    verb = "reaches" if scenario["spend_2033"] >= scenario["spend_2025"] else "falls to"
+    use = f"{share}%" if share > 0 else "none"
+    spending = f"book spending {verb} ${spend_2033:.1f}M a year by 2033"
+
+    return f"At these settings, {spending} and uses {use} of the extra levy money"
+
+
+def demand_heading(data: pd.DataFrame, first: int, last: int) -> str:
+    """The same sentence dashboard.js writes when the slider moves."""
+    months = data[data["month"].between(first, last)].groupby("format")["checkouts"].sum()
+    digital = (months["E-book"] + months["E-audiobook"]) / months.sum()
+
+    return (
+        f"From {month_name(first)} to {month_name(last)}, e-books and e-audiobooks were {digital:.0%} of books borrowed"
+    )
+
+
 def main() -> None:
-    growth = pd.read_csv(PROCESSED_DIR / "q1_growth.csv").set_index(["window", "format"])["rate"]
     cost = pd.read_csv(PROCESSED_DIR / "q2_cost_per_checkout.csv")
-    multiples = pd.read_csv(PROCESSED_DIR / "q2_multiples.csv")
+    prices = pd.read_csv(PROCESSED_DIR / "q2_prices.csv")
     concentration = pd.read_csv(PROCESSED_DIR / "q3_concentration.csv")
     inputs = pd.read_csv(PROCESSED_DIR / "q4_inputs.csv")
     summary = pd.read_csv(PROCESSED_DIR / "q4_summary.csv").set_index("scenario")
     projection = pd.read_csv(PROCESSED_DIR / "q4_projection.csv")
     sources = pd.read_csv(EXTERNAL_DIR / "sources.csv", dtype=str)
+    pub = published()
 
-    overall = growth.xs("Overall, 2019 to 2025", level="window")
+    data = demand_data()
+    ann = annual()
     cost_2023 = cost[cost["year"] == 2023].set_index("measure")["cost_per_checkout"]
+    multiple = prices.set_index("format")["multiple_of_print"]
     top10 = concentration.set_index(["format", "year"])["top10_share"]
     levy_extra = summary["levy_extra"].iloc[0]
+    levy_collections = pub["2027-2033", "levy_collections"]
+    old_levy = pub["2024", "levy_collections_funding"]
     spend_2033 = (summary["spend_2033"] / 1e6).map("${:.1f}M".format)
+    print_low = cost_2023["Print, per checkout including renewals"]
+    print_high = cost_2023["Print, per first checkout"]
 
-    yearly = annual().T.map("{:,.0f}".format)
+    yearly = ann.T.map("{:,.0f}".format)
     per_checkout = cost.pivot_table(index="measure", columns="year", values="cost_per_checkout")
     per_checkout = per_checkout.map("${:.2f}".format, na_action="ignore")
     shares = concentration.pivot_table(index="year", columns="format", values="top10_share")[FORMATS]
     shares = shares.T.map("{:.1%}".format)
     scenarios = projection.groupby(["year", "scenario"])["spend"].sum().div(1e6).unstack()[["Low", "Central", "High"]]
+    copy_chart, checkout_chart = cost_charts(prices, cost)
+
+    caveats = Caveats()
+    context = context_row(levy_collections, summary.at["Central", "spend_2025"], ann.loc[BASE_YEAR], caveats)
+    low, high = pub["2026", "ebook_price_multiple_low"], pub["2026", "ebook_price_multiple_high"]
+    price_note = (
+        "Price per copy",
+        f"Prices for one title, published by the library in June 2026. The library says an e-book usually costs "
+        f"{low:.0f} to {high:.0f} times as much as the print book. For this title, it costs "
+        f"{multiple['E-book']:.1f} times as much.",
+    )
+    copy_info = caveats.button("cost-copy", "Price per copy", [price_note, LICENSES])
+    checkout_info = caveats.button("cost-checkout", "Cost per checkout", [COST_PER_CHECKOUT, PRINT_TWICE])
+    spend_2025 = summary.at["Central", "spend_2025"] / 1e6
+    old_total = LEVY_YEARS * old_levy / 1e6
+    yearly_extra = levy_extra / LEVY_YEARS / 1e6
+    levy_note = (
+        "Levy money",
+        f"The new levy has ${levy_collections / 1e6:.1f}M for the library’s collections over 2027-2033. In 2024, "
+        f"the old levy paid ${old_levy / 1e6:.1f}M toward collections, so seven years at that rate would come to "
+        f"${old_total:.1f}M. The difference, ${levy_extra / 1e6:.1f}M, is extra money for collections, if the "
+        f"library’s other funding stays the same. Spread evenly, that is ${yearly_extra:.1f}M a year. The dashed "
+        f"line adds it to the estimated 2025 spending of ${spend_2025:.1f}M, for ${spend_2025 + yearly_extra:.1f}M "
+        f"a year.",
+    )
+    scenarios_note = (
+        "Scenarios",
+        f"These are illustrations rather than forecasts. In each scenario, every format’s checkouts grow at a "
+        f"constant yearly rate from 2025. The central scenario uses the growth from 2023 to 2025, and the high one "
+        f"the growth from January-August 2025 to January-August 2026. The low scenario keeps central’s print growth "
+        f"and halves its growth for e-books and e-audiobooks. By 2033, spending reaches {spend_2033['Low']} a year in "
+        f"the low scenario, {spend_2033['Central']} in the central one, and {spend_2033['High']} in the high one.",
+    )
+    chart_note = (
+        "Chart",
+        "The ticks mark the central scenario. The scale stops at $20M a year, so higher totals are cut off.",
+    )
 
     panels = [
         {
             "id": "demand",
             "question": "1. How has demand shifted across formats?",
-            "heading": (
-                f"In 2025, print was {-overall['Print']:.0%} below 2019 "
-                f"and e-audiobooks {overall['E-audiobook']:.0%} above"
-            ),
-            "chart": demand_chart(),
-            "note": "Drag across the strip to choose a period. Print counts first checkouts only, without renewals.",
-            "table": data_table(yearly, "Checkouts per year"),
+            "heading": demand_heading(data, *DEFAULT_PERIOD),
+            "charts": {"demand": demand_chart(data), "demand-shares": share_chart(data)},
+            "controls": period_control(),
+            "heading_info": caveats.button("demand", "Books borrowed", [CHECKOUTS, DISRUPTIONS]),
+            "table": data_table(yearly, "First checkouts per year"),
         },
         {
             "id": "cost",
             "question": "2. What does each format cost per checkout?",
             "heading": (
-                "A digital copy costs 3 to 7 times a print copy, but in 2023 a digital checkout cost about the same "
-                f"as a print one (${cost_2023['Digital books, OverDrive spending']:.2f})"
+                f"A digital copy costs {multiple['E-book']:.1f} to {multiple['E-audiobook']:.1f} times a print copy, "
+                f"but in 2023 a digital checkout cost ${cost_2023['Digital books, OverDrive spending']:.2f}, against "
+                f"${print_low:.2f} to ${print_high:.2f} for print"
             ),
-            "chart": cost_chart(multiples),
-            "note": "Per copy: one title’s prices in June 2026. Per checkout: 2023 spending over checkouts.",
-            "table": data_table(per_checkout, "Spending per checkout"),
+            "charts": {"cost-copy": copy_chart, "cost-checkout": checkout_chart},
+            "layout": "pair",
+            "titles": {
+                "cost-copy": chart_title("Price per copy, one title (June 2026)", copy_info),
+                "cost-checkout": chart_title("Cost per checkout (2023)", checkout_info),
+            },
+            "table": data_table(per_checkout, "Spending per checkout, in dollars"),
         },
         {
             "id": "concentration",
@@ -308,25 +579,41 @@ def main() -> None:
                 f"The top 10% of e-audiobook titles took {top10['E-audiobook', 2016]:.0%} of checkouts in October 2016 "
                 f"and {top10['E-audiobook', 2025]:.0%} in October 2025"
             ),
-            "chart": concentration_chart(concentration),
-            "note": "October of each year. Licenses cap digital checkouts, so demand is even more concentrated.",
+            "charts": {"concentration": concentration_chart(concentration)},
+            "heading_info": caveats.button(
+                "concentration",
+                "Top 10% of titles",
+                [
+                    (
+                        "October only",
+                        "Ranking titles needs every title’s checkouts, which is far more data than the monthly "
+                        "totals. So this panel uses one complete month a year, October.",
+                    ),
+                    (
+                        "Waiting lists",
+                        "Each digital copy goes to one reader at a time, and readers wait in line for popular titles. "
+                        "Their checkouts are capped by how many copies the library buys, so demand for the top "
+                        "titles is even more concentrated than the checkouts show.",
+                    ),
+                ],
+            ),
             "table": data_table(shares, "Share of October checkouts to the top 10% of titles"),
         },
         {
             "id": "scenario",
             "question": "4. What would current trends cost by 2033, compared with the levy?",
-            "heading": (
-                f"On current trends, book spending reaches {spend_2033['Central']} a year by 2033 "
-                f"({spend_2033['Low']} to {spend_2033['High']})"
-            ),
-            "chart": scenario_chart(inputs, levy_extra),
-            "note": "Illustrative. The sliders start at the central scenario; 2023 costs per checkout.",
+            "heading": scenario_heading(summary.loc["Central"]),
+            "heading_info": caveats.button("scenario", "Scenarios", [SPENDING, scenarios_note, levy_note, chart_note]),
+            "charts": {"scenario": scenario_chart(inputs, projection, levy_extra)},
             "table": data_table(scenarios.T.map("${:.2f}M".format), "Spending on books by scenario"),
         },
     ]
 
+    by_month = data.pivot_table(index="month", columns="format", values="checkouts")[FORMATS]
+    constants = {"scenario": scenario_constants(inputs, levy_extra), "monthly": by_month.astype(int).values.tolist()}
+
     OUTPUT.parent.mkdir(exist_ok=True)
-    OUTPUT.write_text(page(panels, sources), encoding="utf-8")
+    OUTPUT.write_text(page(panels, context, caveats, sources, constants), encoding="utf-8")
     print(f"Dashboard saved to {OUTPUT}")
 
 

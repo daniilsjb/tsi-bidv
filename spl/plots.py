@@ -23,6 +23,20 @@ FORMAT_COLORS = {
 # E-books and e-audiobooks combined. Too similar to e-book orange, don't use them together.
 DIGITAL = "#e87ba4"
 
+# Charts are drawn in the colors above. In dark mode, the page swaps each one for its counterpart here.
+DARK = {
+    SURFACE: "#1a1a19",
+    INK: "#f0efec",
+    INK_SOFT: "#c3c2b7",
+    INK_MUTED: "#9a9890",
+    GRID: "#2f2f2c",
+    AXIS: "#55544e",
+    FORMAT_COLORS["Print"]: "#3987e5",
+    FORMAT_COLORS["E-book"]: "#d95926",
+    FORMAT_COLORS["E-audiobook"]: "#199e70",
+    DIGITAL: "#d55181",
+}
+
 # Axis labels in thousands: 250000 -> 250K.
 K_LABELS = "datum.value === 0 ? '0' : format(datum.value / 1000, '.0f') + 'K'"
 

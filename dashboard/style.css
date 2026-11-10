@@ -4,36 +4,116 @@
   --surface: #fcfcfb;
   --ink: #0b0b0b;
   --ink2: #52514e;
+  --ink3: #6f6e69;  /* the faintest text that still meets 4.5:1 */
   --line: #e1e0d9;
   --link: #1c5cab;
 }
 
+/* Follows the reader's system setting; the chart colors are swapped by the page's script. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #121211;
+    --surface: #1a1a19;
+    --ink: #f0efec;
+    --ink2: #c3c2b7;
+    --ink3: #96958c;
+    --line: #33332f;
+    --link: #7fb0f0;
+  }
+}
+
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
-main { max-width: 960px; margin: 0 auto; padding: 28px 16px 48px; }
-h1 { font-size: 26px; line-height: 1.2; font-weight: 650; margin: 0 0 8px; }
-h2 { font-size: 14px; font-weight: 600; color: var(--ink2); margin: 0 0 4px; }
-h3 { font-size: 19px; line-height: 1.3; font-weight: 600; margin: 0 0 12px; }
+main { max-width: 1280px; margin: 0 auto; padding: 28px 16px 48px; }
+h1 { font-size: 26px; line-height: 1.2; font-weight: 650; margin: 0 0 8px; text-wrap: balance; }
+h2 { font-size: 14px; font-weight: 600; color: var(--ink2); margin: 0 0 10px; }
+h3 { font-size: 19px; line-height: 1.3; font-weight: 600; margin: 0 0 12px; text-wrap: balance; }
 p { margin: 0; }
 a { color: var(--link); }
 
+/* The title and the introduction, with the author and the disclaimer beside them on wide screens. */
+header { display: flex; justify-content: space-between; align-items: flex-start; gap: 32px; }
 .lede { color: var(--ink2); max-width: 85ch; text-wrap: pretty; }
+.byline { display: flex; flex-direction: column; align-items: flex-end; align-self: stretch; margin-top: 6px; text-align: right; font-size: 14px; color: var(--ink2); }
+.byline .disclaimer { margin-top: auto; padding-top: 10px; font-size: 13px; color: var(--ink3); }  /* at the bottom, level with the introduction's last line */
+@media (max-width: 1100px) {
+  header { flex-direction: column; gap: 14px; }
+  /* The author on the left and the disclaimer on the right, level with the email; the disclaimer wraps below when the row is too narrow. */
+  .byline { flex-direction: row; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 6px 24px; margin-top: 0; text-align: left; }
+  .byline .disclaimer { margin-top: 0; padding-top: 0; }
+}
+.byline .author { font-weight: 650; color: var(--ink); }
+.byline a { color: inherit; text-decoration: none; }
+.byline a:hover { text-decoration: underline; }
+
+/* The budget the dashboard informs, as a row of facts. */
+.context { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 24px 0 0; }
+.context div { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; }
+.context dt { font-size: 13px; color: var(--ink2); }
+.context dd { margin: 4px 0 0; font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* Info buttons beside the figures they qualify, and the dialogs they open. */
+.info { display: inline-grid; place-items: center; width: 16px; height: 16px; margin-left: 4px; padding: 0; vertical-align: 1px; border: 1.5px solid currentColor; border-radius: 50%; background: none; font: 700 10px/1 system-ui, sans-serif; color: var(--ink2); cursor: pointer; }
+.info:hover { color: var(--ink); }
+.about { width: min(440px, calc(100vw - 32px)); max-height: calc(100vh - 64px); padding: 16px 20px 20px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); box-shadow: 0 12px 40px rgb(0 0 0 / 0.18); }
+.about::backdrop { background: rgb(0 0 0 / 0.25); }
+@supports (position-area: bottom) {
+  .about { margin: 6px 0; inset: auto; position-area: bottom span-right; position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline; }
+  .about::backdrop { background: none; }
+}
+.close { position: absolute; top: 10px; right: 10px; width: 28px; height: 28px; border: 0; border-radius: 6px; background: none; font-size: 20px; line-height: 1; color: var(--ink2); cursor: pointer; }
+.close:hover { background: var(--line); color: var(--ink); }
+.about dl { margin: 0; font-size: 14px; line-height: 1.45; }
+.about dt { font-weight: 600; margin-top: 10px; }
+.about dt:first-child { margin-top: 0; padding-right: 28px; }
+.about dd { margin: 2px 0 0; color: var(--ink2); text-wrap: pretty; }
+.chart-title { padding-left: 12px; font-size: 13px; font-weight: 600; }
+
 section { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 20px 16px; margin-top: 18px; }
-.chart { overflow-x: auto; }
-.note { color: var(--ink2); font-size: 13px; margin-top: 12px; }
+/* Columns may shrink below a drawn chart's width, so the charts can follow the window when it narrows. */
+.chart { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.chart.pair { grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 24px; }
 
 /* Sliders above the scenario chart, in rows. */
 .vega-embed { display: flex !important; flex-direction: column-reverse; }
-.vega-bindings { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 4px 0 14px; font-size: 13px; color: var(--ink2); }
-.vega-bind input[type=range] { width: 150px; accent-color: var(--ink2); vertical-align: middle; }
+.vega-bindings { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 32px; margin: 4px 0 16px; font-size: 13px; color: var(--ink2); }
+.vega-bind label { display: grid; grid-template-columns: 1fr 3em; align-items: center; column-gap: 8px; }
+.vega-bind-name { grid-column: 1 / -1; }
+.vega-bind input[type=range] { width: 100%; margin: 4px 0 0; accent-color: var(--ink2); }
+.vega-bind input[type=range] + span { font-variant-numeric: tabular-nums; color: var(--ink); }
+@media (max-width: 700px) { .vega-bindings { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .vega-bindings { grid-template-columns: 1fr; } }
+.vega-bindings:empty { display: none; }
+
+/* The demand panel's period slider: two handles drawn on one track, lined up with the chart by dashboard.js. */
+.period { margin-bottom: -8px; }
+.period-range { position: relative; height: 24px; --start: 0; --end: 1; }
+.period-range::before {
+  content: ""; position: absolute; left: 8px; right: 8px; top: 50%; height: 4px; margin-top: -2px; border-radius: 2px;
+  background: linear-gradient(to right, var(--line) calc(var(--start) * 100%), var(--ink2) calc(var(--start) * 100%),
+                                        var(--ink2) calc(var(--end) * 100%), var(--line) calc(var(--end) * 100%));
+}
+.period-range input { position: absolute; inset: 0; width: 100%; margin: 0; background: none; appearance: none; pointer-events: none; }
+.period-range input::-webkit-slider-thumb { appearance: none; width: 16px; height: 16px; border-radius: 50%; background: var(--ink2); border: 2px solid var(--surface); cursor: pointer; pointer-events: auto; }
+.period-range input::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: var(--ink2); border: 2px solid var(--surface); cursor: pointer; pointer-events: auto; }
+.period-range input:focus { outline: none; }
+.period-range input:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--ink); outline-offset: 2px; }
+.period-range input:focus-visible::-moz-range-thumb { outline: 2px solid var(--ink); outline-offset: 2px; }
 
 details { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 14px; overflow-x: auto; }
 summary { cursor: pointer; font-weight: 500; color: var(--ink2); }
 summary:hover { color: var(--ink); }
-table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; margin-top: 10px; }
-caption { text-align: left; font-size: 13px; font-weight: 600; color: var(--ink); padding: 8px 0 6px; }
-th, td { padding: 4px 10px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
-th:first-child, td:first-child { text-align: left; }
+/* The data tables only: the chart tooltips are tables too, styled below. */
+details table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; margin-top: 10px; }
+details caption { text-align: left; font-size: 13px; font-weight: 600; color: var(--ink); padding: 8px 0 12px; }
+details th, details td { padding: 4px 10px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+details th:first-child, details td:first-child { text-align: left; }
 
-footer { color: var(--ink2); font-size: 13px; margin-top: 28px; }
-footer ul { padding-left: 18px; }
+/* A line between the tooltip's entries, none after the last. */
+.vg-tooltip tr + tr td { border-top: 1px solid var(--line); }
+.vg-tooltip td { padding: 3px 4px; }
+
+footer { color: var(--ink2); font-size: 13px; margin-top: 32px; }
+footer h2 { margin-top: 20px; color: var(--ink); }
+footer ul { padding-left: 18px; margin: 6px 0 0; }
