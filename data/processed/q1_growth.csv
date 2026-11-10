@@ -1,0 +1,13 @@
+window,format,rate,kind
+"Before the pandemic, 2016 to 2019",Print,0.0033029018598054183,yearly rate
+"Recent, 2023 to 2025 (skips 2024)",Print,-0.04029401764646079,yearly rate
+"Latest, Jan-Aug 2026 vs Jan-Aug 2025",Print,-0.04160329110842964,year on year
+"Overall, 2019 to 2025",Print,-0.3155530143795744,total change
+"Before the pandemic, 2016 to 2019",E-book,0.14043388373949872,yearly rate
+"Recent, 2023 to 2025 (skips 2024)",E-book,0.014423393699264375,yearly rate
+"Latest, Jan-Aug 2026 vs Jan-Aug 2025",E-book,0.038428077312779196,year on year
+"Overall, 2019 to 2025",E-book,0.46128567867937087,total change
+"Before the pandemic, 2016 to 2019",E-audiobook,0.2961480265522043,yearly rate
+"Recent, 2023 to 2025 (skips 2024)",E-audiobook,0.09941572600336124,yearly rate
+"Latest, Jan-Aug 2026 vs Jan-Aug 2025",E-audiobook,0.1551432956721268,year on year
+"Overall, 2019 to 2025",E-audiobook,1.3205070472392535,total change

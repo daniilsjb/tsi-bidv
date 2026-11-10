@@ -51,6 +51,7 @@ Run the scripts in `scripts/` in order with `.venv/bin/python`.
 | `04_physical_log_counts.py`             | Physical checkouts per year from the physical checkout log                                       |
 | `05_federal_survey.py`                  | Seattle's rows from the Public Libraries Survey                                                  |
 | `06_clean_book_checkouts.py`            | Cleaned monthly checkouts of print books, e-books, and e-audiobooks, January 2016 to August 2026 |
+| `07_q1_demand.py`                       | Question 1: yearly checkouts, 12-month totals, and growth by format                              |
 
 Setting the optional `SOCRATA_APP_TOKEN` environment variable raises the API's rate limits.
 
@@ -62,3 +63,4 @@ The notebooks in `notebooks/` are paired with percent-format scripts by [Jupytex
 | ------------------------ | -------------------------------------------------------------------------------------------- |
 | `01_initial_exploration` | A first look at the downloads: material types, missing values, and text fields               |
 | `02_data_quality`        | Checks against published figures: spellings, October, renewals, spending, and unusual months |
+| `03_demand`              | Question 1: how demand shifted across formats, and how to chart it                           |
