@@ -53,6 +53,7 @@ Run the scripts in `scripts/` in order with `.venv/bin/python`.
 | `06_clean_book_checkouts.py`            | Cleaned monthly checkouts of print books, e-books, and e-audiobooks, January 2016 to August 2026 |
 | `07_q1_demand.py`                       | Question 1: yearly checkouts, 12-month totals, and growth by format                              |
 | `08_q2_cost.py`                         | Question 2: cost per checkout and price per copy, digital against print                          |
+| `09_q3_concentration.py`                | Question 3: how much of each format's borrowing goes to its most borrowed titles                 |
 
 Setting the optional `SOCRATA_APP_TOKEN` environment variable raises the API's rate limits.
 
@@ -66,3 +67,4 @@ The notebooks in `notebooks/` are paired with percent-format scripts by [Jupytex
 | `02_data_quality`        | Checks against published figures: spellings, October, renewals, spending, and unusual months |
 | `03_demand`              | Question 1: how demand shifted across formats, and how to chart it                           |
 | `04_cost`                | Question 2: cost per checkout and price per copy, and how to chart them                      |
+| `05_concentration`       | Question 3: how concentrated demand is, and how to chart it                                  |

@@ -9,6 +9,7 @@ FONT = "Helvetica Neue, Arial, sans-serif"
 SURFACE = "#fcfcfb"
 INK = "#0b0b0b"
 INK_SOFT = "#52514e"
+INK_MUTED = "#898781"
 GRID = "#e1e0d9"
 AXIS = "#c3c2b7"
 
