@@ -288,6 +288,10 @@ INFO_ICON = (
     "<svg viewBox='0 0 18 18' aria-hidden='true'><circle class='ring' cx='9' cy='9' r='8.1'/>"
     "<circle class='glyph' cx='10.1' cy='5.2' r='1.15'/><path class='stem' d='M9.7 7.9 8.5 13.1'/></svg>"
 )
+MOON_ICON = (
+    "<svg viewBox='0 0 16 16' aria-hidden='true'>"
+    "<path fill='currentColor' d='M6.2 1.2a6.8 6.8 0 1 0 8.6 8.6A5.6 5.6 0 0 1 6.2 1.2z'/></svg>"
+)
 
 
 class Caveats:
@@ -402,6 +406,11 @@ FONTS = (
     "https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..700;1,400..700"
     "&family=Source+Serif+4:ital,opsz,wght@0,8..60,300..700;1,8..60,300..700&display=swap"
 )
+# Set before the stylesheet, so the page is painted in the reader's theme from the start.
+THEME = (
+    'document.documentElement.dataset.theme = localStorage.getItem("theme") || '
+    '(matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");'
+)
 
 
 def page(lede: str, panels: list[dict], context: str, caveats: Caveats, sources: pd.DataFrame, constants: dict) -> str:
@@ -444,6 +453,7 @@ def page(lede: str, panels: list[dict], context: str, caveats: Caveats, sources:
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="{FONTS}">
+<script>{THEME}</script>
 <link rel="stylesheet" href="style.css">
 <style>{format_colors()}</style>
 {scripts}
@@ -452,7 +462,7 @@ def page(lede: str, panels: list[dict], context: str, caveats: Caveats, sources:
 <main>
 <header class="masthead">
 <div class="running-head"><p>Data Visualisation and Business Intelligence</p>
-</div>
+<button class="theme-switch" type="button" aria-pressed="false">{MOON_ICON}<span>Dark pages</span></button></div>
 <h1>Print and Digital Borrowing <span class="h1-tail">at The Seattle Public Library</span></h1>
 <p class="lede">{whole_words(html.escape(lede))}</p>
 <div class="byline"><p class="author">Daniils Buts</p>

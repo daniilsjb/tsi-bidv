@@ -1,7 +1,8 @@
 // Draws the charts in the reader's light or dark setting, and runs the two interactive panels.
 // SPECS, DARK, SCENARIO, and MONTHLY are written into the page by the build script.
 
-const isDark = () => matchMedia("(prefers-color-scheme: dark)").matches;
+const root = document.documentElement;
+const isDark = () => root.dataset.theme === "dark";
 
 // In dark mode, every light color in a spec is swapped for its dark equivalent, in one pass.
 function themed(spec) {
@@ -121,5 +122,37 @@ function connect() {
   updateScenarioHeading();
 }
 
+// The theme switch: the charts are drawn again in the other colors, keeping the sliders' settings.
+const themeSwitch = document.querySelector(".theme-switch");
+const SLIDERS = { scenario: SCENARIO_SIGNALS };
+
+function labelSwitch() {
+  themeSwitch.setAttribute("aria-pressed", String(isDark()));
+  themeSwitch.querySelector("span").textContent = isDark() ? "Light pages" : "Dark pages";
+}
+
+function setTheme(theme) {
+  const settings = Object.entries(SLIDERS).flatMap(([id, names]) => names.map(name => [id, name, views[id].signal(name)]));
+  root.dataset.theme = theme;
+  labelSwitch();
+  for (const view of Object.values(views)) view.finalize();
+  drawCharts().then(() => {
+    for (const [id, name, value] of settings) views[id].signal(name, value);
+    Promise.all(Object.keys(SLIDERS).map(id => views[id].runAsync())).then(connect);
+  });
+}
+
+themeSwitch.addEventListener("click", () => {
+  const theme = isDark() ? "light" : "dark";
+  localStorage.setItem("theme", theme);
+  setTheme(theme);
+});
+
+// Until the reader picks one, the page follows the system setting, also when it changes.
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", event => {
+  if (!localStorage.getItem("theme")) setTheme(event.matches ? "dark" : "light");
+});
+
+labelSwitch();
 updatePeriod();
 drawCharts().then(connect);
