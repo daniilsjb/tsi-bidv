@@ -79,6 +79,16 @@ function alignPeriod() {
 startInput.addEventListener("input", () => updatePeriod(startInput));
 endInput.addEventListener("input", () => updatePeriod(endInput));
 
+// Panel 3: the heading follows the slider, for whatever share of titles counts as the top.
+const concentrationHeading = document.querySelector("#concentration-heading");
+
+function updateConcentrationHeading() {
+  const percent = views.concentration.signal("top");
+  const [first, last] = CONCENTRATION[percent].map(share => Math.round(100 * share));
+  concentrationHeading.textContent =
+    `The top ${percent}% of e-audiobook titles took ${first}% of checkouts in October 2016 and ${last}% in October 2025`;
+}
+
 // Panel 4: the heading follows the sliders, so its takeaway is true for whatever they are set to.
 // 2025 stays at its estimate; from 2026 each format is 2025 checkouts x (1 + growth)^years x cost per checkout.
 const scenarioHeading = document.querySelector("#scenario-heading");
@@ -120,11 +130,13 @@ function connect() {
   views.demand.addResizeListener(alignPeriod);
   for (const name of SCENARIO_SIGNALS) views.scenario.addSignalListener(name, updateScenarioHeading);
   updateScenarioHeading();
+  views.concentration.addSignalListener("top", updateConcentrationHeading);
+  updateConcentrationHeading();
 }
 
 // The theme switch: the charts are drawn again in the other colors, keeping the sliders' settings.
 const themeSwitch = document.querySelector(".theme-switch");
-const SLIDERS = { scenario: SCENARIO_SIGNALS };
+const SLIDERS = { scenario: SCENARIO_SIGNALS, concentration: ["top"] };
 
 function labelSwitch() {
   themeSwitch.setAttribute("aria-pressed", String(isDark()));

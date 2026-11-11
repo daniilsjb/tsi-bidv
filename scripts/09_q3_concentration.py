@@ -11,7 +11,7 @@ A title is one catalog record, not a work: one book can have several records.
 Writes to data/processed/:
 - q3_concentration.csv: year, format, titles, checkouts, top1_share, top10_share, titles_for_half,
   one_checkout_share, share_of_titles_for_half, gini
-- q3_curves.csv: year, format, share_of_titles, share_of_checkouts (October 2019 and 2025, in steps of 0.5% of titles)
+- q3_curves.csv: year, format, share_of_titles, share_of_checkouts (every October, in steps of 0.5% of titles)
 """
 
 import duckdb
@@ -85,8 +85,8 @@ def main() -> None:
     summary["format"] = pd.Categorical(summary["format"], FORMATS, ordered=True)
     summary = summary.sort_values(["year", "format"]).reset_index(drop=True)
 
-    two_years = titles[titles["year"].isin([2019, 2025])].groupby(["year", "format"])["checkouts"]
-    curves = pd.concat([curve(group).assign(year=year, format=f) for (year, f), group in two_years])
+    by_october = titles.groupby(["year", "format"])["checkouts"]
+    curves = pd.concat([curve(group).assign(year=year, format=f) for (year, f), group in by_october])
     curves = curves[["year", "format", "share_of_titles", "share_of_checkouts"]]
 
     m = monthly()
@@ -100,6 +100,11 @@ def main() -> None:
     ranked = np.sort(eaudiobooks.to_numpy())[::-1]
     top10 = ranked[: int(len(ranked) * 0.10)].sum() / ranked.sum()
     assert abs(top10 - measured.at[(2025, "E-audiobook"), "top10_share"]) < 1e-12, "the SQL ranking is off"
+    at = curves.set_index(["year", "format", "share_of_titles"])["share_of_checkouts"]
+    for share, column in ((0.01, "top1_share"), (0.10, "top10_share")):
+        from_curves = at.xs(share, level="share_of_titles")[measured.index]
+        assert np.allclose(from_curves, measured[column]), f"the curves disagree with {column}"
+
     summary.to_csv(PROCESSED_DIR / "q3_concentration.csv", index=False)
     curves.to_csv(PROCESSED_DIR / "q3_curves.csv", index=False)
     print(f"Question 3 saved to {PROCESSED_DIR}")

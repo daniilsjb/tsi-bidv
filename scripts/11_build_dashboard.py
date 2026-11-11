@@ -25,6 +25,7 @@ LEVY_YEARS = END_YEAR - LEVY_FIRST + 1
 FIRST_MONTH, LAST_MONTH = "2016-01-01", "2026-08-01"
 MONTHS = 127  # months from the first to the last, which the period slider spans
 DEFAULT_PERIOD = (72, 119)  # 2022 to 2025, as months since January 2016
+TOP_DEFAULT = 10  # panel 3 starts at the top 10% of titles, the measure in its table
 SLIDERS = [  # name, label, minimum, maximum, step
     ("g_print", "Print growth, % a year", -10, 5, 0.1),
     ("g_ebook", "E-book growth, % a year", -5, 15, 0.1),
@@ -167,14 +168,21 @@ def cost_charts(prices: pd.DataFrame, cost: pd.DataFrame) -> tuple[alt.LayerChar
     return copy_chart, checkout_chart
 
 
-def concentration_chart(concentration: pd.DataFrame) -> alt.LayerChart:
-    df = concentration[["year", "format", "top10_share"]]
+def concentration_chart(curves: pd.DataFrame) -> alt.LayerChart:
+    """The share of checkouts to the top titles each October, for the share of titles the slider picks."""
+    top = alt.param(name="top", value=TOP_DEFAULT, bind=alt.binding_range(min=1, max=50, step=1, name="Top titles, %"))
+    # Only the slider's settings, whole percents from 1 to 50: 1,500 rows on the page instead of 6,000.
+    points = curves.assign(percent=(curves["share_of_titles"] * 100).round(1))
+    points = points[points["percent"].between(1, 50) & (points["percent"] % 1 == 0)]
+    points = points[["year", "format", "percent", "share_of_checkouts"]]
+    base = alt.Chart(points).transform_filter("datum.percent === top")
+
+    # The axis follows the shares for the chosen top, from about 12% to 95%: on a fixed 0-100% axis the lines
+    # would be flat at either end and their labels would overlap.
     x = alt.X("year:Q", title=None, scale=alt.Scale(zero=False), axis=alt.Axis(format="d", grid=False))
+    y_axis = alt.Axis(format=".0%", tickCount=4)
     y = alt.Y(
-        "top10_share:Q",
-        title="Share of checkouts to the top 10% of titles",
-        scale=alt.Scale(domain=[0.3, 0.6]),
-        axis=alt.Axis(format="%", values=[0.3, 0.4, 0.5, 0.6]),
+        "share_of_checkouts:Q", title="Share of checkouts to the top titles", scale=alt.Scale(zero=False), axis=y_axis
     )
     color = alt.Color("format:N", scale=format_scale(), legend=None)
 
@@ -182,19 +190,39 @@ def concentration_chart(concentration: pd.DataFrame) -> alt.LayerChart:
     emphasis = alt.when(alt.datum.format == "E-audiobook")
     stroke = emphasis.then(alt.value(3)).otherwise(alt.value(1.5))
     opacity = emphasis.then(alt.value(1)).otherwise(alt.value(0.6))
-    lines = alt.Chart(df).mark_line().encode(x=x, y=y, color=color, strokeWidth=stroke, opacity=opacity)
+    lines = base.mark_line().encode(x=x, y=y, color=color, strokeWidth=stroke, opacity=opacity)
 
     # Each line labeled at its end, so the chart reads without hovering.
-    last = df[df["year"] == df["year"].max()].copy()
-    last["label"] = last["format"] + " " + last["top10_share"].map("{:.0%}".format)
-    dots = alt.Chart(last).mark_point(filled=True, size=50, opacity=1).encode(x=x, y=y, color=color)
-    ends = alt.Chart(last).mark_text(align="left", dx=8, fontSize=12, color=INK).encode(x=x, y=y, text="label:N")
+    last = base.transform_filter(f"datum.year === {curves['year'].max()}")
+    last = last.transform_calculate(label="datum.format + ' ' + format(datum.share_of_checkouts, '.0%')")
+    dots = last.mark_point(filled=True, size=50, opacity=1).encode(x=x, y=y, color=color)
+    ends = last.mark_text(align="left", dx=8, fontSize=12, color=INK).encode(x=x, y=y, text="label:N")
 
     closures = pd.DataFrame({"year": [2020], "label": ["Closures"]})
-    wide = df.pivot_table(index="year", columns="format", values="top10_share").reset_index()
-    hover = crosshair(alt.Chart(wide), x, "October", "d", ".1%")
+    wide = base.transform_pivot("format", value="share_of_checkouts", groupby=["year"])
+    hover = crosshair(wide, x, "October", "d", ".1%")
 
-    return fitted(alt.layer(event_lines(closures, x), lines, dots, ends, hover), 280)
+    return fitted(alt.layer(event_lines(closures, x), lines, dots, ends, hover).add_params(top), 280)
+
+
+def concentration_heading(curves: pd.DataFrame, percent: int) -> str:
+    """The same sentence dashboard.js writes when the slider moves."""
+    first, last = concentration_ends(curves)[percent]
+
+    return (
+        f"The top {percent}% of e-audiobook titles took {first:.0%} of checkouts in October 2016 "
+        f"and {last:.0%} in October 2025"
+    )
+
+
+def concentration_ends(curves: pd.DataFrame) -> dict[int, list[float]]:
+    """For each slider setting, the e-audiobook shares in the first and last October, for the heading."""
+    ends = curves[(curves["format"] == "E-audiobook") & curves["year"].isin([2016, 2025])].copy()
+    ends["percent"] = (ends["share_of_titles"] * 100).round(1)
+    ends = ends[ends["percent"].between(1, 50) & (ends["percent"] % 1 == 0)]
+    table = ends.pivot_table(index="percent", columns="year", values="share_of_checkouts")
+
+    return {int(percent): [row[2016], row[2025]] for percent, row in table.iterrows()}
 
 
 def scenario_defaults(inputs: pd.DataFrame) -> dict[str, float]:
@@ -483,6 +511,7 @@ const SPECS = {specs_json};
 const DARK = {json.dumps(DARK)};  // light color -> dark color
 const SCENARIO = {json.dumps(constants["scenario"])};
 const MONTHLY = {json.dumps(constants["monthly"])};  // first checkouts per month: print, e-book, e-audiobook
+const CONCENTRATION = {json.dumps(constants["concentration"])};  // top % -> e-audiobook shares, Oct 2016 and 2025
 </script>
 <script src="dashboard.js"></script>
 </body>
@@ -526,6 +555,7 @@ def main() -> None:
     cost = pd.read_csv(PROCESSED_DIR / "q2_cost_per_checkout.csv")
     prices = pd.read_csv(PROCESSED_DIR / "q2_prices.csv")
     concentration = pd.read_csv(PROCESSED_DIR / "q3_concentration.csv")
+    curves = pd.read_csv(PROCESSED_DIR / "q3_curves.csv")
     inputs = pd.read_csv(PROCESSED_DIR / "q4_inputs.csv")
     summary = pd.read_csv(PROCESSED_DIR / "q4_summary.csv").set_index("scenario")
     projection = pd.read_csv(PROCESSED_DIR / "q4_projection.csv")
@@ -535,7 +565,6 @@ def main() -> None:
     data = demand_data()
     ann = annual()
     cost_2023 = cost[cost["year"] == 2023].set_index("measure")["cost_per_checkout"]
-    top10 = concentration.set_index(["format", "year"])["top10_share"]
     multiple = prices.set_index("format")["multiple_of_print"]
     levy_extra = summary["levy_extra"].iloc[0]
     levy_collections = pub["2027-2033", "levy_collections"]
@@ -625,14 +654,11 @@ def main() -> None:
         {
             "id": "concentration",
             "question": "3. How concentrated is digital demand?",
-            "heading": (
-                f"The top 10% of e-audiobook titles took {top10['E-audiobook', 2016]:.0%} of checkouts in October 2016 "
-                f"and {top10['E-audiobook', 2025]:.0%} in October 2025"
-            ),
-            "charts": {"concentration": concentration_chart(concentration)},
+            "heading": concentration_heading(curves, TOP_DEFAULT),
+            "charts": {"concentration": concentration_chart(curves)},
             "heading_info": caveats.button(
                 "concentration",
-                "Top 10% of titles",
+                "Top titles",
                 [
                     (
                         "October only",
@@ -664,6 +690,7 @@ def main() -> None:
     constants = {
         "scenario": scenario_constants(inputs, levy_extra),
         "monthly": by_month.astype(int).values.tolist(),
+        "concentration": concentration_ends(curves),
     }
 
     OUTPUT.parent.mkdir(exist_ok=True)

@@ -160,7 +160,8 @@ q3c.properties(width=420, height=alt.Step(44), title=title(heading, subtitle))
 # The most concrete: 3,680 e-audiobook titles out of 48,739. One month, and no trend.
 #
 # **Choice:** the top-10% trend for both the presentation and the dashboard, with the e-audiobook
-# line emphasized and the number of titles behind half of e-audiobook checkouts said aloud.
+# line emphasized and the number of titles behind half of e-audiobook checkouts said aloud. On the
+# dashboard, a slider moves the cut from the top 1% to the top 50% of titles, using the curves.
 
 # %% [markdown]
 # ## Summary
