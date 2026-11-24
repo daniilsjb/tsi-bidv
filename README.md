@@ -76,3 +76,4 @@ The notebooks in `notebooks/` are paired with percent-format scripts by [Jupytex
 | `05_concentration`       | Question 3: how concentrated demand is, and how to chart it                                  |
 | `06_scenarios`           | Question 4: spending to 2033 against the levy, and how to chart it                           |
 | `07_story_exploration`   | Candidate beats for the story, each checked against the data                                 |
+| `08_peer_libraries`      | Seattle against other large US library systems in the federal survey                         |
