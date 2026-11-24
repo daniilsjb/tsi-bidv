@@ -75,3 +75,4 @@ The notebooks in `notebooks/` are paired with percent-format scripts by [Jupytex
 | `04_cost`                | Question 2: cost per checkout and price per copy, and how to chart them                      |
 | `05_concentration`       | Question 3: how concentrated demand is, and how to chart it                                  |
 | `06_scenarios`           | Question 4: spending to 2033 against the levy, and how to chart it                           |
+| `07_story_exploration`   | Candidate beats for the story, each checked against the data                                 |
