@@ -1,0 +1,15 @@
+/* Scene-specific styles for the "hook" scene (js/scenes/hook.js). */
+
+/* The title row: "Theo of Golden" in italics (a tspan), then " · 5,350 waiting". */
+#hook .viz .hook-title { font-weight: 650; }
+#hook .viz .hook-bracket path { stroke: var(--ink-2); fill: none; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Hover layer (pointer-only; never the only route to a value): the hovered block lifts with a faint wash.
+   hook.js sets .is-hover on real pointer movement only, so a resting cursor never leaves a wash. */
+#hook .viz .hook-hit { fill: var(--ink); fill-opacity: 0; stroke: none; cursor: default; }
+#hook .viz .hook-hit.is-hover { fill-opacity: 0.05; }
+#hook .viz .hook-hit-you.is-hover { fill-opacity: 0; }
+
+/* Shared queue motif (window.StoryQueue): the reader's label is ink, never a series color. */
+.viz .q-you-label { fill: var(--ink); font-weight: 700; }
+.viz .q-key text { fill: var(--ink-2); }

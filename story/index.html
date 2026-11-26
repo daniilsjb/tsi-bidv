@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>You are number 2,700</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<meta name="description" content="A data story about the holds queue at The Seattle Public Library: where readers went, what a queue costs, and what the 2026 levy can pay for.">
+<!-- Link previews (Open Graph): the URLs must be absolute, so they name the GitHub Pages address.
+     assets/og-image.png is the title screen. -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://daniilsjb.github.io/tsi-bidv/">
+<meta property="og:title" content="You are number 2,700">
+<meta property="og:description" content="A data story about the holds queue at The Seattle Public Library: where readers went, what a queue costs, and what the 2026 levy can pay for.">
+<meta property="og:image" content="https://daniilsjb.github.io/tsi-bidv/assets/og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The title “You are number 2,700” above a line of grey dots that ends in a ringed green dot, with the subtitle and the TSI and UWE Bristol logos.">
+<meta name="twitter:card" content="summary_large_image">
+<script>
+  /* Before first paint, so there is no flash and the scenes measure the right box on their first draw:
+     - the theme: ?theme= wins, then the saved choice, then the system setting;
+     - the mode: talk mode (?talk, ?talk=off, or the saved choice of the P key) shows a short headline in larger type,
+       for presenting; reading mode, the default, shows each step's full text;
+     - the layout: "phone" on portrait screens below 900px wide; otherwise "caption" (the text under the chart) in
+       talk mode on every screen, and in reading mode "rail" (the text beside the chart) on screens wider than
+       3:2 and "caption" on 3:2 and narrower, such as a 4:3 projector. In reading mode, ?layout=rail or ?layout=caption
+       forces one on a two-column screen.
+     story-core.js owns all three after load and uses the same queries (LAYOUT_QUERIES). */
+  (function () {
+    var r = document.documentElement, q = new URLSearchParams(location.search), t = q.get('theme'), m = null, f = q.get('layout');
+    try { t = t || localStorage.getItem('story-theme'); m = localStorage.getItem('story-mode'); } catch (e) { /* file:// may block storage */ }
+    if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    r.dataset.theme = t;
+    r.dataset.mode = (q.has('talk') ? q.get('talk') !== 'off' : m === 'talk') ? 'talk' : 'reading';
+    r.dataset.layout = matchMedia('(max-width: 899px) and (orientation: portrait)').matches ? 'phone'
+      : r.dataset.mode === 'talk' ? 'caption'
+      : f === 'rail' || f === 'caption' ? f : matchMedia('(max-aspect-ratio: 3/2)').matches ? 'caption' : 'rail';
+  })();
+</script>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/story.css">
+<link rel="stylesheet" href="css/scenes/hook.css">
+<link rel="stylesheet" href="css/scenes/decision.css">
+<link rel="stylesheet" href="css/scenes/readers.css">
+<link rel="stylesheet" href="css/scenes/cost.css">
+<link rel="stylesheet" href="css/scenes/levers.css">
+<link rel="stylesheet" href="css/scenes/print.css">
+<link rel="stylesheet" href="css/scenes/levy.css">
+<link rel="stylesheet" href="css/scenes/rules.css">
+</head>
+<body>
+<a class="skip-link" href="#about">Skip to the data and sources</a>
+<div class="progress" aria-hidden="true"><span></span></div>
+<nav class="chapters" aria-label="Chapters"><ol></ol></nav>
+<button class="theme-btn" type="button" data-theme-toggle aria-label="Switch to dark theme" title="Switch theme (T)">
+  <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+  <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+</button>
+<button class="fs-btn" type="button" data-fullscreen-toggle aria-label="Enter full screen" title="Full screen (F)" hidden>
+  <svg class="icon-enter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+  <svg class="icon-exit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
+</button>
+<button class="help-btn" type="button" data-open-help aria-haspopup="dialog">Keys <kbd>?</kbd></button>
+
+<noscript>
+  <p style="padding:16px 24px;margin:0;background:#fff3c4;color:#0b0b0b">The charts in this story need JavaScript. The full text and sources below still read without it.</p>
+</noscript>
+
+<main id="story">
+
+<!-- ======================= 0. Title ======================= -->
+<section class="statement stop" id="title" data-chapter="Title">
+  <header class="title-head">
+    <div class="title-logos">
+      <img class="logo-tsi theme-light-only" src="assets/logos/tsi-blue.svg" alt="Transport and Telecommunication Institute (TSI)">
+      <img class="logo-tsi theme-dark-only" src="assets/logos/tsi-white.svg" alt="Transport and Telecommunication Institute (TSI)">
+      <img class="logo-uwe" src="assets/logos/uwe-bristol.svg" alt="University of the West of England (UWE Bristol)">
+    </div>
+    <p class="title-course">UFCEB1-12-M Business Intelligence and Data Visualisation · 2026/27</p>
+  </header>
+  <div class="title-hero inner">
+    <div class="title-heading">
+      <h1>You are number 2,700</h1>
+      <div class="title-queue" aria-hidden="true"><span class="title-you"></span></div>
+    </div>
+    <p class="lede">A popular audiobook can have thousands of people in line ahead of you. Today, how long you wait comes down to whatever money is left…</p>
+    <div class="title-byline">
+      <p class="title-name">Daniils Buts</p>
+      <p class="title-email"><a href="mailto:st78242@students.tsi.lv">st78242@students.tsi.lv</a></p>
+    </div>
+  </div>
+  <footer class="title-foot">
+    <dl class="title-fields">
+      <div><dt>Student code</dt><dd>78242</dd></div>
+      <div><dt>Group</dt><dd>4503MDA</dd></div>
+      <div><dt>Program</dt><dd>Computer Science: Data Analytics and Artificial Intelligence (MSc)</dd></div>
+    </dl>
+    <p class="title-fine">An independent student project, not produced by or affiliated with The Seattle Public Library. Library data through August 2026.</p>
+  </footer>
+  <p class="scroll-cue" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg>Scroll or press the down arrow</p>
+</section>
+
+<!-- ======================= 1. You are number 2,700 ======================= -->
+<!-- Each card: the headline (h2), the body, the fine print (.source, shown by the Sources button), and a one-line
+     credit (.credit, shown under the chart). A .talk paragraph replaces the headline in talk mode. The engine adds
+     the part label from data-label (the step's, else the scene's). -->
+<section class="scene" id="hook" data-scene="hook" data-overlay data-chapter="You are number 2,700" data-label="The Seattle Public Library (SPL)">
+  <div class="steps">
+    <div class="step stop"><div class="card">
+      <h2>If you placed a hold on this audiobook on June 26, 2026, you were number 2,700 in line.</h2>
+      <p>Each dot stands for ten people waiting.</p>
+      <p class="credit">Source: SPL Shelf Talk, June 30, 2026</p>
+    </div></div>
+    <div class="step stop"><div class="card">
+      <h2>In all, this one book had 5,350 holds, and 86% of them were for a digital copy.</h2>
+      <p><em>Theo of Golden</em> was self-published in 2023 and became popular by word of mouth. How long each person waits depends on how many licenses the library buys, and SPL publishes no rule for how many.</p>
+      <p class="source">Holds at The Seattle Public Library on June 26, 2026, from SPL’s Shelf Talk blog (June 30, 2026). Publishing history: Deseret News, August 21, 2026.</p>
+      <p class="credit">Source: SPL Shelf Talk, June 30, 2026</p>
+    </div></div>
+  </div>
+  <div class="graphic"><div class="viz"></div></div>
+</section>
+
+<!-- ======================= 2. The decision ======================= -->
+<section class="scene" id="decision" data-scene="decision" data-chapter="The decision" data-label="The decision">
+  <div class="steps">
+    <div class="step stop"><div class="card">
+      <h2>In August, Seattle voters renewed the library levy, with $69.4 million for collections from 2027 to 2033.</h2>
+      <p>The levy is the seven-year measure that pays for part of the library, and three in four voters (75%) said yes. Its new money for <span class="nowrap">e-books</span> and <span class="nowrap">e-audiobooks</span> is $9.4 million, about $1.3 million a year next to a books-and-materials budget of $11.3 million.</p>
+      <p class="source">Levy: King County Elections, certified Aug 18, 2026; SPL 2026 levy proposal. Budget: SPL 2025 Statistical &amp; Financial Summary.</p>
+      <p class="credit">Sources: King County Elections; SPL</p>
+    </div></div>
+    <div class="step stop"><div class="card">
+      <h2>SPL publishes no rule for the wait, so today it is whatever the remaining budget allows.</h2>
+      <p>From 2027, the library decides how to split its book budget, and with it how long readers wait for popular titles. The decision depends on four things.</p>
+      <ol>
+        <li>Where readers went</li>
+        <li>What a queue costs</li>
+        <li>Two levers on the wait</li>
+        <li>What the levy can pay for</li>
+      </ol>
+    </div></div>
+  </div>
+  <div class="graphic"><div class="viz"></div></div>
+</section>
+
+<!-- ======================= 3. Where readers went ======================= -->
+<section class="scene" id="readers" data-scene="readers" data-chapter="Where readers went" data-label="Part 1 of 4 · Where readers went">
+  <div class="steps">
+    <div class="step stop"><div class="card">
+      <h2>In 2016, 66 of every 100 books Seattle borrowed were print.</h2>
+      <p>That year, Seattle borrowed 5.9 million books.</p>
+      <p class="credit">Source: Seattle Open Data, first checkouts</p>
+    </div></div>
+    <div class="step stop"><div class="card">
+      <h2>By 2019, print had fallen to 54 of every 100, though print borrowing held steady.</h2>
+      <p>Print stayed at about 3.9 million checkouts a year from 2016 to 2019. The change came from digital borrowing, which grew 68% over those three years.</p>
+      <p class="credit">Source: Seattle Open Data, first checkouts</p>
+    </div></div>
+    <div class="step stop"><div class="card">
+      <h2>In 2020, the pandemic closed the branches and cut print to 23 of every 100.</h2>
+      <p>From April to July, print checkouts fell below 100 a month, and <span class="nowrap">e-book</span> borrowing for the year rose 31% over 2019. Print restarted in August with curbside pickup.</p>
+      <p class="source">SPL closed its buildings on March 14, 2020, and they stayed mostly closed to the public through the end of the year. No-contact curbside pickup began in August 2020. SPL 2020 Levy Report.</p>
+      <p class="credit">Sources: Seattle Open Data; SPL 2020 Levy Report</p>
+    </div></div>
+    <div class="step stop"><div class="card">
+      <h2>By 2025, print had recovered to 31 of every 100, well below its 2019 share.</h2>
+      <p>Print checkouts in 2025 were 68% of their 2019 level, while digital checkouts were 78% higher than in 2019. In all, Seattle borrowed 8.77 million books in 2025, the most of any year since 2016.</p>
+      <p class="source">The mid-2024 dip is a ransomware cyberattack on SPL. Every format dipped: <span class="nowrap">e-books</span> were offline for almost three weeks, and print checkouts in June 2024 were 63% below June 2023. SPL 2024 Levy Report.</p>
+      <p class="credit">Sources: Seattle Open Data; SPL 2024 Levy Report</p>
+    </div></div>
+    <div class="step stop"><div class="card">
+      <h2>In 2026, <span class="nowrap">e-audiobooks</span> are growing fastest, up 15.5% this year while print fell 4.2%.</h2>
+      <p>On first checkouts, the <span class="nowrap">e-audiobook</span> became the largest format, with 37 of every 100. Counting renewals, as SPL does, print still leads with an estimated 39 of every 100.</p>
+      <p class="source">This data counts first checkouts; SPL’s own print figures include renewals, and 2026’s are estimated from 2025’s ratio. Growth: January-August 2026 against January-August 2025, first checkouts.</p>
+      <p class="credit">Source: Seattle Open Data, Jan-Aug 2026 vs 2025</p>
+    </div></div>
+  </div>
+  <div class="graphic"><div class="viz"></div></div>
+</section>
+
+<!-- ======================= 4. Who reads in print ======================= -->
+<section class="scene" id="print" data-scene="print" data-chapter="Who reads in print" data-label="Part 1 of 4 · Who reads in print">
+  <div class="steps">
+    <div class="step stop"><div class="card">
+      <h2>Most children’s and teen books are still borrowed in print.</h2>
+      <p>Print accounts for 54 of every 100 children’s and teen books borrowed, against 22 of every 100 adult books. Picture books alone are 15 of every 100 print loans.</p>
+      <p class="source">October 2025 title-level checkouts; a title is one catalog record. Children’s and teen titles identified from subject headings and OverDrive audience flags.</p>
+      <p class="credit">Source: Seattle Open Data, October 2025 titles</p>
+    </div></div>
+  </div>
+  <div class="graphic"><div class="viz"></div></div>
+</section>
+
+<!-- ======================= 5. What a queue costs ======================= -->
+<section class="scene" id="cost" data-scene="cost" data-chapter="What a queue costs" data-label="Part 2 of 4 · What a queue costs">
+  <div class="steps">
+    <div class="step stop"><div class="card">
+      <h2>One copy for every 10 people waiting means 75 print copies and 460 digital licenses.</h2>
+      <p>Each dot is now one copy. The digital queues are six times as long, 4,600 holds against 750.</p>
+      <p class="source">One copy per 10 holds is an illustration, not SPL policy.</p>
+      <p class="credit">Source: SPL Shelf Talk, June 30, 2026</p>
+    </div></div>
+    <div class="step stop"><div class="card">
+      <h2>Buying one copy for every 10 people waiting would cost $930 in print and $35,695 in digital.</h2>
+      <p>A print copy costs $12.40 and the library keeps it, while an <span class="nowrap">e-book</span> license costs $59.99 and an audiobook license $89.99, each for one reader at a time for two years.</p>
+      <p class="source">Prices for <em>Theo of Golden</em> from SPL’s Shelf Talk blog (June 30, 2026). One copy per 10 holds is an illustration, not SPL policy.</p>
+      <p class="credit">Prices: SPL Shelf Talk, June 30, 2026</p>
+    </div></div>
+    <div class="step stop"><div class="card">
+      <h2>Per copy, digital costs 5 to 7 times as much as print.</h2>
+      <p>A copy is bought to be lent, so the more useful comparison is cost per loan.</p>
+      <p class="credit">Prices: SPL Shelf Talk, June 30, 2026</p>
+    </div></div>
+    <div class="step stop"><div class="card">
+      <h2>On average, a digital loan costs about the same as a print loan.</h2>
+      <p>A license goes straight to the next person in line, about 6 loans a year, while a print volume averages fewer than 2, or fewer than 3 with renewals. For a new hit the cost is higher, since the 270 audiobook licenses for <em>Theo of Golden</em> come to $9 for each person in its queue.</p>
+      <p class="source">2023: digital books $0.88 per checkout; print $1.17 per first checkout or $0.73 including renewals. Each average spreads a year’s spending over every loan that year, including loans of copies bought earlier. SPL does not split digital spending by format.</p>
+      <p class="credit">Sources: IMLS survey, 2023; Seattle Open Data</p>
+    </div></div>
+    <div class="step stop"><div class="card">
+      <h2>In digital, spending follows the queues, so a rule for the wait is also a budget rule.</h2>
+      <p>OverDrive is the service behind the Libby app. In 2023, SPL spent almost $3 million, 62% of its OverDrive spending, on high-demand titles. In 2024, about half went to filling holds on popular titles.</p>
+      <p class="source">SPL 2024 Annual Levy Report, p. 10.</p>
+      <p class="credit">Source: SPL 2024 Annual Levy Report, p. 10</p>
+    </div></div>
+  </div>
+  <div class="graphic"><div class="viz"></div></div>
+</section>
+
+<!-- ======================= 6. Two levers on the wait ======================= -->
+<section class="scene" id="levers" data-scene="levers" data-chapter="Two levers on the wait" data-label="Part 3 of 4 · Two levers on the wait">
+  <div class="steps">
+    <div class="step stop"><div class="card">
+      <h2>The wait depends on how many people share each license.</h2>
+      <p>At 10 people per license, the audiobook needs 270 licenses, which cost $24,297, and the last person waits up to about 30 weeks.</p>
+      <p class="source">Waits assume SPL’s 21-day loans; early returns make them shorter. SPL does not publish wait times or a holds ratio.</p>
+      <p class="credit">Illustrative; waits assume 21-day loans</p>
+    </div></div>
+    <div class="step stop"><div class="card">
+      <h2>Halving every wait would cost about $25 million more over 2027-2033.</h2>
+      <p>At 5 people per license, the <em>Theo of Golden</em> audiobook needs 540 licenses and the longest wait is about 15 weeks. Across all of SPL’s queues, that costs more than two and a half times the levy’s new digital money.</p>
+      <p class="source">Assumes about half of digital spending goes to queues (SPL, 2024) and grows with licenses per hold; central path, 2023 costs, illustrative. Peer targets: Multnomah County Library about 9 per license for adult audiobooks (not achievable for its top titles); Jacksonville 10-12 for digital. SPL does not publish one.</p>
+      <p class="credit">Peers: Multnomah County Library; Jacksonville Today</p>
+    </div></div>
+    <div class="step stop"><div class="card">
+      <h2>The second lever is the license itself.</h2>
+      <p>Seattle’s most-borrowed audiobook of 2026, <em>Heated Rivalry</em>, has no queue because SPL bought a year of unlimited access. It had 7,207 loans by the end of June.</p>
+      <p class="source"><em>Heated Rivalry</em>: SPL Shelf Talk blog, June 30, 2026. <em>Braiding Sweetgrass</em>: Shelf Talk, December 23, 2025; SPL Q1 2026 Levy Report. SPL does not publish what these licenses cost.</p>
+      <p class="credit">Source: SPL Shelf Talk, June 30, 2026</p>
+    </div></div>
+  </div>
+  <div class="graphic"><div class="viz"></div></div>
+</section>
+
+<!-- ======================= 7. What the levy can pay for ======================= -->
+<section class="scene" id="levy" data-scene="levy" data-chapter="What the levy can pay for" data-label="Part 4 of 4 · What the levy can pay for">
+  <div class="steps">
+    <div class="step stop"><div class="card">
+      <h2>Two-thirds of the levy’s new materials money is for digital.</h2>
+      <p>Of the $14.1 million the levy adds for materials, $9.4 million is for <span class="nowrap">e-books</span> and <span class="nowrap">e-audiobooks</span>. The rest buys physical books and Peak Picks, SPL’s no-holds print copies of popular titles.</p>
+      <p class="source">SPL 2026 levy proposal (“adds funding for more”); it also adds $1.4 million for collections staff.</p>
+      <p class="credit">Source: SPL 2026 levy proposal</p>
+    </div></div>
+    <div class="step stop"><div class="card">
+      <h2>At recent growth, digital needs $12.9 million more over 2027-2033.</h2>
+      <p>Of that, $11.5 million is for <span class="nowrap">e-audiobooks</span>. The total is $3.5 million more than the levy’s digital money.</p>
+      <p class="source">Illustrative projection: 2023-2025 growth rates held constant, 2023 cost per checkout, compared with 2025 spending.</p>
+      <p class="credit">Projection by the author, at 2023 costs</p>
+    </div></div>
+    <div class="step stop"><div class="card">
+      <h2>Print savings bring the money about level with recent growth, with nothing to spare.</h2>
+      <p>With picture books kept at their 2025 level, print spending falls by about $3.4 million as print borrowing falls. Added to the levy’s $9.4 million, that makes $12.8 million against the $12.9 million needed.</p>
+      <p class="source">The levy’s own money for physical books and Peak Picks stays as promised; the savings come from base print buying. With book prices rising 1% a year, an assumption, digital would be about $3.8 million short.</p>
+      <p class="credit">Projection by the author, at 2023 costs</p>
+    </div></div>
+    <div class="step stop"><div class="card">
+      <h2>At 2026’s pace, digital needs $24.8 million, and the money falls about $12 million short.</h2>
+      <p>If that shortfall came out of queue buying, the library could afford one license per about 16 holds instead of 10. Number 2,700 would wait up to about 48 weeks.</p>
+      <p class="source">High: January-August 2026 growth rates. Low: digital growth halved, an assumption. Queue buying as in Part 3. At 2023 prices; <span class="nowrap">e-audiobook</span> licenses cost more than the digital average, so the need is likely higher.</p>
+      <p class="credit">Projection by the author, at 2023 costs</p>
+    </div></div>
+    <div class="step stop"><div class="card">
+      <h2>On the central path, money runs ahead through 2030 and falls short from 2031.</h2>
+      <p>The early surplus, about $2.1 million, almost covers the late gap of about $2.2 million if it is kept for those years. On the high path, the money falls short from 2028.</p>
+      <p class="source">Money available each year: the levy’s $9.4 million spread evenly over seven years, plus that year’s print savings.</p>
+      <p class="credit">Projection by the author, at 2023 costs</p>
+    </div></div>
+  </div>
+  <div class="graphic"><div class="viz"></div></div>
+</section>
+
+<!-- ======================= 8. Four rules ======================= -->
+<section class="scene" id="rules" data-scene="rules" data-chapter="Four rules" data-label="Four rules">
+  <div class="steps">
+    <div class="step stop" data-label="Four rules · Rule 1 of 4"><div class="card">
+      <h2>Follow readers.</h2>
+      <p class="talk">Follow readers: split the book budget by what readers borrow, and re-split it every year.</p>
+      <p>Split the book budget by what readers borrow, at each format’s cost per loan, and re-split it every year. Print goes from 37% of book spending in 2025 to 33% in 2027, and <span class="nowrap">e-audiobooks</span> reach half by 2033. Picture books stay at their 2025 level.</p>
+      <p class="source">Shares of book spending on the central path at 2023 cost per checkout; illustrative.</p>
+    </div></div>
+    <div class="step stop" data-label="Four rules · Rule 2 of 4"><div class="card">
+      <h2>Publish the wait.</h2>
+      <p class="talk">Publish the wait: a target of 9 to 12 holds per license, so the longest wait is known in advance.</p>
+      <p>Set a holds-per-license target for digital in the peer range of 9 to 12, so the longest wait for a hit is known in advance, about 27 to 36 weeks. Within that range, the target moves digital spending by about $7 million over 2027-2033.</p>
+    </div></div>
+    <div class="step stop" data-label="Four rules · Rule 3 of 4"><div class="card">
+      <h2>Change the license, not the count.</h2>
+      <p class="talk">Change the license, not the count: price unlimited access before buying more copies.</p>
+      <p>When a title goes past the target, price unlimited or Always Available access before buying more <span class="nowrap">two-year</span> copies. For <em>Theo of Golden</em>, a year of unlimited access pays if it costs less than $24,297.</p>
+    </div></div>
+    <div class="step stop" data-label="Four rules · Rule 4 of 4"><div class="card">
+      <h2>Bank the early surplus.</h2>
+      <p class="talk">Bank the early surplus: keep what 2027-2030 doesn’t need for 2031-2033.</p>
+      <p>Keep what 2027-2030 doesn’t need for 2031-2033, and report holds and growth by format. If digital grows at 2026’s pace in 2027, reset the target in the 2028 budget.</p>
+    </div></div>
+  </div>
+  <div class="graphic"><div class="viz"></div></div>
+</section>
+
+<!-- ======================= 9. Close ======================= -->
+<section class="statement stop" id="close" data-chapter="Close">
+  <div class="inner">
+    <h2>No one can predict the next <em>Theo of Golden</em>, but the library can decide in advance how long readers wait.</h2>
+    <p class="close-you">Today, number 2,700 waits for whatever the remaining budget buys. Under these rules, the longest wait is known the day the hold is placed, and past the target the library prices unlimited access first.</p>
+    <ol class="close-rules">
+      <li>Follow readers.</li>
+      <li>Publish the wait.</li>
+      <li>Change the license, not the count.</li>
+      <li>Bank the early surplus.</li>
+    </ol>
+    <p class="refrain">In digital, spending follows the queues, so rules for queues are budget rules.</p>
+  </div>
+  <a class="data-cue" href="#about" data-go-appendix><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg>About the data</a>
+</section>
+
+<!-- ======================= About the data ======================= -->
+<section class="appendix" id="about" aria-labelledby="about-title">
+  <div class="inner">
+    <h2 id="about-title">About the data</h2>
+    <p>Every number on this page is computed by the project’s pipeline or quoted from a published source. The scripts and the notebooks are in the project repository. Each chart’s “Show the data” table downloads its values and the full dataset behind it.</p>
+
+    <h3>Sources</h3>
+    <ul class="sources">
+      <li><a href="https://data.seattle.gov/Community/Checkouts-by-Title/tmmm-ytt6">Checkouts by Title</a>, City of Seattle Open Data (monthly checkouts per title since 2005; data through August 2026).</li>
+      <li><a href="https://data.seattle.gov/d/5src-czff">Checkouts By Title (Physical Items)</a>, City of Seattle Open Data (used to confirm that Checkouts by Title leaves out renewals).</li>
+      <li><a href="https://www.imls.gov/research-evaluation/surveys/public-libraries-survey-pls">Public Libraries Survey</a>, Institute of Museum and Library Services, FY2016-FY2024 (print and electronic materials spending).</li>
+      <li>The Seattle Public Library: levy reports for <a href="https://www.spl.org/Seattle-Public-Library/documents/about-us/levy/reports/2020_Q4-and-Annual-Levy-Report.pdf">2020</a>, <a href="https://spl.org/Seattle-Public-Library/documents/about-us/levy/reports/2024%20Annual%20Levy%20Report.pdf">2024</a>, <a href="https://www.spl.org/Seattle-Public-Library/documents/about-us/levy/reports/2025%20Q4%20Library%20Levy%20Report.pdf">2025</a>, and <a href="https://www.spl.org/Seattle-Public-Library/documents/about-us/levy/reports/Q1%202026%20Levy%20Report.pdf">the first quarter of 2026</a>; the <a href="https://www.spl.org/about-us/the-organization/budget-and-operations/library-levy/2026-library-levy-proposal">2026 levy proposal</a> and <a href="https://www.spl.org/Seattle-Public-Library/documents/about-us/levy/fact-sheets/2026LevyFactSheetOverview_8.5x11.pdf">fact sheet</a>; Statistical &amp; Financial Summaries for <a href="https://spl.org/Seattle-Public-Library/documents/about-us/impact/2023StatisticalFinancialSummary.pdf">2023</a> and <a href="https://www.spl.org/Seattle-Public-Library/documents/about-us/impact/2025_SPLStatisticalFinancialSummary.pdf">2025</a>; <a href="https://blog.spl.org/2026/06/30/listen-up-looking-at-seattles-love-of-e-audiobooks/">“Listen up” (Shelf Talk, June 30, 2026)</a>, <a href="https://blog.spl.org/2025/12/23/what-seattle-read-in-2025-the-librarys-most-popular-checkouts">“What Seattle read in 2025” (Shelf Talk)</a>, <a href="https://blog.spl.org/2024/03/13/the-seattle-public-library-is-reducing-our-maximum-digital-holds-heres-why/">“Reducing our maximum digital holds” (Shelf Talk)</a>, <a href="https://blog.spl.org/2026/08/19/planned-system-upgrade-in-september-temporary-service-disruptions-to-expect/">“Planned system upgrade in September” (Shelf Talk)</a>, <a href="https://www.spl.org/using-the-library/manage-your-account/due-dates">due dates</a>.</li>
+      <li>King County Elections, <a href="https://cdn.kingcounty.gov/-/media/king-county/depts/elections/results/2026/08/webresults-20260818-final.csv?rev=cc9a300265f9470b803dfe05016357cf&amp;hash=0CDFE61E20381B04319E208343E91C9A">August 2026 primary, certified results</a> (levy vote); <a href="https://council.seattle.gov/2026/08/05/councilmember-rivera-thanks-seattle-voters-for-strong-library-levy-renewal-support/">Seattle City Council statement on the levy vote</a>, August 2026.</li>
+      <li><a href="https://www.deseret.com/entertainment/2026/08/21/he-self-published-a-novel-late-in-the-game-now-its-the-biggest-book-in-the-us-and-tom-hanks-might-star-in-the-movie/"><em>Theo of Golden</em>’s publishing history</a>, Deseret News, August 21, 2026.</li>
+      <li>Steve Coffman, <a href="https://www.infotoday.com/cilmag/may25/Coffman--Untangling-the-Real-Cost-of-Ebooks-to-Libraries.shtml">“Untangling the Real Cost of Ebooks to Libraries”</a>, Computers in Libraries, May 2025 (national median costs per checkout).</li>
+      <li>Peers: <a href="https://multcolib.org/articles/digital-holds-are-changing-heres-what-you-need-know">Multnomah County Library</a>; <a href="https://jaxtoday.org/2026/05/08/top-10-public-library-holds/">Jacksonville Today, May 8, 2026</a>.</li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<dialog id="help" aria-labelledby="help-title">
+  <button class="close" type="button" aria-label="Close">✕</button>
+  <h2 id="help-title">Moving through the story</h2>
+  <p class="dialog-intro">Use the keyboard or a presentation clicker to move through the story, or scroll the page as usual.</p>
+  <!-- Each key's description is a short, one-line action, with no explanation; the dialog sizes to this list. -->
+  <dl class="keys">
+    <dt><kbd>↓</kbd> <kbd>→</kbd> <kbd>PageDown</kbd> <kbd>Space</kbd></dt><dd>Move to the next step</dd>
+    <dt><kbd>↑</kbd> <kbd>←</kbd> <kbd>PageUp</kbd></dt><dd>Move to the previous step</dd>
+    <dt><kbd>Home</kbd> <kbd>End</kbd></dt><dd>Jump to the start or the end</dd>
+    <dt><kbd>T</kbd></dt><dd>Switch between light and dark</dd>
+    <dt><kbd>M</kbd></dt><dd>Turn motion off or on</dd>
+    <dt><kbd>P</kbd></dt><dd>Switch between reading and talk mode</dd>
+    <dt><kbd>F</kbd></dt><dd>Enter or leave full screen</dd>
+    <dt><kbd>Tab</kbd></dt><dd>Reach the chart’s controls and data</dd>
+  </dl>
+  <p class="dialog-foot">Hover a mark for its exact value, use “Show the data” to see every number, or use “Sources” for a step’s sources and notes.</p>
+</dialog>
+
+<script src="js/vendor/d3.v7.9.2.min.js"></script>
+<script src="data/story-data.js"></script>
+<script src="js/story-core.js"></script>
+<script src="js/story-lib.js"></script>
+<script src="js/scenes/hook.js"></script>
+<script src="js/scenes/decision.js"></script>
+<script src="js/scenes/readers.js"></script>
+<script src="js/scenes/print.js"></script>
+<script src="js/scenes/cost.js"></script>
+<script src="js/scenes/levers.js"></script>
+<script src="js/scenes/levy.js"></script>
+<script src="js/scenes/rules.js"></script>
+</body>
+</html>

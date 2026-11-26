@@ -1,0 +1,14 @@
+item,value,unit,source
+"Levy total, 2027-2033",480000000,USD,spl_levy_factsheet_2026
+"Levy collections, 2027-2033",69400000,USD,spl_levy_factsheet_2026
+Added: E-books and e-audiobooks,9400000,USD,spl_levy_proposal_2026
+Added: Physical books,2200000,USD,spl_levy_proposal_2026
+Added: Peak Picks,2500000,USD,spl_levy_proposal_2026
+Added: Collections staffing,1400000,USD,spl_levy_proposal_2026
+"Added for materials (e-books and e-audiobooks, physical books, and Peak Picks)",14100000,USD,computed
+Levy digital money per year (added e-books and e-audiobooks / 7),1342857,USD,computed
+"Vote, yes",156519,votes,kc_elections_2026_08
+"Vote, no",52055,votes,kc_elections_2026_08
+"Vote, yes share",0.7504,share,computed
+"Books and materials budget, 2025",11300000,USD,spl_summary_2025
+"Share of the books and materials budget funded by the 2012 and 2019 levies, 2025",0.55,share,spl_levy_report_2025_q4

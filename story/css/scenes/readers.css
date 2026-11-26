@@ -1,0 +1,60 @@
+/* Scene-specific styles for the "readers" scene (js/scenes/readers.js). */
+
+/* ---------- Renewals switch (in the header row, right of the period label; positioned in JS) ---------- */
+#readers .rd-controls { max-width: none; display: block; }
+#readers .rd-controls[hidden] { display: none; }
+#readers .rd-switch { font-size: max(0.85rem, calc(var(--chart-font) * 0.88)); padding-right: 10px; white-space: nowrap; }
+#readers .rd-switch:hover { border-color: var(--ink-2); }
+#readers .rd-switch kbd { font-size: 0.85em; color: var(--muted); margin-left: 2px; padding: 0 5px; } /* >= 11px */
+
+/* ---------- Waffle ---------- */
+#readers .viz .rd-num { font-size: calc(var(--chart-font-lg) * 1.3); font-weight: 700; fill: var(--ink); letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums; }
+#readers .viz .rd-qual { fill: var(--ink-2); font-weight: 500; }
+/* The small tier: at least 13px on desktop and projectors (1366x768 gives 13px, not 12.7px). */
+#readers .viz .rd-small { font-size: max(13px, calc(var(--chart-font) * 0.88)); }
+@media (max-width: 899px) and (orientation: portrait) {
+  #readers .viz .rd-small { font-size: max(11px, calc(var(--chart-font) * 0.92)); } /* phones: 11px, room is tight */
+}
+#readers .viz rect.sq { transition: opacity 0.16s; }
+#readers .viz .rd-waffle[data-hl="Print"] rect.sq:not([data-f="Print"]),
+#readers .viz .rd-waffle[data-hl="E-book"] rect.sq:not([data-f="E-book"]),
+#readers .viz .rd-waffle[data-hl="E-audiobook"] rect.sq:not([data-f="E-audiobook"]) { opacity: 0.38; }
+/* The reference line in the 2px gaps: where print ended in 2016 (3.2) or in 2019 (3.3-3.4); one at a time. */
+#readers .viz .rd-outline { fill: none; stroke: var(--ink); stroke-opacity: 0.75; stroke-width: 2px; stroke-linejoin: miter; pointer-events: none; }
+#readers .viz .rd-outline-swatch { fill: none; stroke: var(--ink); stroke-opacity: 0.75; stroke-width: 2px; }
+/* De-emphasized labels (3.5): --muted text and icon at full opacity, so their numbers stay legible. */
+#readers .viz .rd-label text, #readers .viz .rd-label .icon path { transition: fill 0.4s, stroke 0.4s; }
+#readers .viz .rd-label.is-faded text { fill: var(--muted); }
+#readers .viz .rd-label.is-faded .icon path { stroke: var(--muted); }
+#readers .viz .rd-tile-box { fill: var(--surface); stroke: var(--line); }
+:root[data-theme="dark"] #readers .viz .rd-tile-box { stroke: var(--axis); }
+
+/* ---------- Context strip ---------- */
+#readers .viz .rd-line { fill: none; stroke-width: 1.75px; stroke-linejoin: round; stroke-linecap: round; }
+#readers .viz .rd-marker { fill: var(--ink); opacity: 0.07; }
+:root[data-theme="dark"] #readers .viz .rd-marker { opacity: 0.1; }
+#readers .viz .rd-marker-bar { fill: var(--ink); }
+#readers .viz .rd-baseline { stroke: var(--axis); shape-rendering: crispEdges; }
+#readers .viz .rd-years text { fill: var(--muted); transition: opacity 0.2s; }
+#readers .viz .rd-years text.is-on { fill: var(--ink); font-weight: 700; }
+#readers .viz .rd-hatch-bg { fill: var(--grid); opacity: 0.55; }
+#readers .viz .rd-hatch-line { stroke: var(--axis); stroke-width: 1.4px; }
+#readers .viz .rd-leader { stroke: var(--axis); fill: none; }
+#readers .viz .rd-enddot, #readers .viz .rd-cross-dot { stroke: var(--surface); stroke-width: 2px; }
+#readers .viz .rd-cross-line { stroke: var(--ink-2); stroke-width: 1px; shape-rendering: crispEdges; }
+#readers .viz .rd-lead { fill: var(--ink); font-weight: 600; }
+/* Step annotations on the strip (3.2-3.4) and the dashed 2019 print level (3.4). */
+#readers .viz .rd-annot { fill: var(--ink-2); font-weight: 600; pointer-events: none; }
+#readers .viz .rd-annot-leader { fill: none; stroke: var(--ink-2); stroke-width: 1px; shape-rendering: crispEdges; pointer-events: none; }
+#readers .viz .rd-level line { stroke: var(--ink-2); stroke-opacity: 0.75; stroke-width: 1.25px; stroke-dasharray: 5 4; shape-rendering: crispEdges; }
+#readers .viz .rd-ev-label { cursor: default; }
+#readers .viz .rd-strip-hit { cursor: crosshair; }
+
+/* ---------- Tooltip bits (the tooltip lives on <body>) ---------- */
+.tooltip .rd-tt-key { display: inline-block; width: 12px; height: 3px; border-radius: 2px; margin-right: 7px; vertical-align: 0.22em; }
+.tooltip .rd-tt-note { color: var(--muted); font-size: 0.85em; margin-top: 3px; }
+.tooltip .rd-tt-ev { color: var(--ink-2); font-size: 0.85em; margin-top: 4px; line-height: 1.35; }
+
+:root[data-motion="off"] #readers .viz rect.sq, :root[data-motion="off"] #readers .viz .rd-years text,
+:root[data-motion="off"] #readers .viz .rd-label text, :root[data-motion="off"] #readers .viz .rd-label .icon path { transition: none; }

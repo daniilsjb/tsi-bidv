@@ -1,0 +1,111 @@
+/* Scene-specific styles for the "rules" scene (js/scenes/rules.js).
+   The decision card is HTML (CSS grid) inside .viz; thumbnails are SVG. No magenta in this scene. */
+
+#rules .rules-board {
+  --rules-dur: 520ms;
+  --gap: clamp(10px, 1.9vh, 24px);
+  position: absolute; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: var(--gap);
+  font-family: var(--sans); color: var(--ink);
+}
+#rules .rules-board.is-phone { grid-template-rows: auto auto minmax(0, 1fr) auto; }
+#rules .rules-board.is-phone.is-compact { grid-template-rows: auto auto minmax(0, 1fr); }
+#rules .rules-board.is-compact:not(.is-phone) .rules-foot { align-items: start; }
+
+/* "Show the data" at the right of the header row, out of the footer band (rules.js sets the offsets). */
+#rules > .graphic > .data-btn { top: var(--rules-btn-top, 4vh); bottom: auto; }
+
+/* Header: "Your rules for the 2027 budget" reads as one phrase */
+#rules .rules-head { display: flex; align-items: baseline; align-content: center; gap: 0 0.32em; flex-wrap: wrap; min-height: 30px; padding-right: calc(var(--rules-btn-w, 120px) + 12px); }
+#rules .rules-title { font: 600 calc(var(--chart-font-lg) * 1.12)/1.1 var(--serif); letter-spacing: -0.012em; }
+#rules .rules-sub { font: 400 calc(var(--chart-font-lg) * 1.12)/1.1 var(--serif); letter-spacing: -0.012em; color: var(--ink-2); }
+#rules .rules-head.no-sub .rules-sub { display: none; }
+
+/* The four rules: a 2x2 grid read as a Z (1 2 / 3 4) */
+#rules .rules-grid {
+  list-style: none; margin: 0; padding: 0; min-height: 0;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gap) calc(var(--gap) * 1.1);
+}
+#rules .rule {
+  position: relative; min-width: 0; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr);
+  padding: clamp(10px, 1.7vh, 22px) clamp(12px, 1.25vw, 24px); border-radius: var(--radius);
+  border: 1px solid var(--grid); background: transparent; box-shadow: none;
+  transition: background-color var(--rules-dur) var(--ease), border-color var(--rules-dur) var(--ease), box-shadow var(--rules-dur) var(--ease);
+}
+#rules .rule.is-on { background: var(--surface); border-color: var(--line); box-shadow: var(--shadow); }
+
+#rules .rule-top { display: flex; align-items: flex-start; gap: 0.65em; min-width: 0; }
+#rules .rule-badge {
+  flex: none; display: inline-grid; place-items: center; width: 1.85em; height: 1.85em; border-radius: 50%;
+  font: 700 var(--chart-font)/1 var(--sans); font-variant-numeric: tabular-nums;
+  color: var(--muted); border: 1.5px solid var(--axis); background: transparent; margin-top: 0.05em;
+  transition: background-color var(--rules-dur) var(--ease), color var(--rules-dur) var(--ease), border-color var(--rules-dur) var(--ease);
+}
+#rules .rule.is-on .rule-badge { background: var(--ink); border-color: var(--ink); color: var(--page); }
+#rules .rule-title { font: 600 var(--chart-font-lg)/1.16 var(--serif); letter-spacing: -0.01em; text-wrap: balance; min-width: 0; padding-top: 0.06em; }
+#rules .rule-thumb { position: relative; min-height: 0; margin: clamp(8px, 1.4vh, 18px) 0 clamp(6px, 1vh, 12px); }
+#rules .rule-thumb svg { position: absolute; inset: 0; }
+#rules .rule-note { margin: 0; font-size: var(--chart-font); line-height: 1.38; color: var(--ink-2); text-wrap: pretty; }
+
+/* Rule content arrives on its keypress; hidden content leaves the tab order (visibility) after the fade. */
+#rules .rule-content {
+  opacity: 0; visibility: hidden; transform: translateY(8px);
+  transition: opacity var(--rules-dur) var(--ease), transform var(--rules-dur) var(--ease), visibility 0s linear var(--rules-dur);
+}
+#rules .rule.is-on .rule-content {
+  opacity: 1; visibility: visible; transform: none;
+  transition: opacity var(--rules-dur) var(--ease), transform var(--rules-dur) var(--ease), visibility 0s;
+}
+#rules .rule.is-on .rule-thumb { transition-delay: calc(var(--rules-dur) * 0.15); }
+#rules .rule.is-on .rule-note { transition-delay: calc(var(--rules-dur) * 0.3); }
+/* Orange (rule 1) never shares the screen with the levy's magenta: while levy is the current section, the rule
+   content is hidden at once; it fades back in when rules becomes current. Leaving 8.4 for the close keeps it. */
+#levy[data-current] ~ #rules .rule-content { opacity: 0 !important; transition: none !important; }
+
+/* Footer: the Theo queue with the reader at the bottom right */
+#rules .rules-foot { display: flex; justify-content: flex-end; align-items: end; padding-top: calc(var(--gap) * 0.6); border-top: 1px solid var(--line); }
+/* The reader's answer: larger and darker than a caption, since it carries the hook's payoff. */
+#rules .rules-you { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 4px; width: clamp(190px, 19.5vw, 340px); height: clamp(110px, 16vh, 170px); }
+/* Talk mode (the same gate as in story.css): the box grows with its caption, so the queue keeps its height. */
+@media (min-width: 900px) and (min-height: 501px), (orientation: landscape) and (min-height: 501px) {
+  :root[data-mode="talk"] #rules .rules-board:not(.is-phone) .rules-you {
+    width: clamp(190px, calc(var(--chart-font) * 18.5), 440px); height: clamp(110px, calc(var(--chart-font) * 9.5), 230px); }
+}
+#rules .rules-you-cap { margin: 0; font-size: calc(var(--chart-font) * 0.95); line-height: 1.22; color: var(--ink-2); text-wrap: balance; }
+#rules .rules-you-cap strong { display: block; color: var(--ink); font-weight: 650; }
+#rules .rules-you-wait { display: block; font-weight: 600; color: var(--ink); opacity: 0; transition: opacity var(--rules-dur) var(--ease); }
+#rules .rules-you-none { font-weight: 500; color: var(--ink-2); }
+#rules .rules-you-wait.is-on { opacity: 1; }
+#rules .rules-you-dots { position: relative; min-height: 0; }
+#rules .rules-you-dots svg { position: absolute; inset: 0; }
+
+/* SVG marks inside thumbnails */
+#rules .viz .rules-sm { font-size: calc(var(--chart-font) * 0.9); }
+#rules .viz .rules-num { font-size: calc(var(--chart-font-lg) * 0.82); font-weight: 650; fill: var(--ink); font-variant-numeric: tabular-nums; }
+#rules .viz .rules-strong { font-weight: 650; fill: var(--ink); }
+#rules .viz .rules-track { stroke: var(--axis); stroke-width: 5px; stroke-linecap: round; }
+#rules .viz .rules-track-on { stroke: var(--ink); stroke-width: 5px; stroke-linecap: round; }
+#rules .viz .rules-lane { stroke: var(--axis); stroke-width: 1px; stroke-dasharray: none; }
+#rules .viz .rules-money { stroke: var(--ink); stroke-width: 2px; fill: none; stroke-linejoin: round; }
+#rules .viz .rules-base { stroke: var(--axis); stroke-width: 1px; shape-rendering: crispEdges; }
+#rules .viz .rules-bracket { stroke: var(--ink-2); stroke-width: 1px; fill: none; }
+#rules .viz .rules-you-ring { fill: none; stroke: var(--ink); stroke-width: 2px; }
+.tooltip .rules-tt-foot { margin-top: 4px; color: var(--ink-2); font-size: 0.82rem; line-height: 1.35; }
+
+/* Narrow boards (phones, 1024x768, 200% zoom): no notes, tighter tiles */
+#rules .rules-board.is-narrow { --gap: 8px; }
+#rules .is-narrow .rule { padding: 8px 9px; }
+#rules .is-narrow .rule-note { display: none; }
+#rules .is-narrow .rule-top { gap: 0.45em; }
+#rules .is-narrow .rule-title { font-size: calc(var(--chart-font-lg) * 0.95); }
+#rules .is-narrow .rule-thumb { margin: 6px 0 4px; }
+
+
+/* Short boards (phones, 200% zoom): tighter spacing so the thumbnails keep their minimum height */
+#rules .rules-board.is-compact { --gap: 6px; }
+#rules .is-compact .rule { padding: 6px 8px; }
+#rules .is-compact .rule-thumb { margin: 4px 0 2px; }
+#rules .is-phone .rules-you { width: 100%; height: auto; min-height: 56px; grid-template-rows: none; grid-template-columns: minmax(0, 1fr) minmax(150px, 50%); align-items: center; gap: 10px; }
+#rules .is-phone .rules-you-dots { height: 100%; }
+
+:root[data-motion="off"] #rules .rule, :root[data-motion="off"] #rules .rule-badge,
+:root[data-motion="off"] #rules .rule-content { transition: none; }

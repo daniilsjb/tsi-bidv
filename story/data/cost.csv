@@ -1,0 +1,27 @@
+measure,format,value,unit,source
+"Price per copy, Theo of Golden (June 2026)",Print,12.4,"USD per copy, kept",spl_blog_audio_2026
+"Price per copy, Theo of Golden (June 2026)",E-book,59.99,"USD per 24-month license, one reader at a time",spl_blog_audio_2026
+"Price per copy, Theo of Golden (June 2026)",E-audiobook,89.99,"USD per 24-month license, one reader at a time",spl_blog_audio_2026
+"Times print, per copy (Theo of Golden)",E-book,4.8379,x,spl_blog_audio_2026
+"Times print, per copy (Theo of Golden)",E-audiobook,7.2573,x,spl_blog_audio_2026
+Queue cost at 1 copy per 10 holds (illustration),Print,930,"USD for 75 copies, 750 holds",spl_blog_audio_2026
+Queue cost at 1 copy per 10 holds (illustration),E-book,11398,"USD for 190 copies, 1,900 holds",spl_blog_audio_2026
+Queue cost at 1 copy per 10 holds (illustration),E-audiobook,24297,"USD for 270 copies, 2,700 holds",spl_blog_audio_2026
+Queue cost at 1 copy per 5 holds (illustration),Print,1860,"USD for 150 copies, 750 holds",spl_blog_audio_2026
+Queue cost at 1 copy per 5 holds (illustration),E-book,22796,"USD for 380 copies, 1,900 holds",spl_blog_audio_2026
+Queue cost at 1 copy per 5 holds (illustration),E-audiobook,48595,"USD for 540 copies, 2,700 holds",spl_blog_audio_2026
+"Cost per checkout, 2023",Digital books,0.8835,USD per e-book or e-audiobook checkout (OverDrive spending),spl_levy_report_2024
+"Cost per checkout, 2023",Print,1.1714,USD per first checkout (survey print spending),imls_pls
+"Cost per checkout, 2023",Print,0.7282,USD per checkout including renewals (SPL's print figure),imls_pls; spl_summary_2023
+"Times print, per checkout, 2023",Digital books,0.7543,"x, against print per first checkout",
+"Times print, per checkout, 2023",Digital books,1.2133,"x, against print including renewals",
+Loans per copy per year,E-book,5.6935,checkouts Jul 2025-Jun 2026 per copy (June 2026),spl_blog_audio_2026
+Loans per copy per year,E-audiobook,6.5716,checkouts Jul 2025-Jun 2026 per copy (June 2026),spl_blog_audio_2026
+Loans per copy per year,Print,1.7416,2025 first checkouts per print volume (survey BKVOL 2024),imls_pls
+Loans per copy per year,Print,2.7829,2025 checkouts including renewals per print volume,imls_pls
+"National median cost per circulation, 2022",Print,0.69,USD (Public Libraries Survey 2022),coffman_2025
+"National median cost per circulation, 2022",Electronic,0.93,USD (Public Libraries Survey 2022),coffman_2025
+"OverDrive spending on high-demand titles and holds, 2023",Digital books,3000000,USD,spl_levy_report_2024
+"OverDrive spending on high-demand titles and holds, 2023",Digital books,0.62,share of OverDrive spending,spl_levy_report_2024
+"OverDrive spending on high-demand titles and holds, 2024",Digital books,2400000,USD,spl_levy_report_2024
+"OverDrive spending on high-demand titles and holds, 2024",Digital books,0.5,share of OverDrive spending,spl_levy_report_2024

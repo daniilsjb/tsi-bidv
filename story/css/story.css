@@ -1,0 +1,604 @@
+/* Story stylesheet: design tokens, typography, scrollytelling layouts, controls.
+   Colors: the format hues and neutrals are validated for color-blind separation and contrast on both
+   surfaces. Text never uses a series color. */
+
+/* The @font-face rules live in css/fonts.css (fonts inlined by scripts/12_build_story_data.py, so file:// works). */
+
+/* ---------- Tokens ---------- */
+:root {
+  color-scheme: light;
+  --page: #f9f9f7;
+  --surface: #fcfcfb;
+  --ink: #0b0b0b;
+  --ink-2: #52514e;
+  --muted: #6f6d68;          /* 5.0:1 on --page: used for small secondary text */
+  --grid: #e1e0d9;
+  --axis: #c3c2b7;
+  --line: #e1e0d9;
+  --fade: #d6d5cd;           /* de-emphasized marks (declutter-then-highlight) */
+  --card: rgba(252, 252, 251, 0.94);
+  --shadow: 0 1px 2px rgba(11, 11, 11, 0.06), 0 8px 28px rgba(11, 11, 11, 0.07);
+  --focus: #0b0b0b;
+
+  --print: #2a78d6;
+  --ebook: #eb6834;
+  --eaudio: #1baf7a;
+  --digital: #e87ba4;
+
+  --serif: "Source Serif Story", "Source Serif 4", Georgia, "Times New Roman", serif;
+  --sans: "Inter Story", Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  /* Projector-first type scale: readable from the back of a seminar room at 1280-1920 px wide. The -base values are
+     the default scale; talk mode (the P key) only ever makes them larger. */
+  --step-text-base: clamp(1.05rem, 0.55rem + 0.95vw, 1.55rem);
+  --step-head-base: clamp(1.45rem, 0.75rem + 1.6vw, 2.55rem);
+  --hero-base: clamp(2.4rem, 1rem + 4.6vw, 6.2rem);
+  --chart-font-base: clamp(12.5px, 6px + 0.62vw, 19px);
+  --chart-font-lg-base: clamp(15px, 7px + 0.95vw, 28px);
+  --chart-font-xl-base: clamp(28px, 10px + 2.6vw, 72px);
+  --step-text: var(--step-text-base);
+  --step-head: var(--step-head-base);
+  --hero: var(--hero-base);
+  --chart-font: var(--chart-font-base);
+  --chart-font-lg: var(--chart-font-lg-base);
+  --chart-font-xl: var(--chart-font-xl-base);
+
+  --graphic-w: 64%;
+  --steps-w: 36%;
+  --radius: 10px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #121211;
+  --surface: #1a1a19;
+  --ink: #f0efec;
+  --ink-2: #c3c2b7;
+  --muted: #9a9890;
+  --grid: #2f2f2c;
+  --axis: #55544e;
+  --line: #2f2f2c;
+  --fade: #3a3a37;
+  --card: rgba(26, 26, 25, 0.94);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 28px rgba(0, 0, 0, 0.35);
+  --focus: #f0efec;
+
+  --print: #3987e5;
+  --ebook: #d95926;
+  --eaudio: #199e70;
+  --digital: #d55181;
+}
+
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: auto; scrollbar-gutter: stable; }
+/* An open dialog locks the page, so a wheel or a clicker press cannot move the story unseen behind it. */
+html:has(dialog[open]) { overflow: hidden; }
+body {
+  margin: 0; background: var(--page); color: var(--ink);
+  font: 400 var(--step-text)/1.5 var(--sans);
+  font-feature-settings: "ss01" on, "cv11" on;
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+}
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
+.step:focus, .stop:focus { outline: none; } /* programmatic focus for screen readers on non-interactive cards */
+h1, h2, h3 { font-family: var(--serif); font-weight: 600; letter-spacing: -0.012em; margin: 0; text-wrap: balance; }
+p { margin: 0; text-wrap: pretty; }
+p + p { margin-top: 0.7em; }
+strong { font-weight: 650; }
+.num { font-variant-numeric: tabular-nums; }
+.sr-only {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.skip-link { position: absolute; left: 12px; top: -60px; z-index: 100; background: var(--ink); color: var(--page);
+  padding: 8px 14px; border-radius: 6px; font-size: 1rem; text-decoration: none; }
+.skip-link:focus { top: 12px; }
+
+/* Format swatches: a colored mark beside ink text carries identity (never colored text). */
+.key { display: inline-flex; align-items: baseline; gap: 0.32em; white-space: nowrap; font-weight: 600; }
+.key::before { content: ""; width: 0.72em; height: 0.72em; border-radius: 3px; background: var(--c, var(--ink)); transform: translateY(0.06em); flex: none; }
+.key.print { --c: var(--print); }
+.key.ebook { --c: var(--ebook); }
+.key.eaudio { --c: var(--eaudio); }
+.key.digital { --c: var(--digital); }
+.key.line::before { height: 0.18em; border-radius: 2px; transform: translateY(-0.22em); }
+
+/* ---------- Chrome: progress bar, chapter nav, help ---------- */
+.progress { position: fixed; inset: 0 0 auto 0; height: 3px; z-index: 50; background: transparent; pointer-events: none; }
+.progress span { display: block; height: 100%; width: 100%; background: var(--ink); transform-origin: 0 50%; transform: scaleX(0); }
+
+.chapters { position: fixed; right: 14px; top: 50%; transform: translateY(-50%); z-index: 40; }
+.chapters ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+/* Each link is only as big as its dot (a 24px target); the label pops out to the left without taking a box,
+   so the nav never covers the chart's right edge. */
+.chapters a { position: relative; display: flex; align-items: center; justify-content: center; width: 24px; height: 24px;
+  text-decoration: none; font-size: 0.8rem; color: var(--ink-2); }
+.chapters a .label { position: absolute; right: 30px; top: 50%; opacity: 0; transform: translate(6px, -50%);
+  transition: opacity 0.2s, transform 0.2s; background: var(--surface); padding: 2px 8px; border-radius: 6px;
+  box-shadow: var(--shadow); white-space: nowrap; pointer-events: none; }
+.chapters a::after { content: ""; width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--muted); background: transparent; flex: none; }
+.chapters a[aria-current="step"]::after { background: var(--ink); border-color: var(--ink); width: 10px; height: 10px; }
+.chapters a:hover .label, .chapters a:focus-visible .label { opacity: 1; transform: translate(0, -50%); }
+
+/* Theme switcher: a round icon button in the bottom-left corner, the full-screen button and the Keys pill beside it. Shows the moon in light
+   (switch to dark) and the sun in dark (switch to light). Stays on phones, where there is no T key. */
+.theme-btn { position: fixed; left: 14px; bottom: 14px; z-index: 40; width: 34px; height: 34px; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center; color: var(--ink-2);
+  background: var(--surface); border: 1px solid var(--axis); border-radius: 50%; cursor: pointer; }
+.theme-btn:hover { border-color: var(--ink-2); color: var(--ink); }
+.theme-btn svg { width: 17px; height: 17px; }
+:root[data-theme="dark"] .theme-btn .icon-moon, :root:not([data-theme="dark"]) .theme-btn .icon-sun { display: none; }
+/* Theme-specific images (the TSI logo has a light and a dark version). */
+:root[data-theme="dark"] .theme-light-only, :root:not([data-theme="dark"]) .theme-dark-only { display: none !important; }
+
+/* Full screen: the same round button, beside the theme switcher. Hidden (by the `hidden` attribute) where the browser
+   has no Fullscreen API for the page, such as Safari on iPhone. Shows "expand" outside full screen, "shrink" in it. */
+.fs-btn { position: fixed; left: 56px; bottom: 14px; z-index: 40; width: 34px; height: 34px; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center; color: var(--ink-2);
+  background: var(--surface); border: 1px solid var(--axis); border-radius: 50%; cursor: pointer; }
+.fs-btn[hidden] { display: none; }
+.fs-btn:hover { border-color: var(--ink-2); color: var(--ink); }
+.fs-btn svg { width: 17px; height: 17px; }
+:root:fullscreen .fs-btn .icon-enter, :root:not(:fullscreen) .fs-btn .icon-exit { display: none; }
+
+.help-btn { position: fixed; left: 98px; bottom: 14px; z-index: 40; font: 600 0.85rem var(--sans); color: var(--ink-2);
+  background: var(--surface); border: 1px solid var(--axis); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+.help-btn:hover { border-color: var(--ink-2); }
+/* Phones and tablets have no keyboard shortcuts to show (the ? key and the appendix still list them). */
+@media (max-width: 899px), (pointer: coarse) { .help-btn { display: none; } }
+dialog { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--ink);
+  box-shadow: var(--shadow); padding: 24px 28px; max-width: min(92vw, 760px); max-height: 86vh; font-size: 1rem; }
+dialog::backdrop { background: rgba(0, 0, 0, 0.35); }
+/* The right padding keeps a long title clear of the absolutely placed close button (10px + 36px, less the dialog's 28px padding, plus a gap). */
+dialog h2 { font-size: 1.35rem; margin-bottom: 12px; padding-right: 28px; }
+dialog .close { position: absolute; right: 10px; top: 10px; font: 600 1rem var(--sans); background: none; border: 0; color: var(--ink-2);
+  min-width: 36px; min-height: 36px; cursor: pointer; border-radius: 6px; }
+kbd { font: 600 0.85em var(--sans); border: 1px solid var(--axis); border-bottom-width: 2px; border-radius: 4px; padding: 0 6px; background: var(--page); }
+.dialog-intro { margin: 0 0 14px; color: var(--ink-2); }
+/* The help dialog sizes to its key list: its paragraphs add no width of their own and wrap to fit. */
+#help .dialog-intro, #help .dialog-foot { width: 0; min-width: 100%; }
+.keys { display: grid; grid-template-columns: auto 1fr; gap: 8px 18px; margin: 0; }
+.keys dt { white-space: nowrap; }
+.keys dd { margin: 0; color: var(--ink-2); }
+/* Too narrow for two columns without squeezing the descriptions: each description goes under its keys. */
+@media (max-width: 40em) {
+  .keys { grid-template-columns: 1fr; gap: 4px; }
+  .keys dt { white-space: normal; }
+  .keys dt kbd { white-space: nowrap; display: inline-block; margin-bottom: 2px; }
+  .keys dd { margin-bottom: 10px; }
+  .keys dd:last-child { margin-bottom: 0; }
+}
+
+/* ---------- Scenes ---------- */
+main { position: relative; }
+.scene { position: relative; display: grid; grid-template-columns: var(--steps-w) var(--graphic-w); }
+.scene > .graphic {
+  grid-column: 2; grid-row: 1; position: sticky; top: 0; height: 100vh; height: 100svh;
+  display: flex; align-items: center; justify-content: center; padding: 4vh 4.5vw 4vh 1.5vw; z-index: 0;
+}
+.scene > .steps { grid-column: 1; grid-row: 1; position: relative; z-index: 2; padding: 0 1.5vw 0 4.5vw; pointer-events: none; }
+.scene > .steps .card { pointer-events: auto; } /* the step layer never blocks the graphic's controls */
+.viz { position: relative; width: 100%; height: 100%; }
+.viz svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+.step { min-height: 92vh; min-height: 92svh; display: flex; align-items: center; padding: 6vh 0; }
+.step:first-child { min-height: 100vh; min-height: 100svh; }
+.step:last-child { min-height: 100vh; min-height: 100svh; padding-bottom: 20vh; }
+.step:only-child { padding-bottom: 6vh; } /* a one-step scene: keep its sticky graphic at the top of the screen */
+.card { width: 100%; max-width: 34rem; background: var(--card); border-radius: var(--radius); padding: 1.3em 1.4em;
+  box-shadow: var(--shadow); border: 1px solid var(--line); transition: opacity 0.4s var(--ease); }
+.step:not(.is-active) .card { opacity: 0.32; }
+.card h2 { font-size: var(--step-head); line-height: 1.14; margin-bottom: 0.45em; }
+.card p { color: var(--ink-2); }
+.card p strong { color: var(--ink); }
+/* The card's parts: the part label (added by story-core.js from data-label), the headline, a talk-mode headline
+   (.talk, never shown in the card: the talk-mode caption copies it), the body, the fine print (.source, shown only in the Sources dialog), and a
+   one-line credit (.credit: in the card on the phone, under the chart in the other layouts). */
+.card .label { font: 650 0.72em/1.2 var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.7em; }
+.card .talk, .card .source { display: none; }
+.card .credit { font-size: 0.68em; color: var(--muted); margin-top: 1em; line-height: 1.4; }
+.card .control-row { margin-top: 1em; }
+
+/* Overlay layout: full-bleed graphic, cards float over it on the left. */
+.scene[data-overlay] { grid-template-columns: 1fr; }
+.scene[data-overlay] > .graphic { grid-column: 1; padding: 4vh 4.5vw; }
+.scene[data-overlay] > .steps { grid-column: 1; }
+.scene[data-overlay] .card { max-width: 30rem; }
+
+/* Full-screen statement sections: hero, interludes, the call to action. */
+.statement { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: center;
+  padding: 10vh max(6vw, 24px); position: relative; }
+.statement .inner { max-width: 62rem; }
+.statement h1 { font-size: var(--hero); line-height: 1.02; letter-spacing: -0.025em; }
+.statement h2 { font-size: calc(var(--step-head) * 1.35); line-height: 1.1; }
+.statement .lede { font-size: calc(var(--step-text) * 1.15); color: var(--ink-2); margin-top: 1.1em; max-width: 44rem; }
+/* Title slide: a header strip with the logos and the course, the story alone in the middle (the title
+   with the queue under it, subtitle, author), and a footer with the student details and the fine print. The three
+   rows are a grid, so the story stays centered between the header and the footer. --title-pad is the side padding,
+   which the queue's dots run out to. */
+#title { --title-pad: max(6vw, 24px); display: grid; grid-template-rows: auto 1fr auto; justify-content: stretch;
+  padding: clamp(18px, 4.5vh, 52px) var(--title-pad) 64px; }
+/* The logos are sized for their small print: the TSI wordmark's capitals are 15.6% of the logo's height, so 70px
+   (at 1920 wide) gives them about 11px. The UWE block is solid, so it is set a little shorter to look the same
+   size, and a hairline between the two makes one co-branding lockup. */
+#title .title-head { display: flex; align-items: center; justify-content: space-between; gap: 2rem;
+  --logo-h: clamp(44px, 1.5rem + 2.4vw, 76px); }
+#title .title-logos { display: flex; align-items: center; gap: calc(var(--logo-h) * 0.9); flex: none; }
+#title .title-logos img { display: block; width: auto; }
+#title .logo-tsi { height: var(--logo-h); }
+#title .logo-uwe { height: calc(var(--logo-h) * 0.92); }
+#title .title-course { font-size: 0.85rem; color: var(--muted); text-align: right; }
+/* The title is wider than .inner's usual cap. */
+#title .title-hero { align-self: center; max-width: none; padding: 2vh 0 4vh; }
+#title .lede { font-size: calc(var(--step-text) * 1.1); margin-top: 0.75em; max-width: 49rem; text-wrap: balance; }
+/* On desktop, a width in em follows the subtitle's own font size, so it breaks in the same places on every screen,
+   and plain wrapping keeps each line no longer than the one above. 28em to 30em all give the same breaks; 29em
+   sits in the middle, so small differences in font rendering between browsers do not move them. Landscape screens
+   below 900px wide use the desktop title too. */
+@media (min-width: 900px), (orientation: landscape) { #title .lede { max-width: 29em; text-wrap: wrap; } }
+/* The story's visual refrain under the title: a queue fading in from the left edge and ending in the ringed dot
+   under the last digit, unlabeled (the hook labels it "you"). --s is the dot spacing; the dots and the ring use the hook's proportions (StoryQueue
+   in hook.js), so step 1.1 opens on the same dot. */
+#title .title-heading { position: relative; width: fit-content; }
+#title .title-queue { --s: clamp(16px, 0.5rem + 0.95vw, 30px); position: relative; height: var(--s);
+  margin: calc(var(--s) * 1.05) 0 calc(var(--s) * 0.8); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+#title .title-queue::before { content: ""; position: absolute; top: 0; bottom: 0; right: var(--s); left: calc(-1 * var(--title-pad));
+  background: radial-gradient(circle closest-side, var(--axis) 71%, transparent 75%) right center / var(--s) var(--s) repeat-x;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 70%); mask-image: linear-gradient(to right, transparent, #000 70%); }
+#title .title-you { position: absolute; top: 50%; right: calc(var(--s) * 0.14); width: calc(var(--s) * 0.72); aspect-ratio: 1;
+  border-radius: 50%; transform: translateY(-50%); background: var(--eaudio);
+  box-shadow: 0 0 0 max(3px, calc(var(--s) * 0.2)) var(--page), 0 0 0 calc(max(3px, calc(var(--s) * 0.2)) + 2.5px) var(--ink); }
+/* The author: the name with the email right below it, quieter than the subtitle. */
+#title .title-byline { margin-top: 1.6em; }
+#title .title-name { font: 650 calc(var(--step-text) * 0.9)/1.3 var(--sans); color: var(--ink); }
+#title .title-email { margin-top: 0.1em; font: 400 calc(var(--step-text) * 0.78)/1.4 var(--sans); color: var(--muted); }
+#title .title-email a { color: inherit; text-decoration: none; }
+#title .title-email a:hover { text-decoration: underline; }
+/* The footer: labeled fields explain the codes; the fine print drops to its own line when the two do not fit side by side. */
+#title .title-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 0.9rem 3rem;
+  padding-top: 1.1rem; border-top: 1px solid var(--line); }
+#title .title-fields { display: flex; flex-wrap: wrap; gap: 0.7rem clamp(1.4rem, 2.3vw, 2.6rem); margin: 0; }
+#title .title-fields div { min-width: 0; }
+#title .title-fields dt { font: 500 0.75rem/1.3 var(--sans); color: var(--muted); margin: 0 0 0.3em; }
+#title .title-fields dd { font: 400 0.95rem/1.35 var(--sans); color: var(--ink-2); margin: 0; font-variant-numeric: tabular-nums; }
+#title .title-fine { max-width: 30rem; font-size: 0.8rem; line-height: 1.45; color: var(--muted); }
+@media (max-width: 899px) and (orientation: portrait) {
+  #title { --title-pad: 20px; padding: 6svh 20px 72px; }
+  #title .title-head { flex-direction: column; align-items: flex-start; gap: 0.6rem; --logo-h: 42px; }
+  #title .title-course { text-align: left; font-size: 0.78rem; }
+  #title .title-hero { padding: 1.5svh 0 3svh; }
+  #title .title-heading { width: auto; }
+  #title .title-foot { flex-direction: column; align-items: flex-start; gap: 1rem; }
+  #title .title-fields { gap: 0.5rem 1.4rem; }
+  #title .title-fields dd { font-size: 0.9rem; }
+  #title .scroll-cue { bottom: 16px; }
+}
+/* The close is the decision screen that stays up through Q&A: the rules outrank the sign-off. */
+/* The reader's answer: what the rules change for number 2,700, under the closing line. */
+.statement .close-you { margin-top: 0.8em; max-width: 46em; font-size: calc(var(--step-text) * 1.05); line-height: 1.45; color: var(--ink-2); }
+.statement .close-rules { margin: 1.1em 0 0; padding-left: 1.6em; font: 400 calc(var(--step-text) * 1.25)/1.35 var(--serif); color: var(--ink); }
+.statement .close-rules li + li { margin-top: 0.2em; }
+.statement .close-rules li::marker { font: 400 0.8em var(--sans); font-variant-numeric: tabular-nums; color: var(--ink-2); }
+.statement .refrain { margin-top: 1.4em; font-size: calc(var(--step-text) * 1.05); color: var(--ink-2); }
+#close .lede { font-size: var(--step-text); margin-top: 1.4em; }
+.card ol { margin: 0.25em 0 0; padding-left: 1.4em; color: var(--ink-2); }
+.card li + li { margin-top: 0.2em; }
+/* At the bottom center, in one strip with the theme and Keys buttons (it appears only on the title). */
+.scroll-cue { position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); white-space: nowrap; font-size: 0.85rem; color: var(--muted); display: flex; gap: 10px; align-items: center; }
+.scroll-cue svg { width: 18px; height: 18px; animation: cue 2s var(--ease) infinite; }
+.has-moved .scroll-cue { opacity: 0; visibility: hidden; transition: opacity 0.4s, visibility 0s 0.4s; } /* gone after the first move */
+/* The close's pointer to the appendix: static (the close stays up through Q&A). */
+.data-cue { position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); white-space: nowrap; font-size: 0.85rem; color: var(--muted);
+  display: flex; gap: 8px; align-items: center; text-decoration: none; padding: 4px 8px; }
+.data-cue:hover { color: var(--ink-2); text-decoration: underline; }
+.data-cue svg { width: 16px; height: 16px; flex: none; }
+@keyframes cue { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
+
+/* ---------- Chart primitives (D3 draws, CSS styles) ---------- */
+.viz text { font-family: var(--sans); font-size: var(--chart-font); fill: var(--ink-2); }
+.viz .label-strong { fill: var(--ink); font-weight: 650; }
+.viz .label-lg { font-size: var(--chart-font-lg); fill: var(--ink); font-weight: 650; }
+.viz .label-xl { font-size: var(--chart-font-xl); fill: var(--ink); font-weight: 700; letter-spacing: -0.02em; }
+.viz .muted { fill: var(--muted); }
+.viz .axis path, .viz .axis line { stroke: var(--axis); shape-rendering: crispEdges; }
+.viz .axis text { fill: var(--muted); font-variant-numeric: tabular-nums; }
+/* Floor for axis text (phones, small graphics); `text.axis` matches L.measure(svg, s, 'axis'). */
+.viz .axis text, .viz text.axis { font-size: max(13px, var(--chart-font)); }
+.viz .grid line { stroke: var(--grid); shape-rendering: crispEdges; }
+.viz .grid path { display: none; }
+.viz .annotation line, .viz .annotation path { stroke: var(--ink-2); stroke-width: 1px; fill: none; }
+.viz .halo { paint-order: stroke; stroke: var(--page); stroke-width: 4px; stroke-linejoin: round; }
+.viz [tabindex]:focus-visible { outline: none; }
+.viz [tabindex]:focus-visible > *:first-child, .viz .is-focus,
+.viz rect[tabindex]:focus-visible, .viz circle[tabindex]:focus-visible, .viz path[tabindex]:focus-visible { stroke: var(--focus); stroke-width: 2px; }
+
+/* Shared tooltip: enhances, never the only route to a value (every chart has a data table). */
+.tooltip { position: fixed; z-index: 60; pointer-events: none; background: var(--surface); color: var(--ink); border: 1px solid var(--line);
+  box-shadow: var(--shadow); border-radius: 8px; padding: 8px 12px; font: 400 0.9rem/1.4 var(--sans); max-width: 300px;
+  opacity: 0; transform: translateY(4px); transition: opacity 0.12s, transform 0.12s; }
+.tooltip.is-on { opacity: 1; transform: none; }
+.tooltip .tt-title { font-weight: 650; margin-bottom: 2px; }
+.tooltip .tt-row { display: flex; justify-content: space-between; gap: 16px; font-variant-numeric: tabular-nums; }
+
+/* Data-table button in each graphic's corner, and the table dialog. */
+.data-btn, .card-data-btn, .sources-btn, .card-sources-btn { font: 600 0.85rem var(--sans); color: var(--ink-2); background: var(--surface);
+  border: 1px solid var(--axis); border-radius: 999px; padding: 4px 12px; cursor: pointer; min-height: 28px; }
+.data-btn { position: absolute; right: 4.5vw; bottom: 2.4vh; z-index: 3; }
+:is(.data-btn, .card-data-btn, .sources-btn, .card-sources-btn):hover { border-color: var(--ink-2); color: var(--ink); }
+/* The in-card copies of the buttons, used only on the one-column phone layout (see the narrow block). The corner
+   Sources button is placed beside "Show the data" by story-core.js. */
+.card-data-btn, .card-sources-btn, .sources-btn { display: none; }
+.sources-btn { position: absolute; z-index: 3; }
+.sources-dialog .sources-body p { color: var(--ink-2); max-width: 40rem; }
+.sources-dialog .sources-body p + p { margin-top: 0.7em; }
+.sources-dialog .sources-credit { color: var(--ink); font-weight: 600; }
+.table-dialog .dialog-foot a { white-space: nowrap; }
+.data-table { border-collapse: collapse; width: 100%; font-size: 0.92rem; font-variant-numeric: tabular-nums; }
+.data-table caption { text-align: left; color: var(--ink-2); margin-bottom: 8px; caption-side: top; }
+.data-table th, .data-table td { padding: 5px 10px; border-bottom: 1px solid var(--line); text-align: right; }
+.data-table th:first-child, .data-table td:first-child { text-align: left; }
+.data-table thead th { color: var(--ink-2); font-weight: 600; border-bottom-color: var(--axis); }
+.dialog-foot { margin-top: 12px; font-size: 0.85rem; color: var(--ink-2); }
+
+/* ---------- Controls (toggles, segmented buttons, sliders) ---------- */
+.seg { display: inline-flex; border: 1px solid var(--axis); border-radius: 999px; padding: 3px; gap: 2px; background: var(--surface); }
+.seg button { font: 600 0.82em var(--sans); color: var(--ink-2); background: none; border: 0; border-radius: 999px; padding: 0.42em 0.95em;
+  cursor: pointer; min-height: 32px; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--page); }
+.slider { display: grid; gap: 4px; font-size: 0.85em; color: var(--ink-2); }
+.slider .slider-head { display: flex; justify-content: space-between; gap: 12px; }
+.slider output { color: var(--ink); font-weight: 650; font-variant-numeric: tabular-nums; }
+.slider input[type="range"] { width: 100%; accent-color: var(--ink); min-height: 28px; }
+.controls-hint { font-size: 0.78em; color: var(--muted); margin-top: 6px; }
+
+
+/* ---------- Phone layout: graphic on top, cards scroll over the lower part ----------
+   Portrait screens below 900px wide only. Landscape screens of any size keep the two columns (see the next
+   blocks), e.g., a 1024x768 projector at 125% zoom or Windows scaling (819x614) or a phone on its side. The same
+   query is Story.isNarrow() in story-core.js and the phone blocks in css/scenes/. */
+@media (max-width: 899px) and (orientation: portrait) {
+  :root { --step-text: 1.02rem; --step-head: 1.4rem; --chart-font: 12px; --chart-font-lg: 15px; --chart-font-xl: 30px; }
+  /* One grid cell holds both layers (the cards come first in the DOM, so Tab reaches a step's controls next). */
+  .scene, .scene[data-overlay] { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .scene > .graphic, .scene[data-overlay] > .graphic { grid-area: 1 / 1; align-self: start; position: sticky; top: 0;
+    height: 60svh; padding: 3svh 16px 1svh; }
+  .scene > .steps, .scene[data-overlay] > .steps { grid-area: 1 / 1; padding: 0 14px; }
+  .step, .step:first-child, .step:last-child { min-height: 100svh; align-items: flex-end; padding: 0 0 4svh; }
+  .step:first-child { padding-top: 60svh; }
+  .scene > .steps .step:not(.is-active) .card { pointer-events: none; } /* the previous card overlaps the graphic */
+  .card, .scene[data-overlay] .card { max-width: none; padding: 1em 1.1em; }
+  .step:not(.is-active) .card { opacity: 0.5; }
+  .chapters { display: none; }
+  /* A tall card would cover the graphic's corner button, so for those steps "Show the data" moves into the card
+     (story-core.js sets .has-card-data on the step and data-btn-in-card on the scene while it is active). The
+     corner button keeps its box (visibility only), so scenes that keep their labels clear of it lay out as before. */
+  .data-btn { right: 16px; bottom: 6px; }
+  .scene[data-btn-in-card] > .graphic > .data-btn { visibility: hidden; }
+  .step.has-card-data .card-data-btn { display: inline-flex; align-items: center; margin-top: 0.75em; }
+  .card-sources-btn { display: inline-flex; align-items: center; margin: 0.75em 0.5em 0 0; }
+  .statement { padding: 10svh 20px; }
+}
+
+/* ---------- Landscape screens below 900px wide: two columns as on desktop, tightened ----------
+   A 4:3 projector at 125-150% zoom (819x614 to 683x512), a laptop at 200% zoom, a phone on its side. The text
+   column is wider, and the graphic, its controls, and the statements keep clear of the chapter dots. */
+@media (max-width: 899px) and (orientation: landscape) {
+  /* The card type follows the height down, so 150% zoom (683x512) fits as 125% (819x614) does. */
+  :root { --steps-w: 42%; --graphic-w: 58%;
+    --step-text-base: clamp(0.875rem, 2.75vh, 1.05rem); --step-head-base: clamp(1.12rem, 3.8vh, 1.45rem); }
+  .scene > .graphic { padding-right: 44px; padding-left: 1vw; }
+  .scene[data-overlay] > .graphic { padding-right: 44px; padding-left: 2vw; }
+  .scene > .steps { padding: 0 1vw 0 3vw; }
+  .statement { padding-right: 52px; padding-left: max(4vw, 20px); }
+  .data-btn { right: 44px; }
+  .viz-controls { right: 44px; }
+  .scene[data-overlay] .card { max-width: min(30rem, 42vw); } /* leave room beside it for the hook queue */
+  /* The desktop title, with tighter spacing: at 150% zoom its footer wraps to two rows. */
+  #title { padding-bottom: 56px; } /* still clear of the scroll cue and the theme button */
+  #title .title-hero { padding: 1.5vh 0 2.5vh; }
+  #title .title-byline { margin-top: 1.2em; }
+  #title .title-foot { padding-top: 0.8rem; gap: 0.6rem 2rem; }
+  #title .title-fields { row-gap: 0.5rem; }
+}
+/* Short landscape screens (at most 500px tall): smaller type and tighter spacing too. */
+@media (max-width: 899px) and (max-height: 500px) and (orientation: landscape) {
+  :root { --step-text: 0.9rem; --step-head: 1.12rem; }
+  .scene > .graphic, .scene[data-overlay] > .graphic { padding-top: 2vh; padding-bottom: 2vh; }
+  .step { padding: 3vh 0; }
+  .card { padding: 0.75em 0.9em; }
+  .card h2 { margin-bottom: 0.35em; }
+  .card .credit { font-size: 0.75em; margin-top: 0.7em; }
+  .statement { padding-top: 8vh; padding-bottom: 8vh; }
+  .scroll-cue, .data-cue { bottom: 3vh; }
+  .data-btn { bottom: 1.5vh; }
+  .viz-controls { top: 2vh; }
+}
+
+/* ---------- Talk mode (the P key, ?talk) ----------
+   Type sized to the screen's height, as on slides, so the headlines and the chart labels read from the back of a room.
+   --u is 1% of the height, or 0.75% of the width on screens narrower than 4:3, so a layout that fits one screen of
+   an aspect ratio fits every screen of it. No size drops below the default (max()), and the fine print (the credits,
+   the title's footer, the buttons) keeps its size. Two-column layouts at least 501px tall only: the phone layout and
+   short landscape screens keep their own sizes. */
+@media (min-width: 900px) and (min-height: 501px), (orientation: landscape) and (min-height: 501px) {
+  :root[data-mode="talk"] {
+    --u: min(1vh, 0.75vw);
+    --step-text: max(var(--step-text-base), calc(var(--u) * 2.9));
+    --step-head: max(var(--step-head-base), calc(var(--u) * 4.4));
+    --hero: max(var(--hero-base), calc(var(--u) * 9.5));
+    --chart-font: max(var(--chart-font-base), calc(var(--u) * 2.05));
+    --chart-font-lg: max(var(--chart-font-lg-base), calc(var(--u) * 2.7));
+    --chart-font-xl: max(var(--chart-font-xl-base), calc(var(--u) * 5.8));
+  }
+  /* Measures in em follow the type, so a line holds about as many words as at the default size. */
+  :root[data-mode="talk"] .statement .inner { max-width: 40em; }
+  :root[data-mode="talk"] .statement .lede { max-width: 25em; }
+  :root[data-mode="talk"] #title .title-queue { --s: calc(var(--hero) * 0.27); } /* the dots keep the title's proportions */
+  /* The close's larger type fills a 4:3 screen: less padding keeps its "About the data" link on it (1600x1200). */
+  :root[data-mode="talk"] #close { padding-top: 7vh; padding-bottom: 7vh; }
+}
+/* On a slide the corner buttons are noise; T, F, and ? still work. */
+:root[data-mode="talk"]:not([data-layout="phone"]) :is(.theme-btn, .fs-btn, .help-btn) { display: none; }
+
+/* ---------- Two layouts for two-column screens ----------
+   The rail, in reading mode on screens wider than 3:2: the text in the left column with no box, the chart on the
+   right. The caption, in talk mode on every screen and in reading mode on 3:2 and narrower, such as a 4:3 projector:
+   the chart first, then the text under it, as on a slide. Both show the step's credit in a row under the chart,
+   beside "Sources" and "Show the data". story-core.js builds the frame (.frame-label, .frame-caption, .frame-credit)
+   and fills it with the active step. */
+:root {
+  --frame-foot: calc(2.4vh + 28px + 1.6vh);       /* the credit row, level with "Show the data" */
+  --label-fs: clamp(11px, 1.6vh, 17px);
+}
+.frame-label, .frame-caption, .frame-credit { display: none; }
+:root:is([data-layout="rail"], [data-layout="caption"]) .card .credit { display: none; }
+:root:is([data-layout="rail"], [data-layout="caption"]) .sources-btn:not([hidden]) { display: inline-block; }
+:root:is([data-layout="rail"], [data-layout="caption"]) .frame-credit {
+  display: flex; align-items: center; position: absolute; z-index: 3; left: var(--credit-l, var(--frame-pl)); right: calc(4.5vw + 15.5rem);
+  bottom: 2.4vh; min-height: 28px; font: 400 clamp(11.5px, 1.55vh, 15px)/1.35 var(--sans); color: var(--muted); }
+.frame-credit p { margin: 0; }
+/* The road map of 2.2 in the caption: numbered parts in a row (the card has the list on the rail). */
+.frame-agenda { display: flex; flex-wrap: wrap; gap: 0.3em 1.1em; margin: 0; padding: 0; list-style: none; counter-reset: part; color: var(--ink-2); }
+.frame-agenda li { counter-increment: part; display: inline-flex; align-items: center; gap: 0.45em; white-space: nowrap; }
+.frame-agenda li::before { content: counter(part); display: inline-grid; place-items: center; width: 1.5em; height: 1.5em;
+  border: 1.5px solid var(--axis); border-radius: 50%; font-weight: 650; font-size: 0.85em; color: var(--ink); }
+/* A new step's text fades in, as the chart animates on its own. */
+:is(.frame-label, .frame-caption, .frame-credit).is-new > *, .frame-label.is-new { animation: frame-in 0.35s var(--ease) both; }
+:root[data-motion="off"] :is(.frame-label, .frame-caption, .frame-credit).is-new > *, :root[data-motion="off"] .frame-label.is-new { animation: none; }
+@media (prefers-reduced-motion: reduce) { :is(.frame-label, .frame-caption, .frame-credit).is-new > *, .frame-label.is-new { animation: none; } }
+@keyframes frame-in { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+
+/* ----- Rail ----- */
+:root[data-layout="rail"] { --frame-pl: 1.5vw; }
+@media (min-width: 900px) { :root[data-layout="rail"] { --steps-w: 36%; --graphic-w: 64%; } }
+:root[data-layout="rail"] .scene[data-overlay] { --frame-pl: 4.5vw; }
+:root[data-layout="rail"] .scene[data-overlay] { --credit-l: max(4.5vw, 202px); } /* clear of the theme, full-screen, and Keys buttons */
+:root[data-layout="rail"] .scene > .graphic { padding-bottom: var(--frame-foot); }
+:root[data-layout="rail"] .card { background: none; border: 0; box-shadow: none; padding: 0; }
+:root[data-layout="rail"] .step:not(.is-active) .card { opacity: 0.25; }
+
+/* ----- Caption ----- */
+:root[data-layout="caption"] {
+  --frame-pl: 4.5vw;
+  --frame-pr: max(4.5vw, 50px);                   /* clear of the chapter dots */
+  --frame-top: calc(2.6vh + var(--label-fs) * 1.85 + 0.6vh);
+  --cap-talk: clamp(21px, 3.9vh, 48px);           /* the talk-mode headline */
+  --cap-head: clamp(19px, 3.1vh, 40px);           /* the reading-mode headline */
+  --cap-body: clamp(14px, 2.1vh, 24px);           /* the reading-mode body */
+}
+:root[data-layout="caption"][data-mode="reading"] { --credit-l: max(4.5vw, 192px); } /* clear of the theme, full-screen, and Keys buttons */
+/* The room under the chart, per scene (a scene can add --cap-extra): two headline lines in talk mode; two headline
+   lines and three body lines in reading mode. A longer body runs into the chart. */
+:root[data-layout="caption"] .scene { grid-template-columns: minmax(0, 1fr);
+  --cap-h: calc(var(--cap-talk) * 1.15 * 2 + 2vh + var(--cap-extra, 0px)); }
+:root[data-layout="caption"][data-mode="reading"] .scene {
+  --cap-h: calc(var(--cap-head) * 1.15 * 2 + var(--cap-body) * 0.45 + var(--cap-body) * 1.45 * 3 + 2vh + var(--cap-extra, 0px)); }
+:root[data-layout="caption"] #decision { --cap-extra: calc(var(--cap-body) * 2.9); } /* the road map, up to two rows */
+:root[data-layout="caption"] .scene > :is(.graphic, .steps) { grid-column: 1; }
+:root[data-layout="caption"] .scene > .graphic {
+  padding: var(--frame-top) var(--frame-pr) calc(var(--frame-foot) + var(--cap-h)) var(--frame-pl); }
+:root[data-layout="caption"] .viz-controls { top: var(--frame-top); }
+/* The cards stay in the page, out of sight: screen readers read them, and they are the scroll stops. */
+:root[data-layout="caption"] .card { width: 1px; height: 1px; max-width: none; padding: 0; border: 0; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap; }
+:root[data-layout="caption"] :is(.frame-label, .frame-caption) { display: block; position: absolute; z-index: 3;
+  left: var(--frame-pl); right: var(--frame-pr); pointer-events: none; }
+:root[data-layout="caption"] .frame-label { top: 2.6vh; margin: 0; font: 650 var(--label-fs)/1.25 var(--sans); letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--muted); }
+:root[data-layout="caption"] .frame-caption { bottom: calc(var(--frame-foot) - 0.4vh); padding-left: 0.75em; border-left: 3px solid var(--ink); }
+.frame-caption h2 { margin: 0; font-weight: 600; line-height: 1.15; text-wrap: balance; color: var(--ink); max-width: 34em; }
+:root[data-mode="talk"] .frame-caption .cap-read, :root[data-mode="reading"] .frame-caption .cap-talk { display: none; }
+.cap-talk h2 { font-size: var(--cap-talk); }
+.cap-read h2 { font-size: var(--cap-head); }
+.cap-read p { font-size: var(--cap-body); line-height: 1.45; color: var(--ink-2); max-width: 52em; margin-top: 0.45em; }
+.cap-read p + p { margin-top: 0.3em; }
+.frame-caption .frame-agenda { margin-top: 0.55em; font-size: calc(var(--cap-body) * 0.92); }
+
+/* A short confirmation at the bottom center (the P key), also read out by screen readers. */
+.status-toast { position: fixed; left: 50%; bottom: 20px; z-index: 45; transform: translate(-50%, 6px); padding: 6px 14px;
+  font: 600 0.85rem var(--sans); color: var(--page); background: var(--ink); border-radius: 999px; pointer-events: none;
+  opacity: 0; transition: opacity 0.2s, transform 0.2s; }
+.status-toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+:root[data-motion="off"] .status-toast { transition: none; }
+
+/* ---------- Reduced motion: no smooth scroll, no animated cues (chart transitions are zeroed in JS) ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .scroll-cue svg { animation: none; }
+  .card, .chapters a .label, .tooltip { transition: none; }
+}
+:root[data-motion="off"] .scroll-cue svg { animation: none; }
+:root[data-motion="off"] .card, :root[data-motion="off"] .chapters a .label, :root[data-motion="off"] .tooltip,
+:root[data-motion="off"] .scroll-cue { transition: none; }
+
+/* ---------- Forced colors (Windows high contrast) ---------- */
+@media (forced-colors: active) {
+  .card { border: 1px solid CanvasText; }
+  .key::before { forced-color-adjust: none; }
+  .viz svg { forced-color-adjust: none; }
+  /* :root raises specificity above the base control rules further down. */
+  :root .switch .track { border: 1px solid ButtonText; }
+  :root .switch .track::after { forced-color-adjust: none; background: ButtonText; box-shadow: none; }
+  :root .switch[aria-checked="true"] .track { forced-color-adjust: none; background: Highlight; border-color: Highlight; }
+  :root .switch[aria-checked="true"] .track::after { background: HighlightText; }
+  :root .seg button { border: 1px solid transparent; }
+  :root .seg button[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
+  :root .chapters a::after { forced-color-adjust: none; border-color: CanvasText; }
+  :root .chapters a[aria-current="step"]::after { background: Highlight; border-color: Highlight; }
+  #title .title-queue { forced-color-adjust: none; } /* keep the queue's dots and ring, as the hook's SVG does */
+}
+
+/* ---------- Print: the narrative as a readable document ---------- */
+@media print {
+  .progress, .chapters, .theme-btn, .fs-btn, .help-btn, .data-btn, .card-data-btn, .scroll-cue, .tooltip, .status-toast,
+  .sources-btn, .card-sources-btn, .frame-label, .frame-caption, .frame-credit, .card .talk { display: none !important; }
+  :root[data-layout] .card { width: auto; height: auto; clip-path: none; overflow: visible; white-space: normal; }
+  .card .source, .card .credit { display: block !important; }
+  .scene, .scene[data-overlay] { display: block; }
+  .scene > .graphic { position: relative; height: 70vh; break-inside: avoid; }
+  .step, .step:first-child, .step:last-child { min-height: 0; padding: 8px 0; }
+  .step:not(.is-active) .card { opacity: 1; }
+  .scene .current-only, .statement .current-only { opacity: 1 !important; }
+  /* Layers that scenes hide while another section is current (magenta/orange rule) print in full. */
+  #rules .rule-content, #levy .viz .lv-annual .lv-cols, #levy .viz .lv-annual .lv-legend .lv-out { opacity: 1 !important; }
+  .card { box-shadow: none; max-width: none; }
+  .statement, #title { min-height: 0; padding: 32px 0; break-after: page; }
+}
+
+/* ---------- Controls and overlays inside a graphic ---------- */
+.viz-controls { position: absolute; top: 3.2vh; right: 4.5vw; z-index: 3; display: flex; flex-wrap: wrap; gap: 10px 16px;
+  align-items: center; justify-content: flex-end; font-size: 0.85rem; color: var(--ink-2); max-width: 60%; }
+.viz-overlay { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.viz-overlay * { pointer-events: auto; }
+.switch { display: inline-flex; align-items: center; gap: 10px; font: 600 0.85rem var(--sans); color: var(--ink-2); background: var(--surface);
+  border: 1px solid var(--axis); border-radius: 999px; padding: 5px 12px 5px 6px; cursor: pointer; min-height: 32px; }
+/* Off track in --muted (4.9:1 light, 6.5:1 dark against the button), so the off state reads as a toggle. */
+.switch .track { width: 34px; height: 20px; border-radius: 999px; background: var(--muted); position: relative; transition: background 0.2s; flex: none; }
+.switch .track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: var(--surface);
+  box-shadow: 0 1px 2px rgba(0,0,0,0.3); transition: transform 0.2s var(--ease); }
+.switch[aria-checked="true"] .track { background: var(--ink); }
+.switch[aria-checked="true"] .track::after { transform: translateX(14px); }
+.switch[disabled] { opacity: 0.45; cursor: not-allowed; }
+:root[data-motion="off"] .switch .track, :root[data-motion="off"] .switch .track::after { transition: none; }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 0.9em 1.1em; box-shadow: var(--shadow); }
+.tile .tile-value { font: 700 var(--chart-font-xl)/1 var(--sans); letter-spacing: -0.02em; color: var(--ink); }
+.tile .tile-label { font-size: var(--chart-font-lg); color: var(--ink-2); margin-top: 0.35em; line-height: 1.3; }
+.icon-inline { flex: none; }
+.refrain { font-family: var(--serif); font-style: italic; }
+.nowrap { white-space: nowrap; } /* e.g., <span class="nowrap">e-audiobook</span>: never break at the hyphen */
+/* Hidden at once while its section is not the current one (data-current, set by story-core.js); it fades back
+   in with the element's own transition once its section owns the current stop. */
+.scene:not([data-current]) .current-only, .statement:not([data-current]) .current-only { opacity: 0 !important; transition: none !important; }
+
+/* ---------- Title extras and the appendix ---------- */
+.appendix { padding: 12vh max(6vw, 24px) 16vh; border-top: 1px solid var(--line); background: var(--surface); font-size: 1rem; }
+.appendix .inner { max-width: 50rem; }
+.appendix h2 { font-size: 2rem; margin-bottom: 0.6em; }
+.appendix h3 { font: 650 1.05rem var(--sans); margin: 1.8em 0 0.5em; }
+.appendix ul { padding-left: 1.2em; margin: 0; }
+.appendix li { margin: 0.4em 0; color: var(--ink-2); }
+.appendix li strong { color: var(--ink); }
+.appendix p { color: var(--ink-2); }

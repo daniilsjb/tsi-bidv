@@ -1,0 +1,49 @@
+/* Scene-specific styles for the "levy" scene (js/scenes/levy.js). Every rule is scoped to #levy:
+   the levers scene reuses some lv- class names (lv-controls, lv-key, lv-lane, lv-axis). */
+
+/* Reference lines: dashed ink (the one place dashes are used: thresholds, not grids). */
+#levy .viz .lv-ref { stroke: var(--ink); stroke-width: 1.6px; stroke-dasharray: 6 5; fill: none; }
+#levy .viz .lv-baseline { stroke: var(--axis); stroke-width: 1px; shape-rendering: crispEdges; }
+#levy .viz .lv-bracket { stroke: var(--ink-2); stroke-width: 1.3px; fill: none; stroke-linejoin: round; }
+#levy .viz .lv-step { stroke: var(--ink); stroke-width: 2.25px; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+
+/* Hatched (projected) marks and their legend squares: a thin outline in the series color (set in levy.js),
+   inset by half its width so the marks keep their size and their 2px gaps. */
+#levy .viz .lv-out { stroke-width: 1.25px; stroke-linejoin: round; }
+
+/* Halos keep labels legible where a reference line passes behind them. */
+#levy .viz .halo-all text, #levy .viz text.halo { paint-order: stroke; stroke: var(--page); stroke-width: 5px; stroke-linejoin: round; }
+/* Text in the totals chart sits on a page-colored halo, so a dashed reference line passes behind, not through it. */
+#levy .viz .lv-bars text { paint-order: stroke; stroke: var(--page); stroke-width: 5px; stroke-linejoin: round; }
+
+/* Hover targets (pointer-only): a transparent hit area (at least 24px) that outlines on hover. */
+#levy .viz .lv-mark { cursor: default; }
+#levy .viz .lv-mark .hit { fill: transparent; stroke: none; }
+#levy .viz .lv-mark:hover .hit { stroke: var(--axis); stroke-width: 1px; }
+
+/* Tooltip footnote. The shared tooltip lives in <body>, outside #levy; the class name is levy's own. */
+.tooltip .lv-tt-foot { margin-top: 6px; color: var(--ink-2); font-size: 0.85em; line-height: 1.35; max-width: 270px; }
+
+/* The Central / High control: projector-sized, shown only in the annual view. */
+#levy .lv-controls { font-size: var(--chart-font); gap: 10px; opacity: 0; visibility: hidden;
+  transition: opacity 0.3s ease, visibility 0s linear 0.3s; }
+#levy .lv-controls.is-on { opacity: 1; visibility: visible; transition: opacity 0.4s ease, visibility 0s linear 0s; }
+#levy .lv-ctl-label { font-weight: 600; color: var(--ink-2); }
+#levy .lv-controls .seg button { font-size: 0.92em; min-height: 36px; padding: 0.38em 1.05em; }
+:root[data-motion="off"] #levy .lv-controls, :root[data-motion="off"] #levy .lv-controls.is-on { transition: none; }
+@media (prefers-reduced-motion: reduce) { #levy .lv-controls, #levy .lv-controls.is-on { transition: none; } }
+@media (max-width: 899px) and (orientation: portrait) { /* the phone layout; landscape keeps clear of the chapter dots */
+  #levy .lv-controls { top: 3svh; right: 16px; max-width: none; }
+  #levy .lv-controls .seg button { min-height: 32px; padding: 0.3em 0.9em; }
+}
+
+/* Scene boundary with rules (8.1 opens on the e-book orange): only the magenta marks of 7.5 (the columns and
+   their legend swatch) are gated on the engine's data-current. They vanish at once when levy stops being the
+   current section and come back after a short delay when it is current again, so magenta and orange never share
+   the screen, while the rest of the 7.5 chart (title, axis, step line, brackets, control) stays with its card.
+   d3 animates the enclosing layers, never these two elements' opacity, so CSS and d3 never fight. */
+#levy .viz .lv-annual .lv-cols, #levy .viz .lv-annual .lv-legend .lv-out { transition: opacity 0.2s ease 0.3s; }
+#levy:not([data-current]) .viz .lv-annual .lv-cols,
+#levy:not([data-current]) .viz .lv-annual .lv-legend .lv-out { opacity: 0; transition: none; }
+:root[data-motion="off"] #levy .viz .lv-annual .lv-cols, :root[data-motion="off"] #levy .viz .lv-annual .lv-legend .lv-out { transition: none; }
+@media (prefers-reduced-motion: reduce) { #levy .viz .lv-annual .lv-cols, #levy .viz .lv-annual .lv-legend .lv-out { transition: none; } }
