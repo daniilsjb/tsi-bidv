@@ -2,9 +2,10 @@
  *
  * Two identical 10x10 waffles side by side (symmetric small multiples): children's and teens' books and
  * adults' books, October 2025 titles, filled in the fixed format order (print, e-book, e-audiobook).
- * Print squares stay saturated, the rest fade, so one glance compares 54 with 22. A legend table under
- * each waffle carries the three counts (icon + swatch + name + number); the chip "first checkouts"
- * qualifies the claim (counting basis; the period is in the card's source line). Squares are pointer-only (hover); every value
+ * Print squares stay saturated, the rest fade, so one glance compares 54% with 22%. A legend table under
+ * each waffle carries the three shares as percentages (icon + swatch + name + number), so a 10x10 grid
+ * needs no unit key. No chip: the card's fine print, each square's hover note, the description, and
+ * "Show the data" name the counting (first checkouts). Squares are pointer-only (hover); every value
  * is also in the card, the description, and "Show the data". Every number comes from
  * window.STORY_DATA.children. Classic script.
  */
@@ -25,12 +26,6 @@
     const px = parseFloat(getComputedStyle(t.node()).fontSize) || 14;
     t.remove();
     return px;
-  }
-  function textW(svg, text, cls) {
-    const t = svg.append('text').attr('class', cls || '').attr('x', -9999).attr('y', -9999).text(text);
-    const w = t.node().getComputedTextLength();
-    t.remove();
-    return w;
   }
   /** De-emphasized marks keep a hint of hue: mixed toward the page (light) or toward --fade (dark). */
   function fadedColor(ctx, color) {
@@ -70,17 +65,7 @@
       if (br.height) bottomReserve = Math.max(0, vr.bottom - br.top) + 6;
     }
 
-    // Vertical stack: chip row, group titles, waffles, legends. The unit key sits beside the chip, or under it
-    // when the two do not fit on one line (then the chip row is taller).
-    const chipText = 'first checkouts';
-    const keyText = '1 square = 1 of every 100 books borrowed';
-    const chipSize = L.measureChip(svg, chipText);
-    const fsm = fontPx(svg, 'pr-small');
-    const keyW = textW(svg, keyText, 'muted pr-small');
-    const chipRow = (twoRows) => Math.round(twoRows ? chipSize.h + fsm * 1.75 : fs * 2.0);
-    let keyBelow = false;
-    let chipRowH = chipRow(false);
-    const chipGap = Math.round(fs * (narrow ? 1.1 : 1.9));
+    // Vertical stack: group titles, waffles, legends.
     const titleH = Math.round(fl * 1.25);
     const titleGap = Math.round(fs * 0.7);
     const legGap = Math.round(fs * (narrow ? 1.0 : 1.4));
@@ -91,43 +76,25 @@
     const gap = 2;
 
     const hAvail = (W - colGap) / 2;
-    const sizeFor = (rowH) => Math.min(H - bottomReserve - rowH - chipGap - titleH - titleGap - legGap - legendH,
+    const size = Math.min(H - bottomReserve - titleH - titleGap - legGap - legendH,
       hAvail, narrow ? 999 : Math.max(300, Math.min(470, W * 0.42)));
-    let sq = Math.max(5, Math.floor((sizeFor(chipRowH) - 9 * gap) / 10));
-    if (chipSize.w + fs + keyW > 2 * (10 * sq + 9 * gap) + colGap) {
-      // A taller chip row only shrinks the waffles, so the key still does not fit beside the chip.
-      keyBelow = true;
-      chipRowH = chipRow(true);
-      sq = Math.max(5, Math.floor((sizeFor(chipRowH) - 9 * gap) / 10));
-    }
+    const sq = Math.max(5, Math.floor((size - 9 * gap) / 10));
     const pitch = sq + gap;
     const ww = 10 * sq + 9 * gap;
     const blockW = 2 * ww + colGap;
-    const blockH = chipRowH + chipGap + titleH + titleGap + ww + legGap + legendH;
+    const blockH = titleH + titleGap + ww + legGap + legendH;
     const x0 = Math.max(0, Math.floor((W - blockW) / 2));
     const y0 = Math.max(0, Math.floor((H - bottomReserve - blockH) / 2.2));
     st.geo = { sq, pitch, ww, x0, y0, fs, fl, fn, iconS };
 
     const root = svg.append('g').attr('transform', `translate(${x0},${y0})`);
 
-    // Honesty chip (period and counting basis) and the unit key.
-    const chip = L.chip(root, chipText, { x: 0, y: 0 });
-    const chipH = chip.node().__size.h;
-    if (!keyBelow) {
-      root.append('text').attr('class', 'muted pr-small').attr('text-anchor', 'end')
-        .attr('x', blockW).attr('y', chipH / 2 + fsm * 0.34).text(keyText);
-    } else {
-      root.append('text').attr('class', 'muted pr-small')
-        .attr('x', 0).attr('y', chipH + fsm * 1.2).text(keyText);
-    }
-
     const fillOf = (f) => (f === EMPH ? ctx.color(f) : fadedColor(ctx, ctx.color(f)));
-    const top = chipRowH + chipGap;
     st.waffles = [];
     GROUPS.forEach((grp, gi) => {
       const counts = per100[grp.key];
       const gx = gi * (ww + colGap);
-      const g = root.append('g').attr('class', 'pr-group').attr('transform', `translate(${gx},${top})`);
+      const g = root.append('g').attr('class', 'pr-group').attr('transform', `translate(${gx},0)`);
       g.append('text').attr('class', 'label-lg').attr('x', 0).attr('y', fl * 0.95).text(grp.title);
 
       const wy = titleH + titleGap;
@@ -151,7 +118,8 @@
         .on('pointerleave.hl', () => wg.attr('data-hl', null));
       st.waffles.push(wg);
 
-      // Legend table: icon + swatch + name, number right-aligned to the waffle's edge. Print leads.
+      // Legend table: icon + swatch + name, percentage right-aligned to the waffle's edge. Print leads.
+      // The counts sum to exactly 100 (largest-remainder rounding), so each is also a whole percentage.
       const lg = g.append('g').attr('class', 'pr-legend').attr('transform', `translate(0,${wy + ww + legGap})`);
       let y = 0;
       FORMATS.forEach((f) => {
@@ -162,7 +130,7 @@
         const fl2 = L.formatLabel(row, f, L.LABEL[f], { x: 0, y: cy + fs * 0.36, size: iconS, cls: main ? 'label-strong' : 'pr-minor' });
         if (!main) fl2.select('rect').attr('fill', d3.interpolateRgb(fillOf(f), ctx.color(f))(0.35));
         row.append('text').attr('class', main ? 'pr-num' : 'pr-minor pr-minor-num').attr('text-anchor', 'end')
-          .attr('x', ww).attr('y', cy + (main ? fn : fs) * 0.36).text(counts[f]);
+          .attr('x', ww).attr('y', cy + (main ? fn : fs) * 0.36).text(`${counts[f]}%`);
         if (main) {
           row.append('line').attr('class', 'pr-rule')
             .attr('x1', 0).attr('x2', ww).attr('y1', Math.round(y + rowH + 2) + 0.5).attr('y2', Math.round(y + rowH + 2) + 0.5);
@@ -175,7 +143,7 @@
   function tipHTML(ctx, d) {
     const color = ctx.color(d.f);
     return `<div class="tt-title"><i class="pr-tt-key" style="background:${color}"></i>${L.LABEL[d.f]}, ${d.grp.long}</div>` +
-      `<div class="tt-row"><span>Of every 100 borrowed</span><strong>${d.counts[d.f]}</strong></div>` +
+      `<div class="tt-row"><span>Share of books borrowed</span><strong>${d.counts[d.f]}%</strong></div>` +
       `<div class="pr-tt-note">${ctx.data.children.period} titles, first checkouts</div>`;
   }
 

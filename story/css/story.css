@@ -24,6 +24,9 @@
   --ebook: #eb6834;
   --eaudio: #1baf7a;
   --digital: #e87ba4;
+  --flag: #8a5a00;           /* the illustrative flag's text: amber, 5.2:1 on its own tint */
+  --flag-line: #c98a00;
+  --flag-tint: color-mix(in srgb, #f2b41c 16%, var(--surface));
 
   --serif: "Source Serif Story", "Source Serif 4", Georgia, "Times New Roman", serif;
   --sans: "Inter Story", Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -68,6 +71,9 @@
   --ebook: #d95926;
   --eaudio: #199e70;
   --digital: #d55181;
+  --flag: #f0b341;           /* 7.3:1 on its own tint */
+  --flag-line: #f0b341;
+  --flag-tint: color-mix(in srgb, #f0b341 12%, var(--surface));
 }
 
 /* ---------- Base ---------- */
@@ -199,6 +205,18 @@ main { position: relative; }
    (.talk, never shown in the card: the talk-mode caption copies it), the body, the fine print (.source, shown only in the Sources dialog), and a
    one-line credit (.credit: in the card on the phone, under the chart in the other layouts). */
 .card .label { font: 650 0.72em/1.2 var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.7em; }
+/* The illustrative flag: an amber pill with a flask, in sentence case, on the part label's row of every step whose numbers are
+   modeled rather than measured. In the card (rail and phone) it follows the label; in the caption layout the frame's
+   copy (.frame-flag) sits at the top right, level with the label. */
+.flag, .frame-flag { display: inline-flex; align-items: center; gap: 0.4em; padding: 0.24em 0.75em 0.24em 0.6em;
+  border: 1.5px solid var(--flag-line); border-radius: 999px; background: var(--flag-tint);
+  color: var(--flag); font: 700 1.12em/1.25 var(--sans); letter-spacing: 0.01em; text-transform: none; white-space: nowrap; }
+.flag svg, .frame-flag svg { width: 1.3em; height: 1.3em; flex: none; margin: -0.1em 0; }
+.card .label:has(.flag) { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5em 0.8em; }
+.frame-flag { display: none; }
+.flag, .frame-flag { cursor: help; }
+.tooltip .flag-tt { max-width: 280px; line-height: 1.35; }
+.tooltip .flag-tt-foot { margin-top: 4px; color: var(--ink-2); font-size: 0.82rem; line-height: 1.35; }
 .card .talk, .card .source { display: none; }
 .card .credit { font-size: 0.68em; color: var(--muted); margin-top: 1em; line-height: 1.4; }
 .card .control-row { margin-top: 1em; }
@@ -467,9 +485,9 @@ main { position: relative; }
 .frame-agenda li::before { content: counter(part); display: inline-grid; place-items: center; width: 1.5em; height: 1.5em;
   border: 1.5px solid var(--axis); border-radius: 50%; font-weight: 650; font-size: 0.85em; color: var(--ink); }
 /* A new step's text fades in, as the chart animates on its own. */
-:is(.frame-label, .frame-caption, .frame-credit).is-new > *, .frame-label.is-new { animation: frame-in 0.35s var(--ease) both; }
-:root[data-motion="off"] :is(.frame-label, .frame-caption, .frame-credit).is-new > *, :root[data-motion="off"] .frame-label.is-new { animation: none; }
-@media (prefers-reduced-motion: reduce) { :is(.frame-label, .frame-caption, .frame-credit).is-new > *, .frame-label.is-new { animation: none; } }
+:is(.frame-label, .frame-caption, .frame-credit).is-new > *, :is(.frame-label, .frame-flag).is-new { animation: frame-in 0.35s var(--ease) both; }
+:root[data-motion="off"] :is(.frame-label, .frame-caption, .frame-credit).is-new > *, :root[data-motion="off"] :is(.frame-label, .frame-flag).is-new { animation: none; }
+@media (prefers-reduced-motion: reduce) { :is(.frame-label, .frame-caption, .frame-credit).is-new > *, :is(.frame-label, .frame-flag).is-new { animation: none; } }
 @keyframes frame-in { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
 
 /* ----- Rail ----- */
@@ -509,6 +527,8 @@ main { position: relative; }
   left: var(--frame-pl); right: var(--frame-pr); pointer-events: none; }
 :root[data-layout="caption"] .frame-label { top: 2.6vh; margin: 0; font: 650 var(--label-fs)/1.25 var(--sans); letter-spacing: 0.08em;
   text-transform: uppercase; color: var(--muted); }
+:root[data-layout="caption"] .frame-flag:not([hidden]) { display: inline-flex; position: absolute; z-index: 3; margin: 0;
+  top: calc(2.6vh - var(--label-fs) * 0.32); right: var(--frame-pr); font-size: var(--label-fs); }
 :root[data-layout="caption"] .frame-caption { bottom: calc(var(--frame-foot) - 0.4vh); padding-left: 0.75em; border-left: 3px solid var(--ink); }
 .frame-caption h2 { margin: 0; font-weight: 600; line-height: 1.15; text-wrap: balance; color: var(--ink); max-width: 34em; }
 :root[data-mode="talk"] .frame-caption .cap-read, :root[data-mode="reading"] .frame-caption .cap-talk { display: none; }

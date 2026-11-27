@@ -73,9 +73,9 @@
   }
   const isShown = (sel) => sel.style('visibility') !== 'hidden' && +sel.style('opacity') > 0.01;
 
-  /* ---------- shared header: title, muted subtitle (with an italic book title), optional chip ---------- */
-  function header(ctx, g, title, subParts, chip) {
-    const st = ctx.state, F = st.F, W = ctx.width;
+  /* ---------- shared header: title, muted subtitle (with an italic book title) ---------- */
+  function header(ctx, g, title, subParts) {
+    const st = ctx.state, F = st.F;
     const hg = g.append('g').attr('class', 'cost-head');
     let y = F.lg * 0.92;
     hg.append('text').attr('class', 'label-lg').attr('x', 0).attr('y', y).text(title);
@@ -85,13 +85,6 @@
       const t = hg.append('text').attr('class', 'muted').attr('x', 0).attr('y', y);
       subParts.forEach(([s, it]) => t.append('tspan').attr('font-style', it ? 'italic' : null).text(s));
       bottom = y + F.f * 0.3;
-      if (chip) {
-        const tw = t.node().getComputedTextLength();
-        const c = L.chip(hg, chip, { x: 0, y: 0 });
-        const { w, h } = c.node().__size;
-        if (tw + 14 + w <= W) c.attr('transform', `translate(${tw + 14},${y - h * 0.72})`);
-        else { y += h + 4; c.attr('transform', `translate(0,${y - h * 0.72})`); bottom = y + h * 0.3; }
-      }
     }
     return bottom;
   }
@@ -118,7 +111,7 @@
     st.digitalCost = digital;
 
     const headBottom = header(ctx, g, 'Rule: 1 copy for every 10 people waiting',
-      [[theo.title, true], [`, holds on ${dateLong(theo.holds_date)}`, false]], 'illustrative');
+      [[theo.title, true], [`, holds on ${dateLong(theo.holds_date)}`, false]]);
 
     const barH = narrow ? 18 : 24;
     const valCls = narrow ? 'label-strong' : 'label-lg';
@@ -299,7 +292,7 @@
     const C = D.cost;
     const theo = D.theo;
     const refLine = g.append('line').attr('class', 'cost-ref'); // placed below everything; positioned later
-    const headBottom = header(ctx, g, 'Times the cost of print', [['Digital against print, where print = 1×', false]], null);
+    const headBottom = header(ctx, g, 'Times the cost of print', [['Digital against print, where print = 1×', false]]);
 
     // Lane labels: a left column on wide screens, above each lane on narrow ones.
     const lanes = [
@@ -514,7 +507,7 @@
   function buildShare(ctx) {
     const st = ctx.state, F = st.F, D = ctx.data, W = ctx.width, narrow = st.narrow, k = st.k;
     const g = st.iShare;
-    const headBottom = header(ctx, g, 'SPL’s OverDrive spending', [['E-books and e-audiobooks, in SPL’s own words', false]], null);
+    const headBottom = header(ctx, g, 'SPL’s OverDrive spending', [['E-books and e-audiobooks, in SPL’s own words', false]]);
 
     // SPL's rounded wording stays as SPL wrote it ("almost $3 million", "about 50%").
     const usdM = (v) => '$' + d3.format('.1f')(v / 1e6) + ' million';

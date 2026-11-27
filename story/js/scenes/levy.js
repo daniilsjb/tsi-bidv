@@ -238,10 +238,10 @@
     // Bottom band: the legend (wraps on phones) and the fine print, kept clear of the "Show the data" button.
     const safeW = Math.max(160, Math.min(W, S.btn.left - 14));
     const fine = wrapLines(svg, FINE, 'muted', safeW);
-    // Legend pieces (two keys and the honesty chip, 22px apart). A row may use the full width when it ends
+    // Legend pieces (two keys, 22px apart; the illustrative flag is on the label row). A row may use the full width when it ends
     // above the button, otherwise only the width left of it; buildBars places them with the same rule.
     const keyW = (t) => lay.icon + 2 + 3 + Math.round(lay.icon * 0.74) + 7 + L.measure(svg, t, '');
-    lay.legendW = PARTS.map(keyW).concat([L.measureChip(svg, 'illustrative').w]);
+    lay.legendW = PARTS.map(keyW);
     lay.legendRowH = lh + 6;
     lay.rowWidth = (r) => (S.btn.left >= W || lay.legendY + (r + 1) * lay.legendRowH <= S.btn.top - 2 ? W : safeW);
     lay.legendRowsAt = () => {
@@ -490,17 +490,15 @@
     Hr.times.append('text').attr('class', 'label-strong halo').attr('x', lay.x(P.xmax)).attr('y', baseline(lay.annY.High + 6))
       .attr('text-anchor', 'end').text(`About $${Math.round(P.highShort / 1e6)}M short, even with print savings`); // whole millions: true on either savings basis
 
-    /* Legend with the honesty chip, and the fine print. */
+    /* Legend and the fine print. */
     S.legend = root.append('g').attr('class', 'lv-legend');
     const items = PARTS.map((part) => keyLabel(S.legend, { icons: [PART_ICON[part]], swatch: fill(S, 'hatch', part),
       outline: ctx.color(part), size: icon, runs: [{ t: part }] }));
-    const chip = L.chip(S.legend, 'illustrative');
-    const pieces = items.map((it) => ({ g: it.g, w: it.w, h: lh, base: true })).concat([{ g: chip, w: chip.node().__size.w, h: chip.node().__size.h }]);
+    const pieces = items.map((it) => ({ g: it.g, w: it.w, h: lh }));
     let lx = 0, ly = lay.legendY, row = 0;
     pieces.forEach((p) => {
       if (lx > 0 && lx + p.w > lay.rowWidth(row)) { lx = 0; ly += lay.legendRowH; row += 1; }
-      if (p.base) p.g.attr('transform', `translate(${lx},${ly + lh * 0.78})`);
-      else p.g.attr('transform', `translate(${lx},${ly + lh * 0.5 - p.h / 2 + 2})`);
+      p.g.attr('transform', `translate(${lx},${ly + lh * 0.78})`);
       lx += p.w + 22;
     });
     S.fine = textBlock(root, lay.fine.map((t) => [{ t, cls: 'muted' }]), { y: baseline(lay.fineY), lh });

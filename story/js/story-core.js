@@ -24,7 +24,9 @@
  *
  * Steps become active when they cross the middle of the viewport. Keyboard and presentation clickers
  * (PageDown/PageUp, arrows, space) move exactly one step and center it. Statement sections (.statement)
- * and steps are both "stops" for keyboard navigation.
+ * and steps are both "stops" for keyboard navigation. A control reached with Tab keeps its own keys (a slider its
+ * arrows, a button space and Enter); one clicked or dragged with a pointer gives focus back when the pointer lifts,
+ * so the next key moves the story.
  *
  * The appendix ("About the data", .appendix) is one more stop after the last .stop, so the next key reaches
  * it. It is a reading page, not a slide: inside it, the arrows, space, and PageDown scroll natively, and
@@ -211,9 +213,15 @@
   document.addEventListener('DOMContentLoaded', () => document.body.appendChild(tip));
   Story.tooltip = {
     /** at: a pointer event, a DOM element, or {x, y} in client coordinates. */
-    show(at, html) {
+    show(at, html, opts = {}) {
       tip.innerHTML = html;
       tip.classList.add('is-on');
+      if (opts.below && at.getBoundingClientRect) { // under an element, its right edge kept on screen (the flag)
+        const r = at.getBoundingClientRect(), tw = tip.offsetWidth;
+        tip.style.left = Math.max(8, Math.min(r.left, innerWidth - tw - 8)) + 'px';
+        tip.style.top = Math.round(r.bottom + 8) + 'px';
+        return;
+      }
       let x, y;
       if (at && at.clientX !== undefined) { x = at.clientX; y = at.clientY; }
       else if (at && at.getBoundingClientRect) { const r = at.getBoundingClientRect(); x = r.left + r.width / 2; y = r.top; }
@@ -408,10 +416,14 @@
   function readStep(stepEl, sceneLabel) {
     const card = stepEl.querySelector('.card');
     const label = stepEl.dataset.label || sceneLabel || '';
-    if (label && !card.querySelector(':scope > .label')) {
+    const illustrative = stepEl.hasAttribute('data-illustrative');
+    const note = illustrative ? (stepEl.dataset.illustrative || FLAG_NOTE) : '';
+    if ((label || illustrative) && !card.querySelector(':scope > .label')) {
       const p = document.createElement('p');
       p.className = 'label';
       p.textContent = label;
+      // The illustrative flag rides on the label row, so screen readers hear it with the step.
+      if (illustrative) p.append(label ? ' ' : '', flagEl('span', 'flag', note));
       card.prepend(p);
     }
     const h2 = card.querySelector(':scope > h2');
@@ -421,6 +433,8 @@
     const html = (n) => (n ? n.innerHTML : '');
     return {
       label,
+      illustrative,
+      note,
       head: html(h2),
       talk: html(talkEl || h2),
       body: Array.from(card.querySelectorAll(':scope > p:not(.label):not(.talk):not(.source):not(.credit)'))
@@ -429,6 +443,28 @@
       credit: html(card.querySelector(':scope > .credit')),
       sources: Array.from(card.querySelectorAll(':scope > .source')).map((p) => p.innerHTML),
     };
+  }
+  /** The illustrative flag: one word, one color (--flag), and a flask icon, on the part label's row of every
+   *  step whose numbers are modeled rather than measured (data-illustrative on the step). */
+  const FLASK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" ' +
+    'stroke-linejoin="round" aria-hidden="true"><path d="M10 2v7.3L4.6 19.5A1.7 1.7 0 0 0 6.1 22h11.8a1.7 1.7 0 0 0 ' +
+    '1.5-2.5L14 9.3V2M8.5 2h7M7 15.5h10"/></svg>';
+  /** What the flag's tooltip says when the step gives no note of its own (data-illustrative="..."). */
+  const FLAG_NOTE = 'Modeled by the author, not measured.';
+  /** The flag; `note` is its tooltip (hover, or a tap) and, in the card, screen-reader text after the word. */
+  function flagEl(tag, cls, note) {
+    const n = document.createElement(tag);
+    n.className = cls;
+    n.innerHTML = FLASK + '<span>Illustrative</span>';
+    if (note) { const sr = document.createElement('span'); sr.className = 'sr-only'; sr.textContent = ': ' + note; n.appendChild(sr); }
+    bindFlagTip(n, () => n.dataset.note || note);
+    return n;
+  }
+  function bindFlagTip(n, noteOf) {
+    const html = () => `<div class="flag-tt">${noteOf()}</div><div class="flag-tt-foot">The assumptions are under Sources.</div>`;
+    n.addEventListener('pointerenter', (ev) => { if (ev.pointerType === 'mouse' && !navHeld) Story.tooltip.show(n, html(), { below: true }); });
+    n.addEventListener('pointerdown', (ev) => { Story.tooltip.show(n, html(), { below: true }); tapTip = ev.pointerType !== 'mouse'; });
+    n.addEventListener('pointerleave', (ev) => { if (ev.pointerType === 'mouse') Story.tooltip.hide(); });
   }
   /** Build a scene's frame in its graphic (kept across re-inits), and an in-card Sources button for the phone layout. */
   function buildFrame(ctx) {
@@ -446,7 +482,11 @@
     btn.textContent = 'Sources';
     btn.setAttribute('aria-label', 'Sources and notes for this step');
     btn.addEventListener('click', () => openSources(ctx, ctx.step));
-    ctx.frame = { label: part('p', 'frame-label'), caption: part('div', 'frame-caption'), credit: part('div', 'frame-credit'), btn, shown: -1 };
+    const flag = flagEl('p', 'frame-flag');
+    flag.setAttribute('aria-hidden', 'true');
+    flag.hidden = true;
+    g.appendChild(flag);
+    ctx.frame = { label: part('p', 'frame-label'), caption: part('div', 'frame-caption'), credit: part('div', 'frame-credit'), flag, btn, shown: -1 };
     g.appendChild(btn);
     ctx.steps.forEach((s, i) => {
       const f = ctx.frames[i];
@@ -468,6 +508,8 @@
     F.shown = ctx.step;
     const fresh = [F.caption, F.credit];
     if (F.label.textContent !== f.label) { F.label.textContent = f.label; fresh.push(F.label); }
+    if (F.flag.hidden === f.illustrative) { F.flag.hidden = !f.illustrative; if (f.illustrative) fresh.push(F.flag); }
+    F.flag.dataset.note = f.note;
     F.caption.innerHTML = `<div class="cap-talk"><h2>${f.talk}</h2>${f.agenda}</div>` +
       `<div class="cap-read"><h2>${f.head}</h2>${f.body}${f.agenda}</div>`;
     F.credit.innerHTML = f.credit ? `<p>${f.credit}</p>` : '';
@@ -771,6 +813,32 @@
     else if (k === '?' || k === 'h') { const h = document.getElementById('help'); if (h) { Story.tooltip.hide(); h.showModal(); } }
   }
 
+  /* ---------- Pointer use leaves the keys with the story ---------- */
+  /* A click or drag focuses its control, but shows no focus ring (:focus-visible is for the keyboard), so a slider
+     left focused that way would take the next arrow key, and a button the next space or Enter, with nothing on
+     screen to say so. A control that a pointer focused therefore gives focus back when the pointer lifts, and a
+     dialog it opened gives it back on close. A control reached with Tab keeps its keys, even when it is then
+     dragged, and so does a text field. Dialogs keep their own focus. */
+  const CONTROL = 'button, input, summary, a[href], [role="slider"], [role="switch"]';
+  let pointerCtl = null;
+  function onPointerDown(ev) {
+    const t = ev.target;
+    let c = t && t.closest ? t.closest(CONTROL) : null;
+    if (!c && t && t.closest) { const l = t.closest('label'); c = l && l.control; }
+    // Focus moves after pointerdown, so a control that already has focus still has it from the keyboard.
+    pointerCtl = c && c !== document.activeElement && !c.closest('dialog') && !Story.isTyping(c) ? c : null;
+  }
+  function onPointerUp() {
+    const c = pointerCtl;
+    pointerCtl = null;
+    if (!c) return;
+    setTimeout(() => { // after the release's own click and change events
+      if (document.activeElement === c) { c.blur(); return; }
+      const dlg = document.querySelector('dialog[open]'); // opened by this click; it restores focus before 'close'
+      if (dlg) dlg.addEventListener('close', () => { if (document.activeElement === c) c.blur(); }, { once: true });
+    }, 0);
+  }
+
   /* ---------- User scrolling (wheel, touch, scrollbar) and the tooltip ---------- */
   let inputAt = -1e9;      // last wheel or touch input
   let userScrollAt = -1e9; // last scroll event that the engine did not cause
@@ -919,6 +987,8 @@
 
     buildChrome();
     addEventListener('keydown', onKey);
+    addEventListener('pointerdown', onPointerDown, true);
+    ['pointerup', 'pointercancel'].forEach((t) => addEventListener(t, onPointerUp, true));
     addEventListener('resize', onResize);
     addEventListener('scroll', onScroll, { passive: true });
     addEventListener('scrollend', onScrollEnd);

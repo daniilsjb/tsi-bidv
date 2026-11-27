@@ -2,11 +2,6 @@
 
 #print .viz .pr-num { font-size: calc(var(--chart-font-lg) * 1.3); font-weight: 700; fill: var(--ink); letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums; }
-/* The small tier: at least 13px on desktop and projectors (1366x768 gives 13px, not 12.7px). */
-#print .viz .pr-small { font-size: max(13px, calc(var(--chart-font) * 0.88)); }
-@media (max-width: 899px) and (orientation: portrait) {
-  #print .viz .pr-small { font-size: max(11px, calc(var(--chart-font) * 0.92)); } /* phones: 11px, room is tight */
-}
 #print .viz .pr-minor { fill: var(--ink-2); font-weight: 500; }
 #print .viz .pr-minor-num { font-variant-numeric: tabular-nums; font-weight: 600; }
 #print .viz .pr-rule { stroke: var(--grid); shape-rendering: crispEdges; }

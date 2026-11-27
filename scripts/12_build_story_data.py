@@ -1363,7 +1363,7 @@ def page_claims(d: dict, pub: Published) -> list[tuple[str, str]]:
         f"the last person waits up to about {wait[n]:.0f} weeks.",
     )
     claim("5.1 source", f"Waits assume SPL's {theo['loan_days']}-day loans")
-    claim("5.1 credit", f"Illustrative; waits assume {theo['loan_days']}-day loans")
+    claim("5.1 credit", f"Waits assume {theo['loan_days']}-day loans")
 
     q_half = pol["change"][n2]  # the extra cost of halving every wait (5 per license)
     q_range = pol["change"][9] - pol["change"][12]  # the spread across the peer range, 9 to 12
@@ -1411,7 +1411,7 @@ def page_claims(d: dict, pub: Published) -> list[tuple[str, str]]:
         f"{adults_100['Print']} of every 100 adult books.",
     )
     claim("6.1 card", f"Picture books alone are {picture_100} of every 100 print loans.")
-    claim("6.1 source", "October 2025 title-level checkouts")
+    claim("6.1 source", "October 2025 title-level first checkouts")
 
     # What the levy can pay for
     digital_part = levy_digital / lv["added_materials"]

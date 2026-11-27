@@ -242,14 +242,9 @@
     let s = Q.MAX_STEP;
     for (let i = 0; i < 3; i++) s = Math.min(Q.MAX_STEP, (W - axisW - rightFor(s)) / GB);
 
-    // Key row: "[ticket] = 10 licenses  (dot) = 10 people waiting", and the honesty chip right-aligned on the
-    // same row when it fits, else on a second row (so it never sits on the tickets).
-    const { w: chipW, h: chipH } = L.measureChip(svg, 'illustrative');
-    const tkTextW = L.measure(svg, '= 10 licenses', '');
-    const keyWFor = (sv) => sv * 0.86 + 6 + tkTextW + Math.max(22, f * 1.6) + Q.keyWidth(svg, sv);
+    // Key row: "[ticket] = 10 licenses  (dot) = 10 people waiting". The illustrative flag is on the label row.
     const rowH = Math.round(Math.max(f * 2.1, 26));
-    const twoRowsFor = (sv) => keyWFor(sv) + 16 + chipW > GB * sv;
-    const keyHFor = (sv) => (twoRowsFor(sv) ? rowH + chipH + 6 : rowH);
+    const keyH = rowH;
     // Controls take the frame's width, but never less than the readouts' natural width: in a short, wide box (the
     // caption layout) the height sizes the dots, and a frame that narrow would run the four readouts together.
     // Measure them, then fit the bands below (two passes: wrapping depends on width).
@@ -257,9 +252,8 @@
     const ctrlNat = Math.ceil(st.controls.offsetWidth);
     const ctrlW = (fw) => Math.min(W, Math.max(fw, ctrlNat));
     const gapC = Math.round(Math.max(18, f * 1.5)), gapK = Math.round(Math.max(10, f * 0.9));
-    let frameW, x0, ctrlH, offset = 0, keyH = keyHFor(s);
+    let frameW, x0, ctrlH, offset = 0;
     for (let pass = 0; pass < 2; pass++) {
-      keyH = keyHFor(s);
       frameW = Math.min(W, axisW + GB * s + rightFor(s));
       ctrlH = placeControls(ctx, Math.max(0, (W - ctrlW(frameW)) / 2), 0, ctrlW(frameW));
       const fixed = ctrlH + gapC + keyH + gapK;
@@ -268,14 +262,13 @@
       s = Math.max(5, Math.min(s, sH));
       offset = Math.max(0, Math.min((BALANCE * (avail - design * s)) / 2, avail - worst * s));
     }
-    keyH = keyHFor(s);
     frameW = Math.min(W, axisW + GB * s + rightFor(s));
     const fx = Math.max(0, (W - frameW) / 2);
     ctrlH = placeControls(ctx, Math.max(0, (W - ctrlW(frameW)) / 2), offset, ctrlW(frameW));
     x0 = fx + axisW;
     const keyY = offset + ctrlH + gapC + rowH / 2;
     const y0 = offset + ctrlH + gapC + keyH + gapK;
-    return { W, H, s, r: Q.radius(s), f, fl, fa, x0, fx, frameW, axisW, y0, keyY, keyH, rowH, chipTwoRows: twoRowsFor(s), chipH, bottom, youW, narrow };
+    return { W, H, s, r: Q.radius(s), f, fl, fa, x0, fx, frameW, axisW, y0, keyY, keyH, rowH, bottom, youW, narrow };
   }
 
   /* Lanes for 5.3: Theo of Golden (2,700 waiting) and Heated Rivalry (0 waiting), then the Braiding Sweetgrass note. */
@@ -387,14 +380,7 @@
     const tkText = key.append('text').attr('x', tSize + 6).attr('dy', '0.35em').text('= 10 licenses');
     const kx = tSize + 6 + tkText.node().getComputedTextLength() + Math.max(22, g.f * 1.6);
     const dk = key.append('g').attr('transform', `translate(${kx},0)`);
-    const dkW = Q.key(dk, s).node().__w;
-    const keyEnd = g.x0 + s / 2 - g.r + kx + dkW;
-    // Honesty chip, right-aligned to the band; it moves under the key when the row is too narrow.
-    const chip = L.chip(st.bandsG, 'illustrative', { x: 0, y: 0 });
-    const cw = chip.node().__size.w, ch = chip.node().__size.h;
-    const right = g.x0 + GB * s;
-    if (!g.chipTwoRows && right - cw >= keyEnd + 16) chip.attr('transform', `translate(${right - cw},${g.keyY - ch / 2})`);
-    else chip.attr('transform', `translate(${g.x0 + s / 2 - g.r},${g.keyY + g.rowH / 2})`);
+    Q.key(dk, s);
 
     st.axisHead = st.bandsG.append('text').attr('class', 'axis-t lv-axis-head').attr('text-anchor', 'end')
       .attr('x', g.x0 - Math.max(8, g.f * 0.6)).attr('dy', '0.35em').text('weeks');
