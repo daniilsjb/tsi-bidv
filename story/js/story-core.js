@@ -398,7 +398,7 @@
     ctx.el.toggleAttribute('data-btn-in-card', !!(s && s.classList.contains('has-card-data')));
   }
   /** The Sources button sits left of "Show the data", 1.5 times the text size away, wherever the scene's CSS puts
-   *  that (the rules scene puts it on its header row). Both are text buttons of the same height, so they share a top
+   *  that. Both are text buttons of the same height, so they share a top
    *  edge; the edge is copied unrounded, so their text stays on one line at any zoom. */
   function placeSourcesButton(ctx) {
     const sb = ctx.frame && ctx.frame.btn;
