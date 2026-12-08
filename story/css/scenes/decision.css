@@ -1,6 +1,6 @@
 /* Scene-specific styles for the "decision" scene (js/scenes/decision.js). */
 
-#decision .dc-stage { position: absolute; inset: 0; font-family: var(--sans); color: var(--ink); }
+#decision .dc-stage { position: absolute; inset: 0; font-family: var(--serif); color: var(--ink); }
 #decision .dc-stage p { margin: 0; }
 
 /* Docked thumbnail of the Theo queue, top-left. */
@@ -31,11 +31,11 @@
 #decision .dc-budget .tile-label { font-size: var(--chart-font); margin-top: 0.45em; }
 
 /* The box is drawn by ::before, so 2.2 can fade the box alone: the text turns --muted at full opacity
-   (5.1:1 light, 6.0:1 dark on the surface) instead of fading with it. Durations come from decision.js
+   (5.4:1 light, 5.5:1 dark on the surface) instead of fading with it. Durations come from decision.js
    (--dc-fade-dur is 0 under reduced motion and on redraws). */
 #decision .dc-tile.tile { background: none; border-color: transparent; box-shadow: none; }
 #decision .dc-tile::before { content: ""; position: absolute; inset: 0; z-index: -1; border: 1px solid var(--line);
-  border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); pointer-events: none;
+  border-radius: var(--radius); background: var(--surface); pointer-events: none;
   transition: opacity var(--dc-fade-dur, 0ms) ease var(--dc-fade-delay, 0ms); }
 #decision .dc-tile .tile-value, #decision .dc-tile .tile-label, #decision .dc-vote, #decision .dc-unit, #decision .dc-new,
 #decision .dc-people .is-yes { transition: color var(--dc-fade-dur, 0ms) ease var(--dc-fade-delay, 0ms); }
@@ -44,14 +44,14 @@
 #decision .dc-tile.is-quiet .dc-new,
 #decision .dc-tile.is-quiet .dc-unit, #decision .dc-tile.is-quiet .dc-people .is-yes { color: var(--muted); }
 
-/* The question, set in the serif of the cards so it reads as the page's own voice. */
-#decision .dc-q { position: absolute; left: 0; top: 0; font-family: var(--serif); font-weight: 600; line-height: 1.16;
-  letter-spacing: -0.012em; color: var(--ink); text-wrap: balance; }
+/* The question, set in the display serif of the headlines so it reads as the page's own voice. */
+#decision .dc-q { position: absolute; left: 0; top: 0; font-family: var(--display); font-weight: 500; line-height: 1.12;
+  letter-spacing: -0.005em; font-variant-numeric: lining-nums; color: var(--ink); text-wrap: balance; }
 #decision .dc-q-part, #decision .dc-chip { will-change: transform, opacity; }
 #decision .dc-q-text { text-wrap: balance; }
 #decision .dc-chips { display: flex; flex-wrap: wrap; gap: 0.32em 0.4em; margin: 0.42em 0 0.4em; font-size: max(var(--chart-font), 0.6em); }
 #decision .dc-chip { display: inline-flex; align-items: center; gap: 0.42em; padding: 0.34em 0.85em 0.34em 0.62em; border: 1px solid var(--axis);
-  border-radius: 999px; background: var(--surface); font: 600 1em/1.2 var(--sans); letter-spacing: 0; color: var(--ink); white-space: nowrap; }
+  border-radius: var(--radius); background: var(--surface); font: 500 1em/1.2 var(--serif); letter-spacing: 0; color: var(--ink); white-space: nowrap; }
 #decision .dc-chip-icon { display: inline-flex; color: var(--ink-2); }
 #decision .viz .dc-chip-icon svg { width: 1.15em; height: 1.15em; display: block; }
 #decision .dc-chip-sw { width: 0.62em; height: 0.62em; border-radius: 3px; flex: none; }

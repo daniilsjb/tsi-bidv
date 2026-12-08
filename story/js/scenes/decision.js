@@ -77,12 +77,12 @@
       .style('width', w + 'px').style('height', h + 'px').attr('focusable', 'false');
     const g = svg.append('g').attr('transform', `translate(${pad},${pad})`);
     const dots = L.queue({ count: n, perRow, step });
-    const aqua = ctx.color('E-audiobook');
+    const oxblood = ctx.color('E-audiobook');
     g.selectAll('circle.dc-dot').data(dots.slice(0, n - 1)).join('circle')
       .attr('class', 'dc-dot').attr('cx', (d) => d.cx).attr('cy', (d) => d.cy).attr('r', r)
-      .attr('fill', aqua).attr('opacity', 0.4);
+      .attr('fill', oxblood).attr('opacity', 0.4);
     const you = dots[n - 1];
-    g.append('circle').attr('cx', you.cx).attr('cy', you.cy).attr('r', r).attr('fill', aqua);
+    g.append('circle').attr('cx', you.cx).attr('cy', you.cy).attr('r', r).attr('fill', oxblood);
     g.append('circle').attr('cx', you.cx).attr('cy', you.cy).attr('r', r + 3)
       .attr('fill', 'none').attr('stroke', 'var(--ink)').attr('stroke-width', 1.7);
     // The reader by number: from here on the story is about the library's decision.

@@ -37,9 +37,9 @@
   #levy .lv-controls .seg button { min-height: 32px; padding: 0.3em 0.9em; }
 }
 
-/* Scene boundary with rules (8.1 opens on the e-book orange): only the magenta marks of 7.5 (the columns and
+/* Scene boundary with rules (8.1 opens on the e-book ochre): only the rust marks of 7.5 (the columns and
    their legend swatch) are gated on the engine's data-current. They vanish at once when levy stops being the
-   current section and come back after a short delay when it is current again, so magenta and orange never share
+   current section and come back after a short delay when it is current again, so rust and ochre never share
    the screen, while the rest of the 7.5 chart (title, axis, step line, brackets, control) stays with its card.
    d3 animates the enclosing layers, never these two elements' opacity, so CSS and d3 never fight. */
 #levy .viz .lv-annual .lv-cols, #levy .viz .lv-annual .lv-legend .lv-out { transition: opacity 0.2s ease 0.3s; }

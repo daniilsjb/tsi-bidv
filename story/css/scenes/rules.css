@@ -1,11 +1,11 @@
 /* Scene-specific styles for the "rules" scene (js/scenes/rules.js).
-   The decision card is HTML (CSS grid) inside .viz; thumbnails are SVG. No magenta in this scene. */
+   The decision card is HTML (CSS grid) inside .viz; thumbnails are SVG. No rust in this scene. */
 
 #rules .rules-board {
   --rules-dur: 520ms;
   --gap: clamp(10px, 1.9vh, 24px);
   position: absolute; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: var(--gap);
-  font-family: var(--sans); color: var(--ink);
+  font-family: var(--serif); color: var(--ink);
 }
 #rules .rules-board.is-phone { grid-template-rows: auto auto minmax(0, 1fr) auto; }
 #rules .rules-board.is-phone.is-compact { grid-template-rows: auto auto minmax(0, 1fr); }
@@ -29,14 +29,14 @@
   position: relative; min-width: 0; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr);
   padding: clamp(10px, 1.7vh, 22px) clamp(12px, 1.25vw, 24px); border-radius: var(--radius);
   border: 1px solid var(--grid); background: transparent; box-shadow: none;
-  transition: background-color var(--rules-dur) var(--ease), border-color var(--rules-dur) var(--ease), box-shadow var(--rules-dur) var(--ease);
+  transition: background-color var(--rules-dur) var(--ease), border-color var(--rules-dur) var(--ease);
 }
-#rules .rule.is-on { background: var(--surface); border-color: var(--line); box-shadow: var(--shadow); }
+#rules .rule.is-on { background: var(--surface); border-color: var(--axis); }
 
 #rules .rule-top { display: flex; align-items: flex-start; gap: 0.65em; min-width: 0; }
 #rules .rule-badge {
   flex: none; display: inline-grid; place-items: center; width: 1.85em; height: 1.85em; border-radius: 50%;
-  font: 700 var(--chart-font)/1 var(--sans); font-variant-numeric: tabular-nums;
+  font: 700 var(--chart-font)/1 var(--serif); font-variant-numeric: tabular-nums;
   color: var(--muted); border: 1.5px solid var(--axis); background: transparent; margin-top: 0.05em;
   transition: background-color var(--rules-dur) var(--ease), color var(--rules-dur) var(--ease), border-color var(--rules-dur) var(--ease);
 }
@@ -57,7 +57,7 @@
 }
 #rules .rule.is-on .rule-thumb { transition-delay: calc(var(--rules-dur) * 0.15); }
 #rules .rule.is-on .rule-note { transition-delay: calc(var(--rules-dur) * 0.3); }
-/* Orange (rule 1) never shares the screen with the levy's magenta: while levy is the current section, the rule
+/* Ochre (rule 1) never shares the screen with the levy's rust: while levy is the current section, the rule
    content is hidden at once; it fades back in when rules becomes current. Leaving 8.4 for the close keeps it. */
 #levy[data-current] ~ #rules .rule-content { opacity: 0 !important; transition: none !important; }
 

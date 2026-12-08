@@ -400,14 +400,18 @@
     const s = ctx.steps[ctx.step];
     ctx.el.toggleAttribute('data-btn-in-card', !!(s && s.classList.contains('has-card-data')));
   }
-  /** The Sources button sits just left of "Show the data", wherever the scene's CSS puts that (the rules scene puts
-   *  it on its header row). Both are pills of the same height, so they share a top edge. */
+  /** The Sources button sits left of "Show the data", 1.5 times the text size away, wherever the scene's CSS puts
+   *  that (the rules scene puts it on its header row). Both are text buttons of the same height, so they share a top
+   *  edge; the edge is copied unrounded, so their text stays on one line at any zoom. */
   function placeSourcesButton(ctx) {
     const sb = ctx.frame && ctx.frame.btn;
     const db = ctx.graphic && ctx.graphic.querySelector(':scope > .data-btn');
     if (!sb || !db || !db.offsetParent) return;
-    sb.style.right = Math.round(ctx.graphic.clientWidth - db.offsetLeft + 8) + 'px';
-    sb.style.top = Math.round(db.offsetTop) + 'px';
+    const g = ctx.graphic.getBoundingClientRect();
+    const d = db.getBoundingClientRect();
+    const gap = parseFloat(getComputedStyle(db).fontSize) * 1.5;
+    sb.style.right = (g.right - d.left + gap) + 'px';
+    sb.style.top = (d.top - g.top) + 'px';
   }
 
   /* ---------- The frame around each chart: label, caption, credit, and Sources ---------- */
@@ -684,8 +688,8 @@
   }
   /* Every other scene waits in the state next to the current section: scenes above it at their last step,
      scenes below it at their first. After a jump (End, Home, chapter nav, motion off), a skipped scene then
-     scrolls in showing the step the audience expects, never a stale one (e.g., cost 4.5's magenta beside
-     readers' orange). Off-screen renders are cheap and invisible. */
+     scrolls in showing the step the audience expects, never a stale one (e.g., cost 4.5's rust beside
+     readers' ochre). Off-screen renders are cheap and invisible. */
   function parkOthers(sec) {
     contexts.forEach((ctx) => {
       if (ctx.el === sec || !ctx.steps.length) return;

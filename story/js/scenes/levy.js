@@ -1,10 +1,10 @@
 /* levy.js - scene 7, "What the levy can pay for" (side layout, 5 steps).
  *
- *   7.1  A 100% bar of the $14.1M the levy adds for materials: e-books and e-audiobooks $9.4M (magenta),
+ *   7.1  A 100% bar of the $14.1M the levy adds for materials: e-books and e-audiobooks $9.4M (rust),
  *        physical books $2.2M and Peak Picks $2.5M (blue; Peak Picks dotted). Drawn on the dollar scale used
  *        next, so the digital segment's end already sits at $9.4M.
- *   7.2  The magenta segment lifts into the money lane and collapses into a dashed ink line at $9.4M; only when
- *        magenta has reached opacity 0 does the central need bar (e-audiobook aqua + e-book orange, hatched)
+ *   7.2  The rust segment lifts into the money lane and collapses into a dashed ink line at $9.4M; only when
+ *        rust has reached opacity 0 does the central need bar (e-audiobook oxblood + e-book ochre, hatched)
  *        grow past it: "$3.5M short".
  *   7.3  A blue hatched "print savings" block (picture books kept at 2025) slides up and docks after $9.4M; a
  *        second dashed line at levy + savings. The verdict is worded from the margin: "About even, if print savings
@@ -12,7 +12,7 @@
  *   7.4  Low appears quietly; High grows past both lines to the edge of the fixed $0-25M scale, labeled
  *        "About $11M short, even with print savings" (High need - levy digital money - High's own print savings).
  *        "Covered if print savings move to digital" steps back to --muted (full opacity).
- *   7.5  Crossfade (new unit: per year) to annual columns 2027-2033: need (hatched magenta) against the money
+ *   7.5  Crossfade (new unit: per year) to annual columns 2027-2033: need (hatched rust) against the money
  *        available each year (ink step line), with a Central / High segmented control. Each path has its own
  *        y domain (Central $0-4M, High $0-7M); a toggle morphs the axis, gridlines, columns, and line together.
  *        Every visit to 7.5 from another step or scene opens on Central; a resize or theme redraw keeps the
@@ -20,7 +20,7 @@
  *
  * Steps 7.2-7.4 share one fixed, zero-based scale, titled "Extra digital need, 2027-2033 total". render()
  * draws the full state of a step from the current DOM: transitions start where the marks are, so PageUp
- * reverses every morph and any jump works. Magenta and orange are never on screen together: inside the scene
+ * reverses every morph and any jump works. Rust and ochre are never on screen together: inside the scene
  * the incoming color waits until the outgoing one has reached 0; at the scene boundary with rules, the
  * annual layer sits in a gate (g.lv-gate) that CSS hides at once while #levy is not [data-current] and shows
  * again, after a short delay, when it is (levy.css).
@@ -516,7 +516,7 @@
     const xd = x(P.digital), xp = x(P.digital + P.physical), xm = x(P.materials);
     S.g71.append('rect').attr('x', xd + 1).attr('y', y71).attr('width', xp - xd - 2).attr('height', b71).attr('fill', blue);
     S.g71.append('path').attr('d', hbar(xp + 1, y71, xm - xp - 1, b71, 4)).attr('fill', fill(S, 'dots', 'Print'));
-    // Hover targets for the three segments (the magenta rect itself lives outside for the lift). Shares are
+    // Hover targets for the three segments (the rust rect itself lives outside for the lift). Shares are
     // largest-remainder rounded, so they add up to 100%.
     const segs71 = [
       { name: 'E-books and e-audiobooks', v: P.digital, share: P.share.digital, x0: x0, x1: xd },
@@ -569,7 +569,7 @@
     const lift71 = Math.max(0, Math.min(box71.y + box71.height - floor71, top71 - 2));
     if (lift71 > 0) S.g71.attr('transform', `translate(0,${-Math.round(lift71)})`);
 
-    // The magenta segment: drawn last so it lifts over everything; the hit area under it carries the tooltip.
+    // The rust segment: drawn last so it lifts over everything; the hit area under it carries the tooltip.
     S.mag = root.append('rect').attr('class', 'lv-mag').attr('fill', ctx.color('Digital')).attr('pointer-events', 'none');
     S.magGeo = {
       on: { x: x0, y: y71 - Math.round(lift71), width: xd - x0 - 1, height: b71 },
@@ -623,7 +623,7 @@
       .text((d) => d);
     drawYAxis(ctx, S, A.y.domain()[1], false, 0);
 
-    // Columns (hatched magenta: digital need combined) with hover targets.
+    // Columns (hatched rust: digital need combined) with hover targets.
     A.cols = g.append('g').attr('class', 'lv-cols').selectAll('g').data(P.years).join('g').attr('class', 'lv-mark');
     A.cols.append('rect').attr('class', 'hit').attr('rx', 4)
       .attr('x', (d) => A.x(d) - (A.x.step() - A.x.bandwidth()) / 2 + 2).attr('width', A.x.step() - 4);
@@ -912,7 +912,7 @@
   function describe(ctx, S, step) {
     const P = S.P;
     const t = [
-      `One 100% bar of the ${fmtM(P.materials)} the levy adds for materials over 2027-2033: ${fmtM(P.digital)} (two-thirds) for e-books and e-audiobooks in magenta, ${fmtM(P.physical)} for physical books, and ${fmtM(P.peak)} for Peak Picks in blue. A further ${fmtM(P.staff)} is for collections staff.`,
+      `One 100% bar of the ${fmtM(P.materials)} the levy adds for materials over 2027-2033: ${fmtM(P.digital)} (two-thirds) for e-books and e-audiobooks in rust, ${fmtM(P.physical)} for physical books, and ${fmtM(P.peak)} for Peak Picks in blue. A further ${fmtM(P.staff)} is for collections staff.`,
       `${TITLE_TOTALS}, on a fixed $0 to ${fmtM(P.xmax, 0)} scale: the central path (2023-2025 growth) needs ${fmtM(P.need.Central.total)} more for digital over 2027-2033 than in 2025, ${fmtM(P.need.Central['E-audiobook'])} of it for e-audiobooks and ${fmtM(P.need.Central['E-book'])} for e-books. It runs past the dashed line at the levy’s ${fmtM(P.digital)} of new digital money: ${fmtM(P.short)} short.`,
       `A print savings block of ${fmtM(P.savings.Central)}, with picture books kept at their 2025 level, docks after the ${fmtM(P.digital)} line, and a second dashed line marks ${fmtM(P.withSavings)}, levy plus print savings. The central need of ${fmtM(P.need.Central.total)} ` +
         (Math.abs(P.spare) < EVEN ? `ends about level with it (${fmtSigned(P.spare)}): about even, if print savings move to digital.`
@@ -972,20 +972,20 @@
       const C = S.rows.Central, Lo = S.rows.Low, Hi = S.rows.High;
 
       // Which colors are on screen now, from the DOM (a transition may have been cut short).
-      const magentaNow = isOn(S.mag) || isOn(S.gAnn);
-      const orangeNow = isOn(S.legend) || SCEN.some((s) => isOn(S.rows[s].bar));
+      const rustNow = isOn(S.mag) || isOn(S.gAnn);
+      const ochreNow = isOn(S.legend) || SCEN.some((s) => isOn(S.rows[s].bar));
       const liftNow = prev === 0 && isOn(S.mag);
       // tIn: when the incoming colored marks may start; tInk: when incoming ink (text, axes) may start.
       let tIn = 0, tInk = 0;
       if (anim) {
         // A color swap waits for the outgoing color; a change of unit (annual <-> totals) is a sequential crossfade.
-        if (bars(step) && magentaNow) tIn = liftNow ? T.lift + T.collapse + 40 : T.out + 40;
-        if (step === 0 && (orangeNow || isOn(S.gAnn))) tIn = T.out + 40;
-        if (step === 4 && (orangeNow || isOn(S.g71))) tIn = T.out + 40;
+        if (bars(step) && rustNow) tIn = liftNow ? T.lift + T.collapse + 40 : T.out + 40;
+        if (step === 0 && (ochreNow || isOn(S.gAnn))) tIn = T.out + 40;
+        if (step === 4 && (ochreNow || isOn(S.g71))) tIn = T.out + 40;
         tInk = tIn ? Math.min(tIn, T.out) : 0;
       }
 
-      /* ---- 7.1 layer and the magenta segment ---- */
+      /* ---- 7.1 layer and the rust segment ---- */
       const M = S.mag, G = S.magGeo;
       const setGeo = (sel, g) => { Object.keys(g).forEach((k) => sel.attr(k, g[k])); return sel; };
       if (step === 0) {

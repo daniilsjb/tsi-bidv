@@ -1,12 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <!-- The hook's unit queue cut down to four units: the line ahead, then you (green, and larger) last.
-       No tile, so it sits on whatever the tab is (active, hover, or inactive). You are marked by size as well as
-       color, so the icon still says which dot is you without telling green from grey; a ring did that on the page,
-       but at tab size it blurred into the dot. The grey holds about 3:1 on both light and dark tab strips. -->
-  <g fill="#8c8b82">
+  <!-- The hook's unit queue cut down to four units: the line ahead, then you (oxblood, and larger) last. No tile, so
+       it sits on whatever the tab is (active, hover, or inactive). You are marked by size as well as color, so the
+       icon still says which dot is you at 16px without telling the two colors apart. The grey holds about 3:1 on
+       both light and dark tab strips; a dark system setting lightens the oxblood, as the dark pages do. -->
+  <style>
+    .ahead { fill: #8c806d; }
+    .you { fill: #8a1c2b; }
+    @media (prefers-color-scheme: dark) { .you { fill: #e0838b; } }
+  </style>
+  <g class="ahead">
     <circle cx="6.5" cy="6.5" r="5.5"/>
     <circle cx="23.5" cy="6.5" r="5.5"/>
     <circle cx="6.5" cy="23.5" r="5.5"/>
   </g>
-  <circle cx="23.5" cy="23.5" r="7.5" fill="#1baf7a"/>
+  <circle class="you" cx="23.5" cy="23.5" r="7.5"/>
 </svg>

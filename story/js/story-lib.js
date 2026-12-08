@@ -68,7 +68,7 @@
    * colorToken: a format name or CSS token ('E-audiobook', '--eaudio', ...). Patterns are keyed per token
    * and rebuilt on every init, so they follow the theme.
    */
-  L.HATCH = { period: 7, stripe: 3.2, tint: 0.45 };
+  L.HATCH = { period: 7, stripe: 3.2, tint: 0.6 }; // a mid-tone tint: a projector washes a paler one out
   L.hatch = (svg, colorToken, opts = {}) => {
     const color = window.Story.color(colorToken);
     const key = 'hatch-' + String(colorToken).replace(/[^a-z0-9]/gi, '') + (opts.angle === 135 ? '-b' : '');

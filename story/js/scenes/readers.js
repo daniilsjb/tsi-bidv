@@ -63,11 +63,12 @@
   const FLIP_MIN = 0.3;  // a flipping square shrinks to this share of its height (not to a sliver)
   const MIN_SQ_WITH_STRIP = 10; // below this square size the strip is left out and the waffle takes its room
 
-  // De-emphasized squares keep a hint of their hue (identity survives): mixed toward the page in light,
-  // toward --fade in dark (a dark page would turn them muddy). Faded labels switch to --muted (no opacity).
+  // De-emphasized squares take a lighter shade of their hue, not a pale tint, so identity survives a washed-out
+  // projector: mixed toward the page in light, toward --fade in dark (a dark page would turn them muddy). Faded
+  // labels switch to --muted (no opacity).
   function fadedColor(ctx, color) {
     const dark = document.documentElement.dataset.theme === 'dark';
-    return d3.interpolateRgb(ctx.color(dark ? '--fade' : '--page'), color)(dark ? 0.32 : 0.26);
+    return d3.interpolateRgb(ctx.color(dark ? '--fade' : '--page'), color)(0.45);
   }
 
   let activeCtx = null; // the live context, for the R key and the section listener
@@ -1011,7 +1012,7 @@
     updateControls(ctx, view);
 
     // Labels: numbers count, blocks move to the center of their format's rows. De-emphasized labels turn
-    // --muted at full opacity (still 4.9:1 or better), and their swatch takes the faded square color.
+    // --muted at full opacity (still 5:1 or better), and their swatch takes the faded square color.
     let start = 0;
     const lineH = Math.max(g.fn, g.iconS) * 1.05;
     const items = FORMATS.map((f) => {

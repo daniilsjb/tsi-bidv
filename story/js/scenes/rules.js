@@ -10,7 +10,7 @@
  * right where the Z ends. It does not shorten: from rule 2 its caption gives the longest wait a published rule
  * makes known in advance (peer range x loan length), and from rule 3 the way out ("or no queue, with unlimited
  * access").
- * No magenta anywhere in this scene, and no orange while an earlier section is on stage: rule content is
+ * No rust anywhere in this scene, and no ochre while an earlier section is on stage: rule content is
  * hidden (CSS, instantly) whenever this section does not carry data-current, and fades in when it does.
  * Layout is HTML (CSS grid) inside .viz; thumbnails are SVG sized to their boxes after layout, and a box
  * too small for its thumbnail stays empty (the title remains). Unrevealed rules show only their
@@ -409,7 +409,7 @@
     svg.append('g').selectAll('circle').data(pts).join('circle')
       .attr('cx', (d) => d.cx).attr('cy', (d) => d.cy).attr('r', s * 0.36)
       .attr('fill', ctx.color('E-audiobook'))
-      .attr('fill-opacity', (d) => (d.i === n - 1 ? 1 : document.documentElement.dataset.theme === 'dark' ? 0.55 : 0.42));
+      .attr('fill-opacity', (d) => (d.i === n - 1 ? 1 : 0.7)); // a mid-tone, not a pale tint: it must survive a projector
     const last = pts[n - 1];
     svg.append('circle').attr('class', 'rules-you-ring').attr('cx', last.cx).attr('cy', last.cy).attr('r', s * 0.36 + 3.5);
     svg.append('text').attr('class', 'label-strong rules-sm').attr('x', last.cx + s * 0.36 + 8).attr('y', last.cy).attr('dy', '0.35em').text(reader);

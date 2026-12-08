@@ -370,7 +370,7 @@
 
   function drawStatic(ctx) {
     const st = ctx.state, g = st.geo, Q = st.Q, svg = st.svg, s = g.s;
-    const aqua = ctx.color('E-audiobook');
+    const oxblood = ctx.color('E-audiobook');
 
     // Bands mode: key row, wait axis, tickets.
     st.bandsG = svg.append('g').attr('class', 'lv-bands');
@@ -399,9 +399,9 @@
     // Dots and "you" (shared by both modes).
     st.dotsG = svg.append('g').attr('class', 'lv-dots');
     st.dots = st.dotsG.selectAll('circle').data(d3.range(st.nDots - 1)).join('circle')
-      .attr('r', g.r).attr('fill', aqua);
+      .attr('r', g.r).attr('fill', oxblood);
     st.youG = svg.append('g').attr('class', 'lv-you');
-    Q.you(st.youG, s, aqua);
+    Q.you(st.youG, s, oxblood);
     st.youLabel = Q.youLabel(st.youG, s, st.youText);
     st.hitsG = svg.append('g').attr('class', 'lv-hits');
     st.laneHitsG = svg.append('g').attr('class', 'lv-hits lv-lane-hits');

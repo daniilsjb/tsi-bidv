@@ -2,8 +2,8 @@
  *
  * Two identical 10x10 waffles side by side (symmetric small multiples): children's and teens' books and
  * adults' books, October 2025 titles, filled in the fixed format order (print, e-book, e-audiobook).
- * Print squares stay saturated, the rest fade, so one glance compares 54% with 22%. A legend table under
- * each waffle carries the three shares as percentages (icon + swatch + name + number), so a 10x10 grid
+ * Print squares stay saturated, the rest take a lighter shade, so one glance compares 54% with 22%. A legend
+ * table under each waffle carries the three shares as percentages (icon + swatch + name + number), so a 10x10 grid
  * needs no unit key. No chip: the card's fine print, each square's hover note, the description, and
  * "Show the data" name the counting (first checkouts). Squares are pointer-only (hover); every value
  * is also in the card, the description, and "Show the data". Every number comes from
@@ -27,10 +27,11 @@
     t.remove();
     return px;
   }
-  /** De-emphasized marks keep a hint of hue: mixed toward the page (light) or toward --fade (dark). */
+  /** De-emphasized marks are a lighter shade of their own hue, mixed toward the page (light) or toward --fade
+   *  (dark), not a pale tint: e-book and e-audiobook must stay apart from each other on a washed-out projector. */
   function fadedColor(ctx, color) {
     const dark = document.documentElement.dataset.theme === 'dark';
-    return d3.interpolateRgb(ctx.color(dark ? '--fade' : '--page'), color)(dark ? 0.32 : 0.26);
+    return d3.interpolateRgb(ctx.color(dark ? '--fade' : '--page'), color)(dark ? 0.55 : 0.6);
   }
 
   let activeCtx = null; // for the section listener
@@ -128,7 +129,7 @@
         const cy = y + rowH / 2;
         const row = lg.append('g').attr('class', 'pr-row' + (main ? ' is-main' : '')).attr('data-f', f);
         const fl2 = L.formatLabel(row, f, L.LABEL[f], { x: 0, y: cy + fs * 0.36, size: iconS, cls: main ? 'label-strong' : 'pr-minor' });
-        if (!main) fl2.select('rect').attr('fill', d3.interpolateRgb(fillOf(f), ctx.color(f))(0.35));
+        if (!main) fl2.select('rect').attr('fill', fillOf(f));
         row.append('text').attr('class', main ? 'pr-num' : 'pr-minor pr-minor-num').attr('text-anchor', 'end')
           .attr('x', ww).attr('y', cy + (main ? fn : fs) * 0.36).text(`${counts[f]}%`);
         if (main) {

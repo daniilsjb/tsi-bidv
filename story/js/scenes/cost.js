@@ -9,8 +9,8 @@
  *   times (steps 2-3)  times print: per-copy dots (4.8x, 7.3x) against a 1x print line; per loan, an empty
  *                      dashed slot across the whole axis (no position hints at a value); then the two
  *                      dots drop into one neutral per-checkout band (0.75x-1.21x)
- *   share (step 4)     two 100% bars of SPL's OverDrive spending (high-demand share in magenta)
- * Magenta (share) and orange (bars, times) are never on screen together: the incoming layer waits until
+ *   share (step 4)     two 100% bars of SPL's OverDrive spending (high-demand share in rust)
+ * Rust (share) and ochre (bars, times) are never on screen together: the incoming layer waits until
  * the outgoing one has reached opacity 0.
  * Reduced motion shows each step's end state.
  * Each layer is built from y = 0 and measured; all three share one vertical offset so the headers line up.
@@ -522,7 +522,7 @@
     const YW = narrow ? 0 : L.measure(st.svg, '2024', 'label-lg') + F.lg * 0.9;
     const barH = narrow ? 22 : 28;
     const x = d3.scaleLinear().domain([0, 1]).range([YW, W - (narrow ? 4 : 10)]);
-    const magenta = ctx.color('Digital');
+    const rust = ctx.color('Digital');
     const fade = ctx.color('--fade');
     // Short screens (st.sq.share px to save): the top gap, the row gap, then the refrain's gap shrink.
     const sq = narrow ? Math.min(30, st.sq.share || 0) : 0;
@@ -546,7 +546,7 @@
       }
       const barTop = ty + (narrow ? 8 : 12);
       if (!narrow) rg.append('text').attr('class', 'label-lg').attr('x', 0).attr('y', barTop + barH / 2).attr('dy', '0.36em').text(r.year);
-      [{ k: 'queue', v0: 0, v1: r.share, fill: magenta }, { k: 'rest', v0: r.share, v1: 1, fill: fade }].forEach((s) => {
+      [{ k: 'queue', v0: 0, v1: r.share, fill: rust }, { k: 'rest', v0: r.share, v1: 1, fill: fade }].forEach((s) => {
         const sg = rg.append('g').attr('class', 'cost-seg').datum({ r, s });
         const x0 = x(s.v0) + (s.v0 > 0 ? 1 : 0);
         const x1 = x(s.v1) - (s.v1 < 1 ? 1 : 0); // 2px surface gap between the two parts
@@ -642,7 +642,7 @@
       const instant = prev === -1 || ctx.reduced;
       const want = step <= 1 ? 'bars' : step === 4 ? 'share' : 'times';
       const layers = { bars: st.gBars, times: st.gTimes, share: st.gShare };
-      // Magenta never shares the screen with orange: wait for the outgoing layer to reach opacity 0.
+      // Rust never shares the screen with ochre: wait for the outgoing layer to reach opacity 0.
       let delayIn = 0;
       if (!instant) {
         const others = Object.keys(layers).filter((k) => k !== want && isShown(layers[k]));

@@ -4,7 +4,7 @@
 /* ---------- Controls: the holds-per-license slider and its readouts (positioned by JS over the chart frame) ---------- */
 #levers > .graphic > .viz-controls.lv-controls {
   right: auto; max-width: none; display: block; gap: 0;
-  font: 400 var(--chart-font)/1.3 var(--sans); color: var(--ink-2);
+  font: 400 var(--chart-font)/1.3 var(--serif); color: var(--ink-2);
   --th: clamp(22px, 10px + 0.9vw, 30px);
   transition: opacity 0.35s var(--ease), visibility 0s linear 0s;
 }
@@ -15,7 +15,7 @@
 #levers .lv-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.05em; }
 #levers .lv-head { display: flex; align-items: baseline; gap: 0.6em; }
 #levers .lv-label { font-weight: 650; color: var(--ink); }
-#levers .lv-n { font: 700 var(--chart-font-lg)/1 var(--sans); color: var(--ink); font-variant-numeric: tabular-nums; }
+#levers .lv-n { font: 700 var(--chart-font-lg)/1 var(--serif); color: var(--ink); font-variant-numeric: tabular-nums; }
 
 #levers .lv-track { position: relative; height: calc(var(--th) + 10px); }
 #levers .lv-rail { position: absolute; left: calc(var(--th) / 2); right: calc(var(--th) / 2); top: 50%; height: 2px; margin-top: -1px;
@@ -23,7 +23,7 @@
 #levers .lv-fill { position: absolute; left: 0; top: 0; height: 100%; width: calc(var(--f, 0) * 100%); background: var(--ink-2); border-radius: 2px; }
 /* Peer marks: Jacksonville's 10-12 as a band, Multnomah's 9 as a tick. */
 #levers .lv-band { position: absolute; top: -8px; height: 18px; left: calc(var(--f0) * 100% - 6px);
-  width: calc((var(--f1) - var(--f0)) * 100% + 12px); background: var(--fade); border-radius: 5px; }
+  width: calc((var(--f1) - var(--f0)) * 100% + 12px); background: var(--axis); opacity: 0.7; border-radius: 3px; }
 #levers .lv-tick { position: absolute; top: -9px; height: 20px; width: 2px; left: calc(var(--f) * 100% - 1px); background: var(--ink-2); border-radius: 1px; }
 
 #levers .lv-range { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; background: transparent;
@@ -52,7 +52,7 @@
 /* The fourth readout is SPL-wide, not this title: a rule sets it apart from the three Theo readouts. */
 #levers .lv-ro-all { border-left: 1px solid var(--grid); padding-left: clamp(1.1em, 2.4vw, 2.6em); }
 #levers .lv-ro-l { color: var(--muted); line-height: 1.25; font-size: max(13px, 1em); }
-#levers .lv-ro-v { font: 700 calc(var(--chart-font-lg) * 1.28)/1.05 var(--sans); color: var(--ink); letter-spacing: -0.015em; white-space: nowrap; }
+#levers .lv-ro-v { font: 700 calc(var(--chart-font-lg) * 1.28)/1.05 var(--serif); color: var(--ink); letter-spacing: -0.015em; white-space: nowrap; }
 
 /* Below 900px wide (the phone layout and narrow landscape screens, e.g., 150% zoom): four equal readouts. */
 @media (max-width: 899px) {

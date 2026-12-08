@@ -3,7 +3,8 @@
 /* ---------- Renewals switch (in the header row, right of the period label; positioned in JS) ---------- */
 #readers .rd-controls { max-width: none; display: block; }
 #readers .rd-controls[hidden] { display: none; }
-#readers .rd-switch { font-size: max(0.85rem, calc(var(--chart-font) * 0.88)); padding-right: 10px; white-space: nowrap; }
+#readers .rd-switch { font-size: max(0.85rem, calc(var(--chart-font) * 0.88)); letter-spacing: 0.04em; padding-right: 10px; white-space: nowrap; }
+@media (max-width: 899px) and (orientation: portrait) { #readers .rd-switch { font-size: 0.78rem; gap: 6px; } }
 #readers .rd-switch:hover { border-color: var(--ink-2); }
 #readers .rd-switch kbd { font-size: 0.85em; color: var(--muted); margin-left: 2px; padding: 0 5px; } /* >= 11px */
 
