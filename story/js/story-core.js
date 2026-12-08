@@ -1012,6 +1012,14 @@
     }));
     document.querySelectorAll('[data-open-help]').forEach((b) => b.addEventListener('click', () => { Story.tooltip.hide(); document.getElementById('help').showModal(); }));
     document.querySelectorAll('dialog .close').forEach((b) => b.addEventListener('click', () => b.closest('dialog').close()));
+    // A click outside an open dialog closes it, as the dashboard's notes do. Such a click lands on the backdrop,
+    // whose target is the dialog itself, so the point is checked against the dialog's box (its padding counts too).
+    document.addEventListener('click', (e) => {
+      const d = e.target;
+      if (!(d instanceof HTMLDialogElement) || !d.open) return;
+      const r = d.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close();
+    });
     Story.ready = true;
     Story.emit('ready', {});
   }
