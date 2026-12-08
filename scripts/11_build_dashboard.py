@@ -15,11 +15,13 @@ import re
 import altair as alt
 import pandas as pd
 
+from spl import fonts
 from spl.config import EXTERNAL_DIR, PROCESSED_DIR, PROJECT_ROOT
 from spl.data import FORMATS, annual, monthly, published
 from spl.plots import AXIS, DARK, DIGITAL, FORMAT_COLORS, INK, INK_MUTED, INK_SOFT, K_LABELS, SURFACE, format_scale
 
 OUTPUT = PROJECT_ROOT / "dashboard" / "index.html"
+FONTS_CSS = OUTPUT.parent / "fonts.css"
 BASE_YEAR, END_YEAR, LEVY_FIRST = 2025, 2033, 2027
 LEVY_YEARS = END_YEAR - LEVY_FIRST + 1
 FIRST_MONTH, LAST_MONTH = "2016-01-01", "2026-08-01"
@@ -430,10 +432,22 @@ def context_row(levy_collections: float, spend_2025: float, checkouts_2025: pd.S
 
 
 ASTERISM = "<div class='asterism' aria-hidden='true'>⁂</div>"
-FONTS = (
-    "https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..700;1,400..700"
-    "&family=Source+Serif+4:ital,opsz,wght@0,8..60,300..700;1,8..60,300..700&display=swap"
-)
+# The sources this page lists; data/external/sources.csv also holds the story's.
+SOURCES = [
+    "spl_summary_2023",
+    "spl_levy_report_2020",
+    "spl_levy_report_2024",
+    "spl_blog_holds_2024",
+    "spl_blog_audio_2026",
+    "spl_blog_ils_2026",
+    "spl_levy_factsheet_2026",
+    "seattle_council_levy_2026",
+    "socrata_checkouts_metadata",
+    "socrata_physical_log_metadata",
+    "imls_pls",
+]
+# The chart libraries, kept in dashboard/vendor/ so the page works offline. Vega-Lite matches the spec Altair writes.
+VENDOR = ["vega.v6.4.0.min.js", f"vega-lite.v{alt.VEGALITE_VERSION}.min.js", "vega-embed.v7.4.1.min.js"]
 # Set before the stylesheet, so the page is painted in the reader's theme from the start.
 THEME = (
     'document.documentElement.dataset.theme = localStorage.getItem("theme") || '
@@ -442,8 +456,7 @@ THEME = (
 
 
 def page(lede: str, panels: list[dict], context: str, caveats: Caveats, sources: pd.DataFrame, constants: dict) -> str:
-    vega = [f"vega@{alt.VEGA_VERSION}", f"vega-lite@{alt.VEGALITE_VERSION}", f"vega-embed@{alt.VEGAEMBED_VERSION}"]
-    scripts = "".join(f'<script src="https://cdn.jsdelivr.net/npm/{name}"></script>' for name in vega)
+    scripts = "".join(f'<script src="vendor/{name}"></script>' for name in VENDOR)
 
     specs = {}
     for p in panels:
@@ -478,9 +491,7 @@ def page(lede: str, panels: list[dict], context: str, caveats: Caveats, sources:
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Print and Digital Borrowing at The Seattle Public Library</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="{FONTS}">
+<link rel="stylesheet" href="fonts.css">
 <script>{THEME}</script>
 <link rel="stylesheet" href="style.css">
 <style>{format_colors()}</style>
@@ -560,6 +571,7 @@ def main() -> None:
     summary = pd.read_csv(PROCESSED_DIR / "q4_summary.csv").set_index("scenario")
     projection = pd.read_csv(PROCESSED_DIR / "q4_projection.csv")
     sources = pd.read_csv(EXTERNAL_DIR / "sources.csv", dtype=str)
+    sources = sources[sources["source_id"].isin(SOURCES)]
     pub = published()
 
     data = demand_data()
@@ -694,7 +706,11 @@ def main() -> None:
     }
 
     OUTPUT.parent.mkdir(exist_ok=True)
+    missing = [name for name in VENDOR if not (OUTPUT.parent / "vendor" / name).exists()]
+    if missing:
+        raise FileNotFoundError(f"Missing from dashboard/vendor/: {', '.join(missing)}")
     OUTPUT.write_text(page(lede, panels, context, caveats, sources, constants), encoding="utf-8")
+    FONTS_CSS.write_text(fonts.stylesheet("scripts/11_build_dashboard.py"), encoding="utf-8", newline="\n")
     print(f"Dashboard saved to {OUTPUT}")
 
 

@@ -4,13 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Print and Digital Borrowing at The Seattle Public Library</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..700;1,400..700&family=Source+Serif+4:ital,opsz,wght@0,8..60,300..700;1,8..60,300..700&display=swap">
+<link rel="stylesheet" href="fonts.css">
 <script>document.documentElement.dataset.theme = localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
 <link rel="stylesheet" href="style.css">
 <style>:root { --print: #2f5486; --ebook: #b8771c; --eaudiobook: #8a1c2b; } :root[data-theme='dark'] { --print: #86a6d8; --ebook: #d9a24e; --eaudiobook: #e0838b; }</style>
-<script src="https://cdn.jsdelivr.net/npm/vega@6"></script><script src="https://cdn.jsdelivr.net/npm/vega-lite@6.4.1"></script><script src="https://cdn.jsdelivr.net/npm/vega-embed@7"></script>
+<script src="vendor/vega.v6.4.0.min.js"></script><script src="vendor/vega-lite.v6.4.1.min.js"></script><script src="vendor/vega-embed.v7.4.1.min.js"></script>
 </head>
 <body>
 <main>

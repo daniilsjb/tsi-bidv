@@ -85,10 +85,10 @@ h1 {
   color: var(--ink2);
   text-wrap: pretty;
 }
-.lede::first-line { font-variant-caps: small-caps; letter-spacing: 0.03em; color: var(--ink); }
-.byline { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 14px; margin-top: 22px; font-size: 17px; }
-.byline .author { color: var(--ink); font-size: 19px; }
-.byline .author::after { content: "\00B7"; margin-left: 14px; color: var(--ink3); }
+.lede::first-line { font-variant-caps: small-caps; letter-spacing: 0.01em; color: var(--ink); }
+.byline { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; margin-top: 22px; font-size: 17px; }
+.byline .author { color: var(--ink); font-size: 19px; letter-spacing: 0.06em; }
+.byline .author::after { content: "\00B7"; margin-left: 10px; color: var(--ink3); }
 .byline .email { font-style: italic; }
 .byline .email a { color: var(--ink2); text-decoration: none; }
 .byline .email a:hover { color: var(--accent); text-decoration: underline; }
@@ -108,11 +108,13 @@ h1 {
 .context .info { position: absolute; top: 22px; right: 20px; margin: 0; }
 .context div + div { border-left: 1px solid var(--rule); }
 .context div:first-child { padding-left: 0; }
-.context dt { font-size: 15.5px; line-height: 1.35; color: var(--ink2); margin-top: 6px; }
+.context dt { font-size: 14.5px; line-height: 1.35; letter-spacing: 0.05em; color: var(--ink2); margin-top: 6px; }
 .context dd {
   margin: 0; font-family: var(--display); font-size: clamp(38px, 4vw, 54px); line-height: 1; font-weight: 500;
   font-variant-numeric: oldstyle-nums proportional-nums; color: var(--ink);
 }
+/* Four labels in a row still fit on one line each down to about 1000px. */
+@media (max-width: 1180px) and (min-width: 861px) { .context dt { font-size: 13px; letter-spacing: 0.04em; } }
 @media (max-width: 860px) {
   .context { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .context div:nth-child(3) { border-left: 0; padding-left: 0; }
@@ -210,7 +212,7 @@ h3 .info { vertical-align: 0.25em; }
   font-size: 16px; color: var(--ink2);
 }
 .vega-bind label { display: grid; grid-template-columns: 1fr 3.2em; align-items: center; column-gap: 10px; }
-.vega-bind-name { grid-column: 1 / -1; }
+.vega-bind-name { grid-column: 1 / -1; letter-spacing: 0.05em; }
 .vega-bind input[type=range] { width: 100%; height: 18px; margin: 4px 0 0; background: none; appearance: none; cursor: pointer; }
 .vega-bind input[type=range]::-webkit-slider-runnable-track { height: 1px; background: var(--rule-strong); }
 .vega-bind input[type=range]::-moz-range-track { height: 1px; background: var(--rule-strong); }
@@ -305,6 +307,6 @@ details th:first-child, details td:first-child { text-align: left; padding-left:
   .context div { padding: 14px 12px 16px; }
   .context div:nth-child(odd) { padding-left: 0; }
   .context dd { font-size: 36px; }
-  .context dt { font-size: 14.5px; }
+  .context dt { font-size: 13.5px; }
   .chart-title { padding-left: 0; }
 }

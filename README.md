@@ -62,7 +62,7 @@ Setting the optional `SOCRATA_APP_TOKEN` environment variable raises the API's r
 
 ## Dashboard
 
-Open `dashboard/index.html` in a browser. It loads its chart library from the internet.
+Open `dashboard/index.html` in a browser. It works from disk, without an internet connection.
 
 ## Story
 
