@@ -500,13 +500,13 @@ def page(lede: str, panels: list[dict], context: str, caveats: Caveats, sources:
 <body>
 <main>
 <header class="masthead">
-<div class="running-head"><p>Data Visualisation and Business Intelligence</p>
+<div class="running-head"><p>UFCEB1-12-M Business Intelligence and Data Visualisation · 2026/27</p>
 <button class="theme-switch" type="button" aria-pressed="false">{MOON_ICON}<span>Dark pages</span></button></div>
 <h1>Print and Digital Borrowing <span class="h1-tail">at The Seattle Public Library</span></h1>
 <p class="lede">{whole_words(html.escape(lede))}</p>
 <div class="byline"><p class="author">Daniils Buts</p>
 <p class="email"><a href="mailto:st78242@students.tsi.lv">st78242@students.tsi.lv</a></p>
-<p class="disclaimer">Student coursework, not affiliated with The Seattle Public Library</p></div>
+<p class="disclaimer">This is university coursework and is not affiliated with The Seattle Public Library.</p></div>
 </header>
 {context}
 {ASTERISM.join(sections)}
@@ -594,8 +594,8 @@ def main() -> None:
     copy_chart, checkout_chart = cost_charts(prices, cost)
 
     lede = (
-        f"In 2026, Seattle voters renewed the library levy, a property tax that funds The Seattle Public Library. The "
-        f"levy includes ${levy_collections / 1e6:.1f}M for the library’s collections from 2027 to 2033. This dashboard "
+        f"In 2026, Seattle voters renewed the library levy, a property tax that funds The Seattle Public Library. It "
+        f"includes ${levy_collections / 1e6:.1f}M for the library’s collections from 2027 to 2033. This dashboard "
         f"compares how much people borrow print books, e-books, and e-audiobooks, and how much the library spends on "
         f"each, to help decide how to divide that money."
     )
