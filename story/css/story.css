@@ -37,8 +37,8 @@
   --display: "EB Garamond", Garamond, Georgia, serif;
 
   /* Type scale for reading: laptop to projector widths. EB Garamond sets smaller than Source Serif at the same size,
-     so the headlines are a size larger. The -base values are the default scale; talk mode (the P key) replaces them
-     with sizes in screen units (see the talk-mode block). */
+     so the headlines are a size larger. The -base values are the default scale; presenter mode (the P key) replaces them
+     with sizes in screen units (see the presenter-mode block). */
   --step-text-base: clamp(1.05rem, 0.55rem + 0.95vw, 1.55rem);
   --step-head-base: clamp(1.6rem, 0.85rem + 1.75vw, 2.8rem);
   --hero-base: clamp(2.8rem, 1.2rem + 5.2vw, 7rem);
@@ -93,7 +93,7 @@ html { -webkit-text-size-adjust: 100%; scroll-behavior: auto; scrollbar-gutter: 
 /* An open dialog locks the page, so a wheel or a clicker press cannot move the story unseen behind it. */
 html:has(dialog[open]) { overflow: hidden; }
 /* Running text takes old-style figures, as in the dashboard; charts, headlines on a slide, and figures to compare
-   take lining figures (see .viz and the talk-mode caption). */
+   take lining figures (see .viz and the presenter-mode caption). */
 body {
   margin: 0; background: var(--page); color: var(--ink);
   font: 400 var(--step-text)/1.5 var(--serif);
@@ -145,20 +145,16 @@ strong { font-weight: 600; }
 /* The corner buttons, bottom left: the theme switch (the moon in light pages, the sun in dark ones), full screen, and
    the keys. Quiet furniture, as in the dashboard's running head: no box, the icon in --ink-2, oxblood on hover. The
    theme switch stays on phones, where there is no T key; the title's running head has a labeled copy. */
-.theme-btn, .fs-btn { position: fixed; bottom: 12px; z-index: 40; width: 36px; height: 36px; padding: 0;
+.theme-btn, .talk-btn { position: fixed; bottom: 12px; z-index: 40; width: 36px; height: 36px; padding: 0;
   display: inline-flex; align-items: center; justify-content: center; color: var(--ink-2);
   background: var(--page); border: 0; border-radius: 50%; cursor: pointer; }
 .theme-btn { left: 10px; }
-.fs-btn { left: 48px; }
-:is(.theme-btn, .fs-btn):hover { color: var(--accent); background: var(--accent-soft); }
-:is(.theme-btn, .fs-btn) svg { width: 18px; height: 18px; }
+.talk-btn { left: 48px; }
+:is(.theme-btn, .talk-btn):hover { color: var(--accent); background: var(--accent-soft); }
+:is(.theme-btn, .talk-btn) svg { width: 18px; height: 18px; }
 :root[data-theme="dark"] [data-theme-toggle] .icon-moon, :root:not([data-theme="dark"]) [data-theme-toggle] .icon-sun { display: none; }
 /* Theme-specific images and words (the TSI logo has a light and a dark version). */
 :root[data-theme="dark"] .theme-light-only, :root:not([data-theme="dark"]) .theme-dark-only { display: none !important; }
-/* Full screen: hidden (by the `hidden` attribute) where the browser has no Fullscreen API for the page, such as
-   Safari on iPhone. Shows "expand" outside full screen, "shrink" in it. */
-.fs-btn[hidden] { display: none; }
-:root:fullscreen .fs-btn .icon-enter, :root:not(:fullscreen) .fs-btn .icon-exit { display: none; }
 
 .help-btn { position: fixed; left: 88px; bottom: 12px; z-index: 40; min-height: 36px; padding: 0 10px; font: 500 var(--ui-font) var(--serif);
   color: var(--ink-2); background: var(--page); border: 0; cursor: pointer; display: inline-flex; align-items: center; gap: 0.45em; }
@@ -215,8 +211,8 @@ main { position: relative; }
 .card h2 { font-size: var(--step-head); line-height: 1.12; margin-bottom: 0.45em; }
 .card p { color: var(--ink-2); }
 .card p strong { color: var(--ink); }
-/* The card's parts: the part label (added by story-core.js from data-label), the headline, a talk-mode headline
-   (.talk, never shown in the card: the talk-mode caption copies it), the body, the fine print (.source, shown only in the Sources dialog), and a
+/* The card's parts: the part label (added by story-core.js from data-label), the headline, a presenter-mode headline
+   (.talk, never shown in the card: the presenter-mode caption copies it), the body, the fine print (.source, shown only in the Sources dialog), and a
    one-line credit (.credit: in the card on the phone, under the chart in the other layouts). */
 .card .label { font: 500 0.85em/1.25 var(--serif); color: var(--ink-2); margin-bottom: 0.8em; padding-bottom: 0.45em;
   border-bottom: 1px solid var(--rule-strong); }
@@ -472,7 +468,7 @@ main { position: relative; }
   .viz-controls { top: 2vh; }
 }
 
-/* ---------- Talk mode (the P key, ?talk) ----------
+/* ---------- Presenter mode (the P key, ?talk) ----------
    For a projector: every size is a share of the screen, in --u (1% of the height, or 0.75% of the width on screens
    narrower than 4:3), so the page looks the same at 1024x768 and at 2048x1536, and a layout that fits one screen of
    an aspect ratio fits every screen of it. The smallest text a viewer needs (chart labels) is 2.45% of the height,
@@ -509,16 +505,16 @@ main { position: relative; }
   /* The presenter moves the story, so the audience needs no instruction under the title. */
   :root[data-mode="talk"] #title .scroll-cue { display: none; }
 }
-/* A projector lifts the black and washes pale grays out: in talk mode the faintest text and the pale marks are a
+/* A projector lifts the black and washes pale grays out: in presenter mode the faintest text and the pale marks are a
    step darker (6.8:1 on the light paper, 7.8:1 on the dark). */
 :root[data-mode="talk"] { --muted: #5a5145; --fade: #c9bca4; }
 :root[data-mode="talk"][data-theme="dark"] { --muted: #b3a795; --fade: #4a4237; }
-/* On a slide the corner buttons are noise; T, F, and ? still work. */
-:root[data-mode="talk"]:not([data-layout="phone"]) :is(.theme-btn, .fs-btn, .help-btn) { display: none; }
+/* On a slide the corner buttons are noise; T, P, Esc, and ? still work. */
+:root[data-mode="talk"]:not([data-layout="phone"]) :is(.theme-btn, .talk-btn, .help-btn) { display: none; }
 
 /* ---------- Two layouts for two-column screens ----------
-   The rail, in reading mode on screens wider than 3:2: the text in the left column with no box, the chart on the
-   right. The caption, in talk mode on every screen and in reading mode on 3:2 and narrower, such as a 4:3 projector:
+   The rail, in reader mode on screens wider than 3:2: the text in the left column with no box, the chart on the
+   right. The caption, in presenter mode on every screen and in reader mode on 3:2 and narrower, such as a 4:3 projector:
    the chart first, then the text under it, as on a slide. Both set the frame as a page of the dashboard: a running
    head (the part label over a rule, the illustrative flag at its right) and a running foot under a hairline (the
    step's credit, then "Sources" and "Show the data"). story-core.js builds the frame (.frame-label, .frame-caption,
@@ -556,7 +552,7 @@ main { position: relative; }
 :root[data-layout="rail"] { --frame-pl: 1.5vw; }
 @media (min-width: 900px) { :root[data-layout="rail"] { --steps-w: 36%; --graphic-w: 64%; } }
 :root[data-layout="rail"] .scene[data-overlay] { --frame-pl: 4.5vw; }
-:root[data-layout="rail"] .scene[data-overlay] { --credit-l: max(4.5vw, 180px); } /* clear of the theme, full-screen, and Keys buttons */
+:root[data-layout="rail"] .scene[data-overlay] { --credit-l: max(4.5vw, 180px); } /* clear of the theme, presenter-mode, and Keys buttons */
 :root[data-layout="rail"] .scene > .graphic { padding-bottom: var(--frame-foot); }
 :root[data-layout="rail"] .card { background: none; border: 0; box-shadow: none; padding: 0; }
 :root[data-layout="rail"] .step:not(.is-active) .card { opacity: 0.25; }
@@ -566,13 +562,13 @@ main { position: relative; }
   --frame-pl: 4.5vw;
   --frame-pr: max(4.5vw, 50px);                   /* clear of the chapter dots */
   --frame-top: calc(2.4vh + var(--label-fs) * 1.75 + 2.2vh);   /* the running head and its rule */
-  --cap-talk: clamp(24px, 4.4vh, 52px);           /* the talk-mode headline (talk mode sizes it in screen units) */
-  --cap-head: clamp(21px, 3.4vh, 44px);           /* the reading-mode headline */
-  --cap-body: clamp(14.5px, 2.1vh, 24px);         /* the reading-mode body */
+  --cap-talk: clamp(24px, 4.4vh, 52px);           /* the presenter-mode headline (presenter mode sizes it in screen units) */
+  --cap-head: clamp(21px, 3.4vh, 44px);           /* the reader-mode headline */
+  --cap-body: clamp(14.5px, 2.1vh, 24px);         /* the reader-mode body */
 }
-:root[data-layout="caption"][data-mode="reading"] { --credit-l: max(4.5vw, 180px); } /* clear of the theme, full-screen, and Keys buttons */
-/* The room under the chart, per scene (a scene can add --cap-extra): two headline lines in talk mode; two headline
-   lines and three body lines in reading mode. A longer body runs into the chart. */
+:root[data-layout="caption"][data-mode="reading"] { --credit-l: max(4.5vw, 180px); } /* clear of the theme, presenter-mode, and Keys buttons */
+/* The room under the chart, per scene (a scene can add --cap-extra): two headline lines in presenter mode; two headline
+   lines and three body lines in reader mode. A longer body runs into the chart. */
 :root[data-layout="caption"] .scene { grid-template-columns: minmax(0, 1fr);
   --cap-h: calc(var(--cap-talk) * 1.1 * 2 + 2.4vh + var(--cap-extra, 0px)); }
 :root[data-layout="caption"][data-mode="reading"] .scene {
@@ -638,7 +634,7 @@ main { position: relative; }
 
 /* ---------- Print: the narrative as a readable document ---------- */
 @media print {
-  .progress, .chapters, .theme-btn, .fs-btn, .help-btn, .data-btn, .card-data-btn, .scroll-cue, .tooltip, .status-toast,
+  .progress, .chapters, .theme-btn, .talk-btn, .help-btn, .data-btn, .card-data-btn, .scroll-cue, .tooltip, .status-toast,
   .sources-btn, .card-sources-btn, .frame-label, .frame-caption, .frame-credit, .card .talk { display: none !important; }
   :root[data-layout] .card { width: auto; height: auto; clip-path: none; overflow: visible; white-space: normal; }
   .card .source, .card .credit { display: block !important; }

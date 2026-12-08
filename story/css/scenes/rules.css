@@ -65,7 +65,7 @@
 #rules .rules-foot { display: flex; justify-content: flex-end; align-items: end; padding-top: calc(var(--gap) * 0.6); border-top: 1px solid var(--line); }
 /* The reader's answer: larger and darker than a caption, since it carries the hook's payoff. */
 #rules .rules-you { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 4px; width: clamp(190px, 19.5vw, 340px); height: clamp(110px, 16vh, 170px); }
-/* Talk mode (the same gate as in story.css): the box grows with its caption, so the queue keeps its height. */
+/* Presenter mode (the same gate as in story.css): the box grows with its caption, so the queue keeps its height. */
 @media (min-width: 900px) and (min-height: 501px), (orientation: landscape) and (min-height: 501px) {
   :root[data-mode="talk"] #rules .rules-board:not(.is-phone) .rules-you {
     width: clamp(190px, calc(var(--chart-font) * 18.5), 440px); height: clamp(110px, calc(var(--chart-font) * 9.5), 230px); }

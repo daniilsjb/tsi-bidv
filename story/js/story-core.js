@@ -60,10 +60,10 @@
  *   data-mode    "reading" (the default: each step's full text) or "talk" (the P key, ?talk: a short headline in
  *                type sized to the screen's height, for presenting). Story.talk().
  *   data-layout  "phone" (portrait screens below 900px wide); otherwise "caption" (the text under the chart) in
- *                talk mode on every screen, and in reading mode "rail" (screens wider than 3:2: the text in a
- *                column beside the chart) or "caption" (3:2 and narrower, such as a 4:3 projector). In reading mode,
+ *                presenter mode on every screen, and in reader mode "rail" (screens wider than 3:2: the text in a
+ *                column beside the chart) or "caption" (3:2 and narrower, such as a 4:3 projector). In reader mode,
  *                ?layout=rail or ?layout=caption forces one on a two-column screen. Story.layout().
- * Each card holds its step's text: the headline (h2), an optional talk-mode headline (.talk), the body, the fine
+ * Each card holds its step's text: the headline (h2), an optional presenter-mode headline (.talk), the body, the fine
  * print (.source), and a one-line credit (.credit). The engine adds the part label (data-label of the step, else
  * of the scene) to each card, and builds each scene's frame in its graphic, filled with the active step: the label
  * and the caption (caption layout), the credit row under the chart, and a "Sources" button beside "Show the data"
@@ -85,7 +85,7 @@
   const mqDark = matchMedia('(prefers-color-scheme: dark)');
   // The layouts; the head script in index.html uses the same queries. The phone layout must match the phone
   // @media block in story.css (landscape screens never get it); the caption layout takes 3:2 and narrower in
-  // reading mode, and every two-column screen in talk mode.
+  // reader mode, and every two-column screen in presenter mode.
   const LAYOUT_QUERIES = { phone: '(max-width: 899px) and (orientation: portrait)', caption: '(max-aspect-ratio: 3/2)' };
   const mqNarrow = matchMedia(LAYOUT_QUERIES.phone);
   const mqCaption = matchMedia(LAYOUT_QUERIES.caption);
@@ -114,41 +114,38 @@
     applyTheme();
     redrawAll();
   }
-  // Talk mode: ?talk (on) or ?talk=off wins, then the viewer's saved
-  // choice (the P key). Reading mode is the default, so a shared link opens with each step's full text.
-  const MODE_KEY = 'story-mode';
-  const savedMode = () => { try { return localStorage.getItem(MODE_KEY); } catch (e) { return null; } };
-  let talk = params.has('talk') ? params.get('talk') !== 'off' : savedMode() === 'talk';
-  function applyMode() { root.dataset.mode = talk ? 'talk' : 'reading'; }
-  /** Switch talk mode, remember it, and redraw: the charts measure their type and their box when they are drawn. */
-  function toggleTalk() {
-    talk = !talk;
-    try { localStorage.setItem(MODE_KEY, talk ? 'talk' : 'reading'); } catch (e) { /* file:// may block storage */ }
+  // Presenter mode (the P key or the corner button) is always full screen: entering it puts the whole page in full screen
+  // (so the chapters, the progress bar, and the dialogs stay in it), and leaving full screen, with P or Esc, ends it.
+  // Entering or leaving full screen is a resize, which re-anchors the current stop and re-inits the scenes. Browsers
+  // without the API for the page (Safari on iPhone) get presenter mode alone. It is not remembered, since a reload leaves
+  // full screen; ?talk turns it on for one visit, without full screen, for previews. Reader mode is the default.
+  let talk = params.has('talk') && params.get('talk') !== 'off';
+  const canFullscreen = !!(document.fullscreenEnabled && root.requestFullscreen);
+  function applyMode() {
+    root.dataset.mode = talk ? 'talk' : 'reading';
+    document.querySelectorAll('[data-talk-toggle]').forEach((b) => b.setAttribute('aria-label', talk ? 'Stop presenter mode' : 'Start presenter mode'));
+  }
+  /** Switch presenter mode and redraw: the charts measure their type and their box when they are drawn. */
+  function setTalk(on) {
+    if (talk === on) return;
+    talk = on;
+    Story.tooltip.hide();
     applyMode();
-    applyLayout(); // talk mode always takes the caption layout, so the charts' boxes may change
+    applyLayout(); // presenter mode always takes the caption layout, so the charts' boxes may change
     redrawAll();
     reanchor(shownStop); // the cards and the captions changed height
-    showStatus(talk ? 'Talk mode' : 'Reading mode');
+    showStatus(talk ? 'Presenter mode' : 'Reader mode');
   }
-  // Full screen (the F key or the corner button): the whole page, so the chapters, the progress bar, and the
-  // dialogs stay in it. Entering or leaving is a resize, which re-anchors the current stop and re-inits the scenes.
-  // Esc leaves it natively. Browsers without the API for the page (Safari on iPhone) keep the button hidden.
-  const canFullscreen = !!(document.fullscreenEnabled && root.requestFullscreen);
-  function applyFullscreen() {
-    const on = !!document.fullscreenElement;
-    document.querySelectorAll('[data-fullscreen-toggle]').forEach((b) => {
-      b.hidden = !canFullscreen;
-      b.setAttribute('aria-label', on ? 'Leave full screen' : 'Enter full screen');
-      b.title = on ? 'Leave full screen (F)' : 'Full screen (F)';
-    });
-  }
-  function toggleFullscreen() {
+  function toggleTalk() {
+    setTalk(!talk);
     if (!canFullscreen) return;
-    Story.tooltip.hide();
-    const p = document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen({ navigationUI: 'hide' });
+    const p = talk && !document.fullscreenElement ? root.requestFullscreen({ navigationUI: 'hide' })
+      : !talk && document.fullscreenElement ? document.exitFullscreen() : null;
     if (p && p.catch) p.catch(() => showStatus('Full screen is not available here'));
   }
-  /** The layout for the current screen and mode (see LAYOUT_QUERIES): talk mode always takes the caption. */
+  /** Leaving full screen another way (Esc) ends presenter mode too. */
+  function onFullscreenChange() { if (!document.fullscreenElement) setTalk(false); }
+  /** The layout for the current screen and mode (see LAYOUT_QUERIES): presenter mode always takes the caption. */
   const currentLayout = () => (mqNarrow.matches ? 'phone' : talk ? 'caption'
     : forcedLayout || (mqCaption.matches ? 'caption' : 'rail'));
   function applyLayout() { if (root.dataset.layout !== currentLayout()) root.dataset.layout = currentLayout(); }
@@ -173,7 +170,7 @@
   Story.isNarrow = () => mqNarrow.matches;
   Story.talk = () => talk;
   Story.layout = () => root.dataset.layout;
-  /** How much larger the chart type is than the default scale: 1, or more in talk mode. Scenes
+  /** How much larger the chart type is than the default scale: 1, or more in presenter mode. Scenes
    *  divide the width (and height) they compare with pixel thresholds by it, so a 780px chart in 1.3x type
    *  lays out as a 600px one does in the default type. */
   Story.typeScale = () => {
@@ -813,7 +810,6 @@
     else if (k === 't') { toggleTheme(); }
     else if (k === 'm') { motionOverride = Story.reduced ? 'on' : 'off'; applyMotion(); }
     else if (k === 'p') { toggleTalk(); }
-    else if (k === 'f') { toggleFullscreen(); }
     else if (k === '?' || k === 'h') { const h = document.getElementById('help'); if (h) { Story.tooltip.hide(); h.showModal(); } }
   }
 
@@ -1002,9 +998,9 @@
     // A layout change always comes with a resize, which re-inits the scenes; these keep the attribute current too.
     [mqNarrow, mqCaption].forEach((mq) => mq.addEventListener('change', applyLayout));
     applyTheme(); // the buttons exist now: set their labels
-    applyFullscreen();
-    document.addEventListener('fullscreenchange', applyFullscreen);
-    document.querySelectorAll('[data-fullscreen-toggle]').forEach((b) => b.addEventListener('click', () => { toggleFullscreen(); b.blur(); }));
+    applyMode();
+    document.addEventListener('fullscreenchange', onFullscreenChange);
+    document.querySelectorAll('[data-talk-toggle]').forEach((b) => b.addEventListener('click', () => { toggleTalk(); b.blur(); }));
     document.querySelectorAll('[data-theme-toggle]').forEach((b) => b.addEventListener('click', () => { Story.tooltip.hide(); toggleTheme(); b.blur(); }));
     document.querySelectorAll('[data-go-appendix]').forEach((a) => a.addEventListener('click', (e) => {
       if (appendixIdx < 0) return;
