@@ -178,13 +178,14 @@
     const swatch = size * 0.55;
     const label = g.append('text').attr('class', opts.cls || 'label-strong').attr('x', size + 6 + swatch + 6).attr('y', 0).text(text);
 
-    // Both marks line up with the capitals: the icon centered on them, the swatch standing on the baseline, as tall
-    // as a capital but never wider than its slot (so the gaps hold when the text is large next to the icon).
+    // Both marks line up with the capitals: the icon centered on them, and the swatch as tall as a capital but never
+    // wider than its slot (so the gaps hold when the text is large next to the icon). A swatch shorter than the
+    // capitals is centered on them too, so it does not sink to the baseline beside a centered icon.
     const cap = L.capHeight(label.node());
     const side = Math.min(cap, swatch);
     L.icon(g, L.ICON_OF[format] || format, { x: 0, y: -cap / 2 - size / 2, size, stroke: 'var(--ink-2)' });
     // swatch so the label also ties to the mark's color (text itself stays ink)
-    g.insert('rect', 'text').attr('x', size + 6 + (swatch - side) / 2).attr('y', -side).attr('width', side).attr('height', side)
+    g.insert('rect', 'text').attr('x', size + 6 + (swatch - side) / 2).attr('y', -cap / 2 - side / 2).attr('width', side).attr('height', side)
       .attr('rx', 2).attr('fill', window.Story.color(format));
     return g;
   };
