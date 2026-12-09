@@ -1,7 +1,8 @@
 /* Scene-specific styles for the "hook" scene (js/scenes/hook.js). */
 
-/* The title row: "Theo of Golden" in italics (a tspan), then " · 5,350 waiting". */
+/* The title row: "Theo of Golden" in italics (a tspan), then " (June 26, 2026)" in muted text (the second tspan). */
 #hook .viz .hook-title { font-weight: 650; }
+#hook .viz .hook-title tspan + tspan { fill: var(--muted); font-weight: 400; }
 #hook .viz .hook-bracket path { stroke: var(--ink-2); fill: none; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Hover layer (pointer-only; never the only route to a value): the hovered block lifts with a faint wash.

@@ -5,8 +5,8 @@
  *   1.1  Only "you" at first; when the graphic comes into view the 269 e-audiobook dots fill in ahead of it,
  *        front to back, with the label "E-audiobook · 2,700 holds" and the key.
  *   1.2  The e-book and print blocks fill in below, a bracket marks the 86% of holds for a digital copy, and the
- *        title "Theo of Golden · 5,350 holds" and the chip appear (holds, not people: a reader can hold more than one
- *        format). Everything stays at full strength.
+ *        title "Theo of Golden (June 26, 2026)" appears (the total is in the card's headline). Everything stays at
+ *        full strength.
  * Reduced motion (system setting, ?motion=off, or the M key, also mid-animation) shows the same end states.
  *
  * This file also defines window.StoryQueue, the shared queue motif (dot size from grid spacing, the "you"
@@ -122,15 +122,11 @@
     const bracketGap = Math.max(12, f * 0.9);
     const annotW = bracketGap + 10 + Math.max(12, f * 0.8) + annTextW;
 
-    // Title "Theo of Golden · 5,350 holds" (the card's total), then the chip: on the same row when it fits.
-    const titleRest = ` · ${fmt.int(total)} holds`;
-    const chip = L.measureChip(svg, holdsDate(T.holds_date));
-    const chipW = chip.w, chipH = chip.h;
+    // Title "Theo of Golden (June 26, 2026)": the date of the holds in muted text, in parentheses so it does not
+    // read like the " · " in the format labels (the total is in the card's headline).
+    const titleRest = ` (${holdsDate(T.holds_date)})`;
     const titleW = Q.measureTitled(svg, T.title, titleRest, 'label-lg hook-title');
-    const chipGap = Math.max(12, f);
-    const titleRowW = titleW + chipGap + chipW;
-    const titleH1 = Math.max(fl * 1.35, chipH);
-    const titleH2 = fl * 1.35 + 6 + chipH;
+    const titleH = Math.round(fl * 1.35);
 
     const youW = L.measure(svg, Q.YOU_TEXT, 'label-lg');
 
@@ -153,15 +149,10 @@
         const totalRows = rows[0] + rows[1] + rows[2];
         const lastA = counts[0] - (rows[0] - 1) * per;
         {
-          let s = 0, fixedV = 0, chipBelow = false;
-          for (const cb of [false, true]) { // the chip moves under the title when the title row is too wide
-            const base = (cb ? titleH2 : titleH1) + gapTitle + 3 * labelH + 2 * blockGap;
-            s = Math.min((availW - annotW) / per, (availH - base) / totalRows, Q.MAX_STEP);
-            if (!keyFits(s, per)) s = Math.min(s, (availH - base - labelH) / totalRows);
-            fixedV = base + (keyFits(s, per) ? 0 : labelH);
-            chipBelow = cb;
-            if (cb || titleRowW <= per * s + annotW) break;
-          }
+          const base = titleH + gapTitle + 3 * labelH + 2 * blockGap;
+          let s = Math.min((availW - annotW) / per, (availH - base) / totalRows, Q.MAX_STEP);
+          if (!keyFits(s, per)) s = Math.min(s, (availH - base - labelH) / totalRows);
+          const fixedV = base + (keyFits(s, per) ? 0 : labelH);
           if (s < minS) continue;
           if (titleW > per * s + annotW + 2) continue;
           // The e-book label sits inside the bracket's span: it must end before the bracket.
@@ -174,7 +165,7 @@
           const compH = fixedV + totalRows * s;
           // Prefer bigger dots, then a shape like the free space.
           const score = s - Math.abs(Math.log((compW / compH) / (availW / availH))) * 0.25;
-          if (!found || score > found.score) found = { per, rows, s, chipBelow, lastA, score, compW, compH };
+          if (!found || score > found.score) found = { per, rows, s, lastA, score, compW, compH };
         }
       }
       return found;
@@ -188,31 +179,21 @@
       availW = Math.max(200, W - right);
       best = fit();
     }
-    if (!best) { // last resort (tiny viewports): small dots, chip under the title
+    if (!best) { // last resort (tiny viewports): small dots
       const per = 20, rows = counts.map((c) => Math.ceil(c / per));
-      best = { per, rows, s: 6, chipBelow: true, lastA: counts[0] - (rows[0] - 1) * per, compW: per * 6 + annotW };
+      best = { per, rows, s: 6, lastA: counts[0] - (rows[0] - 1) * per, compW: per * 6 + annotW };
     }
 
-    const { per, rows, s, chipBelow } = best;
+    const { per, rows, s } = best;
     const r = Q.radius(s);
     const inset = s / 2 - r; // visual left edge of the first dot
     const compW = per * s + annotW;
     const keyW = keyWFor(s);
-    const titleH = chipBelow ? titleH2 : titleH1;
     const g = { s, r, per, rows, counts, labels, f, fl, fx, iconSize, labelH, compW, pct, annLines, inset,
-      total, digital, titleRest, titleW, chipW, chipH, titleH, youW };
+      total, digital, titleRest, titleW, titleH, youW };
 
-    let y = 0;
-    if (chipBelow) {
-      g.titleBase = Math.round(fl * 0.95);
-      g.chipX = inset;
-      g.chipY = Math.round(fl * 1.35 + 6);
-    } else {
-      g.titleBase = Math.round(titleH * 0.5 + fl * 0.36);
-      g.chipX = inset + titleW + chipGap;
-      g.chipY = g.titleBase - chipH * 0.5 - fl * 0.36;
-    }
-    y = titleH + gapTitle;
+    g.titleBase = Math.round(fl * 0.95);
+    let y = titleH + gapTitle;
     g.keyOnLabelRow = keyFits(s, per);
     if (!g.keyOnLabelRow) { g.keyY = y + labelH * 0.42; g.keyRowTop = y; y += labelH; }
     g.blocks = BLOCKS.map((k, i) => {
@@ -288,10 +269,9 @@
       st.frame = svg.append('g').attr('class', 'hook-frame').attr('transform', `translate(${g.offX},${g.off1})`);
       st.context = st.frame.append('g').attr('class', 'hook-context');
 
-      // Title and chip (1.2): "Theo of Golden · 5,350 waiting", the total the card's headline states.
+      // Title (1.2): "Theo of Golden (June 26, 2026)".
       st.title = st.context.append('g').attr('class', 'hook-titlebar').attr('opacity', 0);
       Q.titled(st.title.append('text').attr('class', 'label-lg hook-title').attr('x', g.inset).attr('y', g.titleBase), T.title, g.titleRest);
-      L.chip(st.title, holdsDate(T.holds_date), { x: g.chipX, y: g.chipY });
 
       // Key
       st.key = st.context.append('g').attr('transform', `translate(${g.keyX},${g.keyY})`);
