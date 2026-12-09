@@ -570,8 +570,10 @@ main { position: relative; }
 /* ----- Rail ----- */
 :root[data-layout="rail"] { --frame-pl: 1.5vw; }
 @media (min-width: 900px) { :root[data-layout="rail"] { --steps-w: 36%; --graphic-w: 64%; } }
-:root[data-layout="rail"] .scene[data-overlay] { --frame-pl: 4.5vw; }
-:root[data-layout="rail"] .scene[data-overlay] { --credit-l: max(4.5vw, 180px); } /* clear of the theme, presenter-mode, and Keys buttons */
+/* An overlay scene's graphic spans the page, but its running foot starts where the chart column does in every other
+   scene (--steps-w is a share of the graphic's width, here the page's), clear of the theme, presenter-mode, and Keys
+   buttons. */
+:root[data-layout="rail"] .scene[data-overlay] { --frame-pl: calc(var(--steps-w) + 1.5vw); }
 :root[data-layout="rail"] .scene > .graphic { padding-bottom: var(--frame-foot); }
 :root[data-layout="rail"] .card { background: none; border: 0; box-shadow: none; padding: 0; }
 :root[data-layout="rail"] .step:not(.is-active) .card { opacity: 0.25; }
