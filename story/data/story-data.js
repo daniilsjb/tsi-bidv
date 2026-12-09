@@ -267,6 +267,7 @@ window.STORY_DATA = {
     "per_checkout_multiple": {"low": 0.754, "high": 1.213},
     "per_copy_multiple": {"E-book": 4.84, "E-audiobook": 7.26},
     "loans_per_copy": {"E-book": 5.69, "E-audiobook": 6.57, "print_first": 1.74, "print_renewals": 2.78},
+    "loans_per_copy_2023": {"print": 3.06, "digital": 5.06},
     "national": {"print": 0.69, "electronic": 0.93, "source": "coffman_2025"}
   },
   "holds_spend": [

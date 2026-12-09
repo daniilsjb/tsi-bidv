@@ -1,15 +1,14 @@
 /* Scene-specific styles for the "cost" scene (js/scenes/cost.js). */
 
-#cost .viz .cost-bracket { fill: none; stroke: var(--ink-2); stroke-width: 1.5px; stroke-linejoin: round; }
-#cost .viz .cost-ref { stroke: var(--ink-2); stroke-width: 1.5px; stroke-dasharray: 5 5; }
-#cost .viz .cost-mid { stroke: var(--axis); stroke-width: 1px; shape-rendering: crispEdges; }
-/* Step 4.3: the per-loan row is an empty slot across the whole axis, so no position hints at the answer. */
-#cost .viz .cost-slot { fill: none; stroke: var(--muted); stroke-width: 1.5px; stroke-dasharray: 2 5; stroke-linecap: round; }
-#cost .viz .cost-share-what { fill: var(--ink-2); font-weight: 500; }
-#cost .viz .cost-dot-name, #cost .viz .cost-fact { font-variant-numeric: normal; }
+/* Secondary text (subtitles, notes, the loan slide's heads, counts and scale) at the large chart size; weight and
+   color unchanged. Phones keep the base size. */
+#cost .viz text.cost-lg { font-size: var(--chart-font-lg); }
+#cost .viz .cost-track { stroke: var(--axis); stroke-width: 1px; }
+#cost .viz text.cost-name { fill: var(--ink); }
+#cost .viz text.cost-pct { font-family: var(--display); font-weight: 500; font-variant-numeric: lining-nums; }
 #cost .viz .hit { cursor: default; }
 
 /* Marks are pointer-only (Story.bindTip): a light hover cue, no keyboard focus ring. */
-#cost .viz .cost-bar:hover > path, #cost .viz .cost-seg:hover > rect:first-child { filter: brightness(1.06); }
+#cost .viz .cost-row:hover .cost-bar, #cost .viz .cost-row:hover circle, #cost .viz .cost-seg:hover > rect:first-child { filter: brightness(1.06); }
 
 .tooltip .cost-tt-foot { margin-top: 4px; color: var(--ink-2); font-size: 0.82rem; line-height: 1.35; }

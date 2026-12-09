@@ -307,6 +307,13 @@ def cost(wide: pd.DataFrame, ann: pd.DataFrame, sv: pd.DataFrame, pub: Published
     loans_per_copy["print_first"] = ann.at[2025, "Print"] / print_volumes
     loans_per_copy["print_renewals"] = print_with_renewals / print_volumes
 
+    # Loans per copy in 2023, the year of the costs: SPL's official checkouts (print including renewals) over the
+    # holdings it reported to the federal survey that year.
+    loans_2023 = {
+        "print": pub.value("2023", "checkouts_print") / sv.at[2023, "BKVOL"],
+        "digital": pub.value("2023", "checkouts_digital_books") / (sv.at[2023, "EBOOK"] + sv.at[2023, "AUDIO_DL"]),
+    }
+
     holds_spend = []
     for year in ("2023", "2024"):
         row = pub.row(year, "overdrive_holds_spend")
@@ -326,6 +333,7 @@ def cost(wide: pd.DataFrame, ann: pd.DataFrame, sv: pd.DataFrame, pub: Published
         "per_copy_multiple": {f: multiples.at[("Price per copy, one title (June 2026)", f), "low"] for f in DIGITAL},
         "twelve_months": len(twelve_months),
         "loans_per_copy": loans_per_copy,
+        "loans_per_copy_2023": loans_2023,
         "loans_per_license": twelve_months[DIGITAL].to_numpy().sum() / sum(copies.values()),  # both formats together
         "national": {
             "print": float(national_row["value"]),
@@ -671,6 +679,7 @@ def story_data(d: dict, pub: Published) -> dict:
             "per_checkout_multiple": {k: r(v, 3) for k, v in cst["per_checkout_multiple"].items()},
             "per_copy_multiple": {f: r(v, 2) for f, v in cst["per_copy_multiple"].items()},
             "loans_per_copy": {k: r(v, 2) for k, v in cst["loans_per_copy"].items()},
+            "loans_per_copy_2023": {k: r(v, 2) for k, v in cst["loans_per_copy_2023"].items()},
             "national": {
                 "print": r(cst["national"]["print"], 2),
                 "electronic": r(cst["national"]["electronic"], 2),
@@ -780,6 +789,7 @@ CONTRACT = {
         "per_checkout_multiple": {"low": V, "high": V},
         "per_copy_multiple": D2,
         "loans_per_copy": {**D2, "print_first": V, "print_renewals": V},
+        "loans_per_copy_2023": {"print": V, "digital": V},
         "national": {"print": V, "electronic": V, "source": V},
     },
     "holds_spend": [{"year": V, "usd": V, "share": V, "quote": V, "source": V}],
@@ -964,6 +974,10 @@ def downloads(d: dict) -> dict[str, pd.DataFrame]:
         (per_year, "E-audiobook", loans["E-audiobook"], digital_unit, "spl_blog_audio_2026"),
         (per_year, "Print", loans["print_first"], volume_unit, "imls_pls"),
         (per_year, "Print", loans["print_renewals"], "2025 checkouts including renewals per print volume", "imls_pls"),
+        ("Loans per copy, 2023", "Print", cst["loans_per_copy_2023"]["print"],
+         "2023 checkouts including renewals per print volume", "spl_summary_2023; imls_pls"),
+        ("Loans per copy, 2023", "Digital books", cst["loans_per_copy_2023"]["digital"],
+         "2023 e-book and e-audiobook checkouts per e-book and downloadable audio copy", "spl_summary_2023; imls_pls"),
         (median, "Print", national["print"], "USD (Public Libraries Survey 2022)", "coffman_2025"),
         (median, "Electronic", national["electronic"], "USD (Public Libraries Survey 2022)", "coffman_2025"),
     ]
@@ -1196,9 +1210,6 @@ def page_claims(d: dict, pub: Published) -> list[tuple[str, str]]:
     r26 = hundred[("2026 Jan-Aug", "renewals")]
     n, n2 = QUEUE_RULES
     copies, queue_cost, wait = theo["copies"], theo["cost"], theo["wait_weeks"]
-    digital_holds = holds["E-book"] + holds["E-audiobook"]
-    digital_cost = queue_cost[n]["E-book"] + queue_cost[n]["E-audiobook"]
-    digital_licenses = copies[n]["E-book"] + copies[n]["E-audiobook"]
     pc, mult = cst["per_checkout"], cst["per_checkout_multiple"]
     hs23, hs24 = cst["holds_spend"]
     levy_digital = lv["digital"]
@@ -1280,65 +1291,46 @@ def page_claims(d: dict, pub: Published) -> list[tuple[str, str]]:
     claim("3.5 credit", f"Jan-{last_month:%b} 2026 vs 2025")
 
     # What a queue costs
-    claim(
-        "4.1 card",
-        f"One copy for every {n} people waiting means {copies[n]['Print']} print copies and {digital_licenses} digital "
-        "licenses.",
-    )
-    claim(
-        "4.1 card",
-        f"The digital queues are {word(round(digital_holds / holds['Print']))} times as long, {digital_holds:,} holds "
-        f"against {holds['Print']:,}.",
-    )
-    claim(
-        "4.2 card",
-        f"Buying one copy for every {n} people waiting would cost {dollars(queue_cost[n]['Print'])} in print and "
-        f"{dollars(digital_cost)} in digital.",
-    )
-    claim(
-        "4.2 card",
-        f"A print copy costs {cents(price['Print'])} and the library keeps it, while an e-book license costs "
-        f"{cents(price['E-book'])} and an audiobook license {cents(price['E-audiobook'])}, each for one reader at a "
-        f"time for {word(theo['license_months'] / 12)} years.",
-    )
-    claim("4.2 source", f"from SPL's Shelf Talk blog ({blog}). One copy per {n} holds")
     multiple = theo["multiple"]
-    lowest, highest = min(multiple.values()), max(multiple.values())
-    claim("4.3 card", f"Per copy, digital costs {lowest:.0f} to {highest:.0f} times as much as print.")
+    far_more = true_or(min(multiple.values()) >= 3, "Per copy, digital is far more expensive than print.", "under 3x")
+    claim("4.1 card", far_more)
+    claim(
+        "4.1 card",
+        f"For Theo of Golden, a print copy costs {cents(price['Print'])} and the library keeps it, while an e-book "
+        f"license costs {cents(price['E-book'])} and an audiobook license {cents(price['E-audiobook'])}, each for one "
+        f"reader at a time for {word(theo['license_months'] / 12)} years.",
+    )
+    claim("4.1 source", f"Prices for Theo of Golden from SPL's Shelf Talk blog ({blog}).")
 
-    about_same = 2 / 3 <= mult["low"] and mult["high"] <= 4 / 3
-    same_text = "On average, a digital loan costs about the same as a print loan."
-    claim("4.4 card", true_or(about_same, same_text, f"{mult['low']:.2f}x to {mult['high']:.2f}x"))
-    loans = cst["loans_per_copy"]
-    claim(
-        "4.4 card",
-        f"A license goes straight to the next person in line, about {cst['loans_per_license']:.0f} loans a year, while "
-        f"a print volume averages fewer than {math.ceil(loans['print_first'])}, or fewer than "
-        f"{math.ceil(loans['print_renewals'])} with renewals.",
+    # Print counts renewals, as SPL does: the print figure less favorable to digital. Every figure is 2023.
+    l23 = cst["loans_per_copy_2023"]
+    per_copy_low = min(theo["multiple"].values())
+    almost_closes = mult["high"] <= 1.5 and per_copy_low >= 3
+    why = f"{mult['high']:.2f}x per loan, {per_copy_low:.1f}x per copy"
+    claim("4.2 card", true_or(almost_closes, "Per loan, the gap almost closes.", why))
+    more_often = round(l23["digital"]) > round(l23["print"])
+    lent = (
+        f"A license goes straight to the next person in line: in 2023 it was lent about {round(l23['digital'])} times, "
+        f"against about {round(l23['print'])} for a print copy, counting renewals as SPL does."
     )
-    per_person = queue_cost[n]["E-audiobook"] / holds["E-audiobook"]  # Theo's audiobook licenses per person queued
-    higher = (
-        f"For a new hit the cost is higher, since the {copies[n]['E-audiobook']} audiobook licenses for Theo of Golden "
-        f"come to ${per_person:.0f} for each person in its queue."
-    )
-    claim("4.4 card", true_or(per_person > pc["print_first"], higher, "not higher than the print average"))
+    claim("4.2 card", true_or(more_often, lent, "a license is not lent more often"))
+    claim("4.2 card", f"Without renewals, a print loan costs {cents(pc['print_first'])}.")
     claim(
-        "4.4 source",
-        f"2023: digital books {cents(pc['digital'])} per checkout; print {cents(pc['print_first'])} per first checkout "
-        f"or {cents(pc['print_renewals'])} including renewals.",
+        "4.2 source",
+        f"2023: digital books {cents(pc['digital'])} per checkout; print {cents(pc['print_renewals'])} per checkout "
+        f"including renewals (SPL's own count), or {cents(pc['print_first'])} per first checkout.",
     )
 
     about_half_24 = true_or(round(hs24["share"] * 2) / 2 == 0.5, "about half", f"{hs24['share']:.0%}")
-    follows = "In digital, spending follows the queues, so a rule for the wait is also a budget rule."
-    at_least_half = min(hs23["share"], round(hs24["share"] * 2) / 2) >= 0.5
-    claim("4.5 card", true_or(at_least_half, follows, "under half of OverDrive spending went to queues in one year"))
+    most = hs23["share"] > 0.5 and round(hs24["share"] * 2) / 2 >= 0.5
+    claim("4.3 card", true_or(most, "Most of the digital budget goes to the queues.", "under half of OverDrive spending"))
     claim(
-        "4.5 card",
-        f"In 2023, SPL spent almost ${hs23['usd'] / 1e6:.0f} million, {hs23['share']:.0%} of its OverDrive spending, "
-        f"on high-demand titles. In 2024, {about_half_24} went to filling holds on popular titles.",
+        "4.3 card",
+        f"In 2023, the library spent almost ${hs23['usd'] / 1e6:.0f} million, {hs23['share']:.0%} of its OverDrive "
+        f"spending, on high-demand titles. In 2024, {about_half_24} went to filling holds on popular titles.",
     )
     page = pub.row("2023", "overdrive_holds_share")["location"][1:]
-    claim("4.5 source and credit", f"SPL 2024 Annual Levy Report, p. {page}")
+    claim("4.3 source and credit", f"SPL 2024 Annual Levy Report, p. {page}")
 
     # What controls the wait
     licenses_10, licenses_5 = copies[n]["E-audiobook"], copies[n2]["E-audiobook"]
@@ -1517,6 +1509,7 @@ CONTEXT = [
     "August 21, 2026",  # publication dates in source lines
     "December 23, 2025",
     "Queue buying as in Part 3",  # a cross-reference to the levers chapter
+    *[f"Part {n} of 4" for n in range(1, 5)],  # part labels and divider kickers
 ]
 
 
