@@ -6,8 +6,7 @@
  *   5.1  The queue regrouped into licenses at N = 10 people per license. Each row is one 3-week loan round
  *        (licenses = ceil(2,700 / N) people served per round), so the depth of the queue is the wait; the
  *        columns are headed by license tickets (1 ticket = 10 licenses, the last one cut to the remainder,
- *        e.g., 14.3 tickets for 143 licenses). A native range input (2-20, with the Multnomah and Jacksonville
- *        peer marks) and always-visible readouts: licenses = ceil(2,700 / N), cost = licenses x $89.99, the
+ *        e.g., 14.3 tickets for 143 licenses). A native range input (2-20) and always-visible readouts: licenses = ceil(2,700 / N), cost = licenses x $89.99, the
  *        last person waits up to about N x 3 weeks. Rows, week labels, tickets, and readouts agree at every N.
  *        A fourth readout, set apart, applies the rule to every queue at SPL: queue buying over 2027-2033
  *        on the central path (STORY_DATA.policy.queue, about half of digital spending at 10 per license) x 10 / N.
@@ -27,11 +26,12 @@
   const fmt = Story.fmt;
 
   const MIN_N = 2, MAX_N = 20;
+  const TABLE_N = [2, 3, 4, 5, 6, 8, 10, 12, 15, 20];  // the rules in "Show the data"
   const STEP_N = [10, 5];        // the scripted rule for steps 5.1 and 5.2 (card text)
   const GB = 27;                 // license columns per band (270 dots / 10 = 27: one full band at N = 10)
   const TICKET_U = 1.45;         // ticket row height, in dot spacings
   const BAND_GAP_U = 1.15;       // gap between bands, in dot spacings
-  const BALANCE = 0.55;          // 0 = top-aligned, 1 = scripted states centered (smaller dots)
+  const BALANCE = 0.55;          // 0 = top-aligned, 1 = scripted states centered, when the dots hit their size cap
   const DESCRIBE_MS = 700;       // slider input: describe the chart once the reader stops (aria-valuetext speaks first)
   const usd0 = (v) => '$' + d3.format(',.0f')(v);
 
@@ -79,7 +79,7 @@
    *  floor(10k / licenses), so every row holds one round's people and the last person ("no. 2,700") is in
    *  the last round. Columns never exceed the G tickets (ceil(licenses / 10) dots per round at most). */
   function bandLayout(st, N) {
-    const g = st.geo, s = g.s, n = st.nDots, per = st.Q.PER_DOT;
+    const g = st.geo, s = spacingFor(st, N), n = st.nDots, per = st.Q.PER_DOT;
     const { lic, G, C, B } = bandShape(st, N);
     const bandH = (TICKET_U + C) * s;
     const bands = d3.range(B).map((b) => ({ b, g0: b * GB, g1: Math.min(G, (b + 1) * GB), y: g.y0 + b * (bandH + BAND_GAP_U * s) }));
@@ -111,8 +111,11 @@
       });
     });
     const height = bands[B - 1].rowsY + C * s - g.y0;
-    return { N, lic, G, C, B, bands, slots, tickets, axis, height };
+    return { N, lic, G, C, B, bands, slots, tickets, axis, height, s };
   }
+
+  /** Dot spacing for rule N: the scripted rules set the size; a rule with more rows or bands shrinks the dots to fit. */
+  const spacingFor = (st, N) => Math.min(st.geo.s, Math.max(3, st.geo.room / bandShape(st, N).units));
 
   /** Map dots to new slots: dots already in place stay; the rest keep their reading order. "You" goes last. */
   function assign(cur, slots) {
@@ -145,22 +148,12 @@
     wrap.className = 'viz-controls lv-controls';
     const id = 'lv-range';
     const pos = (v) => (v - MIN_N) / (MAX_N - MIN_N);
-    const peers = (D.peers || []).map((p) => ({ name: p.library.split(' ')[0], low: p.low, high: p.high, scope: p.scope }));
-    const marks = peers.map((p) => p.low === p.high
-      ? `<span class="lv-tick" style="--f:${pos(p.low)}"></span>`
-      : `<span class="lv-band" style="--f0:${pos(p.low)};--f1:${pos(p.high)}"></span>`).join('');
-    const scale = [`<span class="lv-sc lv-sc-min" style="--f:0">${MIN_N}</span>`, `<span class="lv-sc lv-sc-max" style="--f:1">${MAX_N}</span>`]
-      .concat(peers.map((p, i) => {
-        const txt = p.low === p.high ? `${p.name} ${p.low}` : `${p.name} ${p.low}-${p.high}`;
-        // Peer names sit on either side of the boundary between their marks, so they never collide.
-        return i === 0 ? `<span class="lv-sc lv-peer lv-peer-end" style="--f:${pos(p.high)}">${txt}</span>`
-          : `<span class="lv-sc lv-peer lv-peer-start" style="--f:${pos(p.low)}">${txt}</span>`;
-      })).join('');
+    const scale = `<span class="lv-sc lv-sc-min" style="--f:0">${MIN_N}</span><span class="lv-sc lv-sc-max" style="--f:1">${MAX_N}</span>`;
     wrap.innerHTML = `
       <div class="lv-grid">
         <div class="lv-input">
           <div class="lv-head"><label class="lv-label" for="${id}">People waiting per license</label><output class="lv-n" for="${id}" aria-hidden="true"></output></div>
-          <div class="lv-track"><div class="lv-rail" aria-hidden="true">${marks}<span class="lv-fill"></span></div>
+          <div class="lv-track"><div class="lv-rail" aria-hidden="true"><span class="lv-fill"></span></div>
             <input type="range" class="lv-range" id="${id}" min="${MIN_N}" max="${MAX_N}" step="1" value="${STEP_N[0]}"></div>
           <div class="lv-scale" aria-hidden="true">${scale}</div>
         </div>
@@ -232,9 +225,7 @@
     const youW = L.measure(svg, st.youText, 'label-lg');
     const axisW = Math.ceil(Math.max(L.measure(svg, 'weeks', 'axis-t'), L.measure(svg, '60', 'axis-t lv-axis-strong')) + Math.max(10, f * 0.8));
 
-    // Worst case and scripted cases over the slider range, in dot spacings.
-    let worst = 0;
-    for (let N = MIN_N; N <= MAX_N; N++) worst = Math.max(worst, bandShape(st, N).units);
+    // The scripted cases, in dot spacings, size the dots (other rules shrink them: spacingFor).
     const design = Math.max(...STEP_N.map((N) => bandShape(st, N).units));
 
     // Width: axis + 27 columns + room for the reader's label ("no. 2,700") beyond the last column.
@@ -252,15 +243,15 @@
     const ctrlNat = Math.ceil(st.controls.offsetWidth);
     const ctrlW = (fw) => Math.min(W, Math.max(fw, ctrlNat));
     const gapC = Math.round(Math.max(18, f * 1.5)), gapK = Math.round(Math.max(10, f * 0.9));
-    let frameW, x0, ctrlH, offset = 0;
+    let frameW, x0, ctrlH, offset = 0, room = 0;
     for (let pass = 0; pass < 2; pass++) {
       frameW = Math.min(W, axisW + GB * s + rightFor(s));
       ctrlH = placeControls(ctx, Math.max(0, (W - ctrlW(frameW)) / 2), 0, ctrlW(frameW));
       const fixed = ctrlH + gapC + keyH + gapK;
       const avail = H - bottom - fixed;
-      const sH = (avail * (1 - BALANCE / 2)) / (worst - (BALANCE * design) / 2);
-      s = Math.max(5, Math.min(s, sH));
-      offset = Math.max(0, Math.min((BALANCE * (avail - design * s)) / 2, avail - worst * s));
+      s = Math.max(5, Math.min(s, avail / design));
+      offset = Math.max(0, (BALANCE * (avail - design * s)) / 2);
+      room = avail - offset;
     }
     frameW = Math.min(W, axisW + GB * s + rightFor(s));
     const fx = Math.max(0, (W - frameW) / 2);
@@ -268,7 +259,7 @@
     x0 = fx + axisW;
     const keyY = offset + ctrlH + gapC + rowH / 2;
     const y0 = offset + ctrlH + gapC + keyH + gapK;
-    return { W, H, s, r: Q.radius(s), f, fl, fa, x0, fx, frameW, axisW, y0, keyY, keyH, rowH, bottom, youW, narrow };
+    return { W, H, s, r: Q.radius(s), f, fl, fa, x0, fx, frameW, axisW, y0, keyY, keyH, rowH, bottom, youW, narrow, room };
   }
 
   /* Lanes for 5.3: Theo of Golden (2,700 waiting) and Heated Rivalry (0 waiting), then the Braiding Sweetgrass note. */
@@ -374,23 +365,16 @@
 
     // Bands mode: key row, wait axis, tickets.
     st.bandsG = svg.append('g').attr('class', 'lv-bands');
-    const key = st.bandsG.append('g').attr('class', 'lv-key').attr('transform', `translate(${g.x0 + s / 2 - g.r},${g.keyY})`);
-    const tSize = s * 0.86;
-    ticketGlyph(key.append('g').attr('transform', `translate(${tSize / 2},0)`), tSize);
-    const tkText = key.append('text').attr('x', tSize + 6).attr('dy', '0.35em').text('= 10 licenses');
-    const kx = tSize + 6 + tkText.node().getComputedTextLength() + Math.max(22, g.f * 1.6);
-    const dk = key.append('g').attr('transform', `translate(${kx},0)`);
-    Q.key(dk, s);
+    st.oxblood = oxblood;
+    st.keyG = st.bandsG.append('g').attr('class', 'lv-key');
 
     st.axisHead = st.bandsG.append('text').attr('class', 'axis-t lv-axis-head').attr('text-anchor', 'end')
       .attr('x', g.x0 - Math.max(8, g.f * 0.6)).attr('dy', '0.35em').text('weeks');
     st.axisG = st.bandsG.append('g').attr('class', 'lv-axis');
     st.ticketsG = st.bandsG.append('g').attr('class', 'lv-tickets');
-    st.tSize = tSize;
     // The last ticket is cut to the licenses it stands for (e.g., 3 of 10): a clip in the ticket's own coordinates.
     st.clipId = 'lv-ticket-cut';
-    st.clipRect = svg.select('defs').append('clipPath').attr('id', st.clipId).attr('clipPathUnits', 'userSpaceOnUse')
-      .append('rect').attr('y', -tSize).attr('height', 2 * tSize);
+    st.clipRect = svg.select('defs').append('clipPath').attr('id', st.clipId).attr('clipPathUnits', 'userSpaceOnUse').append('rect');
 
     // Lanes mode (5.3).
     st.lanesG = svg.append('g').attr('class', 'lv-lanes').attr('opacity', 0).style('display', 'none');
@@ -399,12 +383,35 @@
     // Dots and "you" (shared by both modes).
     st.dotsG = svg.append('g').attr('class', 'lv-dots');
     st.dots = st.dotsG.selectAll('circle').data(d3.range(st.nDots - 1)).join('circle')
-      .attr('r', g.r).attr('fill', oxblood);
+      .attr('fill', oxblood);
     st.youG = svg.append('g').attr('class', 'lv-you');
-    Q.you(st.youG, s, oxblood);
-    st.youLabel = Q.youLabel(st.youG, s, st.youText);
+    resize(ctx, s, 0);
     st.hitsG = svg.append('g').attr('class', 'lv-hits');
     st.laneHitsG = svg.append('g').attr('class', 'lv-hits lv-lane-hits');
+  }
+
+  /** Size the dots, the reader, the tickets, and the key for spacing s (the dots' radius animates over dur). */
+  function resize(ctx, s, dur) {
+    const st = ctx.state, g = st.geo, Q = st.Q;
+    if (st.curS === s) return;
+    st.curS = s;
+    const r = Q.radius(s);
+    if (dur) st.dots.interrupt('r').transition('r').duration(dur).ease(d3.easeCubicInOut).attr('r', r);
+    else st.dots.interrupt('r').attr('r', r);
+    st.youG.selectAll('*').remove();
+    Q.you(st.youG, s, st.oxblood);
+    Q.youLabel(st.youG, s, st.youText);
+    // Tickets are redrawn at the new size (setBands enters them again).
+    st.tSize = s * 0.86;
+    st.ticketsG.selectAll('g.lv-ticket').interrupt().remove();
+    st.clipRect.attr('y', -st.tSize).attr('height', 2 * st.tSize);
+    // Key: "[ticket] = 10 licenses  (dot) = 10 people waiting", its first glyph over the first column.
+    const key = st.keyG.attr('transform', `translate(${g.x0 + s / 2 - r},${g.keyY})`);
+    key.selectAll('*').remove();
+    ticketGlyph(key.append('g').attr('transform', `translate(${st.tSize / 2},0)`), st.tSize);
+    const tkText = key.append('text').attr('x', st.tSize + 6).attr('dy', '0.35em').text('= 10 licenses');
+    const kx = st.tSize + 6 + tkText.node().getComputedTextLength() + Math.max(22, g.f * 1.6);
+    Q.key(key.append('g').attr('transform', `translate(${kx},0)`), s);
   }
 
   function drawLanes(ctx) {
@@ -455,11 +462,12 @@
 
   /* ---------- States ---------- */
   function setBands(ctx, N, opts = {}) {
-    const st = ctx.state, g = st.geo, s = g.s;
+    const st = ctx.state, g = st.geo;
     const dur = ctx.dur(opts.dur || 0);
     const stagger = !ctx.reduced && opts.stagger ? opts.stagger : 0;
-    const lay = bandLayout(st, N);
+    const lay = bandLayout(st, N), s = lay.s;
     st.lay = lay;
+    resize(ctx, s, dur);
     const target = assign(st.pos, lay.slots);
     moveDots(ctx, target, dur, stagger ? (id) => (target[id].col / GB) * stagger : null);
 
@@ -559,6 +567,7 @@
 
   function setLanes(ctx, dur) {
     const st = ctx.state, lg = st.lanes;
+    resize(ctx, st.geo.s, dur);
     const target = assign(st.pos, lg.slots);
     const n = st.nDots;
     moveDots(ctx, target, dur, ctx.reduced || !dur ? null : (id) => (id === n - 1 ? 260 : (lg.slots.indexOf(target[id]) / n) * 260));
@@ -591,24 +600,20 @@
 
   function tableBands(ctx) {
     const st = ctx.state, D = ctx.data;
-    const peerOf = (N) => (D.peers || []).filter((p) => N >= p.low && N <= p.high).map((p) => `${p.library} (${p.scope})`).join('; ');
     ctx.table({
-      title: `What a queue rule costs: ${D.theo.title}, ${fmt.int(st.people)} e-audiobook holds`,
-      caption: `Licenses needed at each holds-per-license rule, at ${fmt.usd(st.price)} per ${D.theo.license_months}-month license (one reader at a time). Waits assume ${D.theo.loan_days}-day loans with no early returns (up to N x 3 weeks). Illustrative, not SPL policy.`,
+      title: `What a queue rule costs: ${D.theo.title}`,
+      caption: `${fmt.int(st.people)} e-audiobook holds, ${fmt.usd(st.price)} per ${D.theo.license_months}-month license, ${D.theo.loan_days}-day loans, no early returns. Illustrative.`,
       columns: [
-        { key: 'N', label: 'People per license' },
+        { key: 'N', label: 'Per license' },
         { key: 'licenses', label: 'Licenses', format: (v) => fmt.int(v) },
         { key: 'cost', label: 'Cost', format: (v) => usd0(v) },
-        { key: 'weeks', label: 'Longest wait (weeks, about)' },
-        ...(st.queueSpend ? [{ key: 'all', label: `Every queue, ${st.years}`, format: (v) => usdM(v) }] : []),
-        { key: 'peer', label: 'Peer rule' },
+        { key: 'weeks', label: 'Wait (weeks)' },
+        ...(st.queueSpend ? [{ key: 'all', label: 'All queues', format: (v) => usdM(v) }] : []),
       ],
-      rows: () => d3.range(MIN_N, MAX_N + 1).map((N) => ({ ...model(st, N), peer: peerOf(N) })),
+      rows: () => TABLE_N.map((N) => model(st, N)),
       csv: 'data/cost.csv',
-      note: 'Peers: Multnomah County Library (about 9 for adult audiobooks); Jacksonville Public Library (10-12 for digital).' +
-        (st.queueSpend ? ` Every queue: SPL-wide queue buying over ${st.years} on the central path, at 2023 costs, assuming about ` +
-          `${d3.format('.0%')(D.policy.queue.share_of_digital)} of digital spending fills holds (SPL, ${D.policy.queue.share_year}) and scales ` +
-          `with licenses per hold, against ${st.queueBase} per license. Illustrative.` : ''),
+      note: st.queueSpend ? `All queues: SPL-wide queue buying over ${st.years}, central path, 2023 costs, assuming ` +
+        `${d3.format('.0%')(D.policy.queue.share_of_digital)} of digital spending fills holds (SPL, ${D.policy.queue.share_year}).` : '',
     });
   }
 

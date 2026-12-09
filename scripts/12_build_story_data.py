@@ -409,7 +409,6 @@ def peers_and_licenses(pub: Published) -> dict:
         "rivalry_rank": int(pub.value("2026-06", "eaudiobook_rank_heated_rivalry")),
         "rivalry_years": rivalry_years,
         "rivalry_through": rivalry_through,
-        "multnomah_quote": multnomah["quote"],
         "sweetgrass_quote": sweetgrass["quote"],
     }
 
@@ -1356,14 +1355,8 @@ def page_claims(d: dict, pub: Published) -> list[tuple[str, str]]:
     times = "Across all of SPL's queues, that costs more than two and a half times the levy's new digital money."
     claim("5.2 card", true_or(2.5 < q_half / levy_digital < 3, times, f"{q_half / levy_digital:.2f} times"))
     claim("5.2 source", f"Assumes about {half_word} of digital spending goes to queues (SPL, 2024)")
+    claim("5.2 credit", f"SPL 2024 Annual Levy Report, p. {page}")
     peers = pl["peers"]
-    not_possible = "isn’t possible for our most popular titles" in pl["multnomah_quote"]
-    caveat = true_or(not_possible, "(not achievable for its top titles)", "no caveat")
-    claim(
-        "5.2 source",
-        f"Multnomah County Library about {peers[0]['low']} per license for adult audiobooks {caveat}; Jacksonville "
-        f"{peers[1]['low']}-{peers[1]['high']} for digital.",
-    )
 
     rivalry = pl["licenses"]["heated_rivalry"]
     rank = pl["rivalry_rank"]

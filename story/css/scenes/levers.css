@@ -21,10 +21,6 @@
 #levers .lv-rail { position: absolute; left: calc(var(--th) / 2); right: calc(var(--th) / 2); top: 50%; height: 2px; margin-top: -1px;
   background: var(--axis); border-radius: 2px; }
 #levers .lv-fill { position: absolute; left: 0; top: 0; height: 100%; width: calc(var(--f, 0) * 100%); background: var(--ink-2); border-radius: 2px; }
-/* Peer marks: Jacksonville's 10-12 as a band, Multnomah's 9 as a tick. */
-#levers .lv-band { position: absolute; top: -8px; height: 18px; left: calc(var(--f0) * 100% - 6px);
-  width: calc((var(--f1) - var(--f0)) * 100% + 12px); background: var(--axis); opacity: 0.7; border-radius: 3px; }
-#levers .lv-tick { position: absolute; top: -9px; height: 20px; width: 2px; left: calc(var(--f) * 100% - 1px); background: var(--ink-2); border-radius: 1px; }
 
 #levers .lv-range { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; background: transparent;
   -webkit-appearance: none; appearance: none; cursor: pointer; touch-action: pan-y; }
@@ -42,9 +38,6 @@
 /* Secondary tier (scale, readout labels): a 13px floor, so it stays legible at 1366x768 (projectors). */
 #levers .lv-scale { position: relative; height: 1.4em; margin: 1px calc(var(--th) / 2) 0; font-size: max(13px, 0.88em); color: var(--muted); }
 #levers .lv-sc { position: absolute; top: 0; left: calc(var(--f) * 100%); transform: translateX(-50%); white-space: nowrap; font-variant-numeric: tabular-nums; }
-#levers .lv-peer { color: var(--ink-2); }
-#levers .lv-peer-end { transform: translateX(calc(-100% + 0.25em)); }
-#levers .lv-peer-start { transform: translateX(-6px); }
 
 #levers .lv-readouts { display: grid; grid-template-columns: repeat(4, auto); gap: 0.15em clamp(1.4em, 3vw, 3.2em); justify-content: start; align-items: end;
   padding-top: 0.85em; border-top: 1px solid var(--grid); }
@@ -63,12 +56,10 @@
   #levers .lv-grid { gap: 0.6em; }
 }
 
-/* Windows high contrast: the rail, the fill, and the peer marks are CSS backgrounds, so give them system colors. */
+/* Windows high contrast: the rail, and the fill are CSS backgrounds, so give them system colors. */
 @media (forced-colors: active) {
   #levers .lv-rail { forced-color-adjust: none; background: CanvasText; }
   #levers .lv-fill { forced-color-adjust: none; background: Highlight; height: 4px; top: -1px; }
-  #levers .lv-tick { forced-color-adjust: none; background: CanvasText; }
-  #levers .lv-band { forced-color-adjust: none; background: transparent; border: 1px solid CanvasText; }
   #levers .lv-range::-webkit-slider-thumb { forced-color-adjust: none; background: ButtonText; border-color: ButtonFace; box-shadow: none; }
   #levers .lv-range::-moz-range-thumb { forced-color-adjust: none; background: ButtonText; border-color: ButtonFace; box-shadow: none; }
   #levers .lv-range:focus-visible::-webkit-slider-thumb { background: Highlight; }
