@@ -272,10 +272,10 @@ main { position: relative; }
 #title .title-hero { align-self: center; max-width: none; padding: 2vh 0 4vh; }
 #title .lede { font-size: calc(var(--step-text) * 1.1); margin-top: 0.75em; max-width: 49rem; text-wrap: balance; }
 /* On desktop, a width in em follows the subtitle's own font size, so it breaks in the same places on every screen,
-   and plain wrapping keeps each line no longer than the one above. 26em to 28em all give the same breaks; 27em
+   and plain wrapping keeps each line no longer than the one above. 26.25em to 27em all give the same breaks; 26.6em
    sits in the middle, so small differences in font rendering between browsers do not move them. Landscape screens
    below 900px wide use the desktop title too. */
-@media (min-width: 900px), (orientation: landscape) { #title .lede { max-width: 27em; text-wrap: wrap; } }
+@media (min-width: 900px), (orientation: landscape) { #title .lede { max-width: 26.6em; text-wrap: wrap; } }
 /* The story's visual refrain under the title: a queue fading in from the left edge and ending in the ringed dot
    under the last digit, unlabeled (the hook labels it "you"). --s is the dot spacing; the dots and the ring use the hook's proportions (StoryQueue
    in hook.js), so step 1.1 opens on the same dot. */
