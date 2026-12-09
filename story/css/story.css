@@ -335,6 +335,12 @@ main { position: relative; }
 .statement .agenda-parts { margin: 0.9em 0 0; padding-left: 1.6em; font: 500 calc(var(--step-text) * 1.6)/1.3 var(--display); color: var(--ink); }
 .statement .agenda-parts li + li { margin-top: 0.2em; }
 .statement .agenda-parts li::marker { font: italic 400 1em var(--display); color: var(--accent); }
+/* Part dividers: a slide before each part and before the conclusions. A part's kicker is in the agenda's italic
+   oxblood, over a rule and the part's name, as large as the agenda list reads from the back of the room; the
+   conclusions' divider is its name alone. */
+.part-divider .part-kicker { font: italic 400 calc(var(--step-text) * 1.6)/1.2 var(--display); color: var(--accent); }
+.part-divider h2 { font-size: calc(var(--hero) * 0.8); line-height: 1.02; letter-spacing: -0.01em; }
+.part-divider .part-kicker + h2 { margin-top: 0.15em; padding-top: 0.25em; border-top: 1px solid var(--rule-strong); }
 /* At the bottom center, in one strip with the theme and Keys buttons (it appears only on the title). */
 .scroll-cue { position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); white-space: nowrap; font-size: var(--ui-font); color: var(--ink-2); display: flex; gap: 10px; align-items: center; }
 .scroll-cue svg { width: 18px; height: 18px; animation: cue 2s var(--ease) infinite; }
