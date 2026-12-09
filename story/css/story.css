@@ -219,7 +219,7 @@ main { position: relative; }
 /* The illustrative flag: an amber pill with a flask, in sentence case, on the part label's row of every step whose numbers are
    modeled rather than measured. In the card (rail and phone) it follows the label; in the caption layout the frame's
    copy (.frame-flag) sits at the top right, level with the label. */
-.flag, .frame-flag { display: inline-flex; align-items: center; gap: 0.4em; padding: 0.2em 0.7em 0.2em 0.55em;
+.flag, .frame-flag { display: inline-flex; align-items: center; gap: 0.4em; padding: 0.2em 0.95em 0.2em 0.7em;
   border: 1.5px solid var(--flag-line); border-radius: 999px; background: var(--flag-tint);
   color: var(--flag); font: italic 600 1.08em/1.25 var(--serif); letter-spacing: 0.01em; font-variant-caps: normal; white-space: nowrap; }
 .flag svg, .frame-flag svg { width: 1.3em; height: 1.3em; flex: none; margin: -0.1em 0; }

@@ -171,13 +171,19 @@
   L.CHIP_FONT = 'max(13px, calc(var(--chart-font) * 0.92))';
   L.chip = (parent, text, opts = {}) => {
     const g = parent.append('g').attr('class', 'chip');
-    const t = g.append('text').attr('class', 'muted').attr('x', 9).attr('y', 0).attr('dy', '1.05em')
+    const t = g.append('text').attr('class', 'muted').attr('y', 0).attr('dy', '1.05em')
       .style('font-size', L.CHIP_FONT).text(text);
-    const w = t.node().getComputedTextLength() + 18;
-    const h = t.node().getBBox().height + 8;
+
+    // Padding scales with the text, so the pill keeps its proportions when talk mode enlarges the type.
+    const textH = t.node().getBBox().height;
+    const padX = Math.round(textH * 0.85);
+    const padY = Math.round(textH * 0.3);
+    const w = t.node().getComputedTextLength() + padX * 2;
+    const h = textH + padY * 2;
+
     g.insert('rect', 'text').attr('width', w).attr('height', h).attr('rx', h / 2)
       .attr('fill', 'var(--surface)').attr('stroke', 'var(--axis)');
-    t.attr('y', 4);
+    t.attr('x', padX).attr('y', padY);
     const x = opts.anchor === 'end' ? (opts.x || 0) - w : (opts.x || 0);
     g.attr('transform', `translate(${x},${opts.y || 0})`);
     g.node().__size = { w, h };

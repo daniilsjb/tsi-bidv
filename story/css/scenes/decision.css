@@ -50,7 +50,7 @@
 #decision .dc-q-part, #decision .dc-chip { will-change: transform, opacity; }
 #decision .dc-q-text { text-wrap: balance; }
 #decision .dc-chips { display: flex; flex-wrap: wrap; gap: 0.32em 0.4em; margin: 0.42em 0 0.4em; font-size: max(var(--chart-font), 0.6em); }
-#decision .dc-chip { display: inline-flex; align-items: center; gap: 0.42em; padding: 0.34em 0.85em 0.34em 0.62em; border: 1px solid var(--axis);
+#decision .dc-chip { display: inline-flex; align-items: center; gap: 0.42em; padding: 0.34em 1.05em 0.34em 0.8em; border: 1px solid var(--axis);
   border-radius: var(--radius); background: var(--surface); font: 500 1em/1.2 var(--serif); letter-spacing: 0; color: var(--ink); white-space: nowrap; }
 #decision .dc-chip-icon { display: inline-flex; color: var(--ink-2); }
 #decision .viz .dc-chip-icon svg { width: 1.15em; height: 1.15em; display: block; }
