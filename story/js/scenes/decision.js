@@ -5,10 +5,10 @@
  *   2.1  one number, read as a sentence: "The book budget gets an extra / $9.4 million / for [tablet] e-books and
  *        [headphones] e-audiobooks", each format with its icon and swatch. It is the number Part 4 comes back to;
  *        the headline carries the $69.4 million and the years, and the presenter says the vote and the budget.
- *   2.2  (bare: no headline, credit, or buttons) the number leaves and the question takes the graphic, as large as
- *        fits with its first line on one line, built in reading order: "From 2027, how should the book budget be
- *        split across / [book] print, [tablet] e-books, and [headphones] e-audiobooks / to decide how long readers
- *        wait?". The four parts it depends on are the next slide, #agenda.
+ *   2.2  the number leaves and one bar arrives under its title, "The book budget, 2027-2033" (the levy's years),
+ *        split into [book] print, [tablet] e-books, and [headphones] e-audiobooks, each share a "?". No data: the cuts keep moving to a new random split every few seconds, as
+ *        long as the step is on screen. The headline asks the question; the four parts it depends on are the next
+ *        slide, #agenda.
  * Everything here is HTML inside .viz (aria-hidden): the card text, ctx.describe and the data table carry the
  * content. Layout is computed from ctx.width/ctx.height and measured element sizes; motion is CSS transforms
  * and opacity with durations from ctx.dur, so reduced motion shows each end state at once.
@@ -18,10 +18,12 @@
   const d3 = window.d3;
   const L = window.StoryLib;
   const EASE = 'cubic-bezier(0.2, 0.7, 0.2, 1)';
-  // The formats as a list inside the question's sentence: "print, e-books, and e-audiobooks".
-  // [format, name, word before, punctuation after]: a comma stays with its format and "and" with the next, so a
-  // narrow screen breaks the line at a space ("e-books," / "and e-audiobooks").
-  const CHIPS = [['Print', 'print', '', ','], ['E-book', 'e-books', '', ','], ['E-audiobook', 'e-audiobooks', 'and ', '']];
+  // The budget's three parts, left to right: [format, name].
+  const PARTS = [['Print', 'Print'], ['E-book', 'E-books'], ['E-audiobook', 'E-audiobooks']];
+  // The cycling split: each share stays within these limits, and each new split moves the cuts by at least MOVE in
+  // all (so every change is visible). Glide, then hold, in ms. With reduced motion the bar rests at even thirds.
+  const SHARE = [0.18, 0.55], MOVE = 0.22, GLIDE = 1200, HOLD = 1800;
+  const EVEN = [1 / 3, 2 / 3];
   const SOURCES = { collections: 'spl_levy_factsheet_2026', vote: 'kc_elections_2026_08', budget: 'spl_summary_2025' };
 
   const million = (v) => '$' + d3.format('.1f')(v / 1e6) + ' million';
@@ -73,49 +75,87 @@
     return big.node();
   }
 
-  /* ---------- 2.2: the question, its formats a list inside the sentence ---------- */
-  function buildQuestion(ctx, stage) {
-    const q = stage.append('div').attr('class', 'dc-q');
-    const head = q.append('div').attr('class', 'dc-q-part');
-    head.append('p').attr('class', 'dc-q-text').text('From 2027, how should the book budget be split across');
-    const row = q.append('div').attr('class', 'dc-fmts');
-    // Each item, its comma or "and" included, appears as one piece, so the list builds as it is read.
-    const items = CHIPS.map(([fmt, name, before, after], i) => {
-      if (i) row.node().append(' ');
-      const item = row.append('span').attr('class', 'dc-fmt-item');
-      if (before) item.append('span').attr('class', 'dc-fmt-sep').text(before);
-      fmtMark(ctx, item.append('span').attr('class', 'dc-fmt'), fmt, name);
-      if (after) item.append('span').attr('class', 'dc-fmt-sep').text(after);
-      return item.node();
+  /* ---------- 2.2: the budget as one bar, split three ways ---------- */
+  function buildSplit(ctx, stage) {
+    const root = stage.append('div').attr('class', 'dc-split');
+    const title = root.append('div').attr('class', 'dc-split-title').text(`The book budget, ${ctx.data.levy.years.replace(/[–—]/g, '-')}`);
+    const bar = root.append('div').attr('class', 'dc-bar');
+    const segs = PARTS.map(([fmt]) => {
+      const seg = bar.append('div').attr('class', 'dc-seg').style('background', ctx.color(fmt));
+      seg.append('span').attr('class', 'dc-seg-q').text('?');
+      return seg.node();
     });
-    const tail = q.append('div').attr('class', 'dc-q-part');
-    const p = tail.append('p').attr('class', 'dc-q-text');
-    // One question: the split is how the library decides the wait. Only what is asked is in full ink, as in 2.1:
-    // the formats and the wait; the words around them are quiet.
-    p.append('span').text('to decide ');
-    p.append('span').attr('class', 'dc-q-key').text('how long readers wait?');
-    return { q: q.node(), head: head.node(), items, tail: tail.node() };
+    // The whole budget before it splits: one neutral bar over the three parts, fading out as they color in.
+    const whole = bar.append('div').attr('class', 'dc-whole').node();
+    const cuts = [0, 1].map(() => bar.append('div').attr('class', 'dc-cut').node());
+    const labs = PARTS.map(([fmt, name]) => {
+      const lab = root.append('div').attr('class', 'dc-lab');
+      fmtMark(ctx, lab.append('span').attr('class', 'dc-fmt'), fmt, name);
+      return lab.node();
+    });
+    return { root: root.node(), title: title.node(), bar: bar.node(), whole, segs, cuts, labs, at: EVEN };
   }
 
-  /** Fit the question's font size to the graphic: the largest at which it fits the height and, with `lines`, its
-   *  first line stays one line and the formats share one line. Phones (no `lines`) wrap it, so it stays large.
-   *  Returns its height. */
-  function fitQuestion(q, w, avail, fsMax, fsMin, lines) {
-    q.style.width = w + 'px';
-    const fmts = q.querySelectorAll('.dc-fmt');
-    const oneRow = () => !lines || fmts.length < 2 || fmts[fmts.length - 1].offsetTop === fmts[0].offsetTop;
-    const head = q.querySelector('.dc-q-text');
-    const headFits = () => !lines || head.offsetHeight < parseFloat(getComputedStyle(head).lineHeight) * 1.5;
-    let fs = fsMax;
-    for (; fs > fsMin; fs -= 1) {
-      q.style.fontSize = fs + 'px';
-      if (q.offsetHeight <= avail && oneRow() && headFits()) break;
+  /** Put the cuts at shares [a, b] of the bar: the parts, the cuts, and the labels under each part's middle (kept
+   *  inside the bar's ends, and apart when a part is narrow). */
+  function setCuts(S, ab) {
+    const B = S.split, bw = S.lay.barW, gap = S.lay.gap;
+    B.at = ab;
+    const edges = [0, ab[0], ab[1], 1].map((f) => f * bw);
+    B.segs.forEach((seg, i) => {
+      const x0 = edges[i] + (i ? gap / 2 : 0), x1 = edges[i + 1] - (i < 2 ? gap / 2 : 0);
+      seg.style.left = x0 + 'px';
+      seg.style.width = Math.max(0, x1 - x0) + 'px';
+    });
+    B.cuts.forEach((c, i) => { c.style.left = edges[i + 1] + 'px'; });
+    // Labels: centered under their parts, then nudged apart left to right and back inside the bar.
+    const w = S.lay.labW, x = B.labs.map((_, i) => (edges[i] + edges[i + 1]) / 2 - w[i] / 2);
+    const pad = S.lay.labGap;
+    for (let i = 1; i < 3; i++) x[i] = Math.max(x[i], x[i - 1] + w[i - 1] + pad);
+    x[2] = Math.min(x[2], bw - w[2]);
+    for (let i = 1; i >= 0; i--) x[i] = Math.min(x[i], x[i + 1] - w[i] - pad);
+    x[0] = Math.max(x[0], 0);
+    B.labs.forEach((lab, i) => { lab.style.left = Math.round(S.lay.barX + x[i]) + 'px'; });
+  }
+
+  /** A random split within SHARE, far enough (MOVE) from the current one; returned as its two cuts. */
+  function nextCuts(at) {
+    for (let k = 0; k < 200; k++) {
+      const r = [Math.random(), Math.random(), Math.random()].map((v) => 0.5 + v);
+      const sum = r[0] + r[1] + r[2];
+      const sh = r.map((v) => v / sum);
+      if (sh.some((v) => v < SHARE[0] || v > SHARE[1])) continue;
+      const ab = [sh[0], sh[0] + sh[1]];
+      if (Math.abs(ab[0] - at[0]) + Math.abs(ab[1] - at[1]) >= MOVE) return ab;
     }
-    q.style.fontSize = fs + 'px';
-    return q.offsetHeight;
+    return EVEN;
   }
 
-  /* ---------- layout: the number and the question, each centered on its own ---------- */
+  /** The cycle: hold, then glide to a new random split, for as long as it runs. A move is skipped (the timer keeps
+   *  ticking) while the scene is off screen or the tab is hidden, so nothing animates unseen. */
+  function startCycle(ctx, S, delay) {
+    stopCycle(S);
+    const tick = () => {
+      const r = ctx.el.getBoundingClientRect();
+      const seen = !document.hidden && r.bottom > 0 && r.top < innerHeight;
+      if (seen) {
+        const from = S.split.at.slice(), to = nextCuts(from);
+        d3.select(S.split.bar).transition('cuts').duration(GLIDE).ease(d3.easeCubicInOut).tween('cuts', () => {
+          const i = d3.interpolate(from, to);
+          return (u) => setCuts(S, i(u));
+        });
+      }
+      S.timer = setTimeout(tick, GLIDE + HOLD);
+    };
+    S.timer = setTimeout(tick, delay);
+  }
+  function stopCycle(S) {
+    clearTimeout(S.timer);
+    S.timer = null;
+    if (S.split) d3.select(S.split.bar).interrupt('cuts');
+  }
+
+  /* ---------- layout: the number, and the bar with its labels, each centered ---------- */
   function layout(ctx, S) {
     const W = ctx.width, H = ctx.height;
     const big = S.big;
@@ -124,26 +164,44 @@
     const s = Math.min(1, W / bw, H / bh); // phones: the number shrinks to fit
     const num = { x: (W - bw * s) / 2, y: (H - bh * s) / 2, s };
 
-    // The question as large as fits the whole graphic, then centered on its own width (its longest line).
-    const q = S.question.q;
-    const qh = fitQuestion(q, W, H, Math.round(S.fsLg * 2.1), Math.max(15, Math.round(S.fsLg * 0.95)), !Story.isNarrow());
-    q.style.width = 'max-content';
-    const qw = Math.min(W, Math.ceil(q.getBoundingClientRect().width)); // rounded up: a pixel short wraps the line
-    q.style.width = qw + 'px';
-    q.style.left = Math.round((W - qw) / 2) + 'px';
-    q.style.top = Math.round(Math.max(0, (H - qh) / 2)) + 'px';
-    return { num };
+    // The bar: nearly the graphic's width; its height in proportion to the type, so it keeps its share of a
+    // projected screen. Title above, labels below, the three centered on the graphic's height.
+    const B = S.split, fs = S.fsLg;
+    const barW = Math.round(Math.min(W * 0.94, fs * 52));
+    const barH = Math.round(Math.min(fs * 4.2, H * 0.3));
+    const barX = Math.round((W - barW) / 2);
+    B.root.style.fontSize = Math.round(fs * (Story.isNarrow() ? 1.05 : 1.35)) + 'px';
+    B.root.classList.toggle('dc-split-narrow', Story.isNarrow()); // phones: each label's name under its marks
+    B.bar.style.left = barX + 'px';
+    B.bar.style.width = barW + 'px';
+    B.bar.style.height = barH + 'px';
+    B.bar.style.fontSize = Math.round(barH * 0.62) + 'px';
+    const labW = B.labs.map((l) => l.offsetWidth), labH = Math.max(...B.labs.map((l) => l.offsetHeight));
+    const em = parseFloat(B.root.style.fontSize);
+    B.title.style.width = 'max-content';
+    const tw = Math.min(W, B.title.offsetWidth), th = B.title.offsetHeight;
+    const total = th + em * 0.6 + barH + em * 0.7 + labH;
+    const top = Math.max(0, (H - total) / 2);
+    B.title.style.left = Math.round((W - tw) / 2) + 'px';
+    B.title.style.top = Math.round(top) + 'px';
+    const barY = Math.round(top + th + em * 0.6);
+    B.bar.style.top = barY + 'px';
+    B.labs.forEach((l) => { l.style.top = Math.round(barY + barH + em * 0.7) + 'px'; });
+    return { num, barW, barX, gap: Math.max(3, Math.round(fs * 0.25)), labW, labGap: em * 0.8 };
   }
   const place = (p, dy) => `translate(${Math.round(p.x)}px, ${Math.round(p.y + (dy || 0))}px) scale(${p.s})`;
 
   Story.scene('decision', {
+    destroy(ctx) { stopCycle(ctx.state); },
+
     init(ctx) {
       const S = ctx.state;
       const stage = d3.select(ctx.viz).append('div').attr('class', 'dc-stage');
       S.fsLg = cssPx(ctx.viz, 'var(--chart-font-lg)');
       S.big = buildNumber(ctx, stage);
-      S.question = buildQuestion(ctx, stage);
+      S.split = buildSplit(ctx, stage);
       S.lay = layout(ctx, S);
+      setCuts(S, S.split.at);
 
       const lv = ctx.data.levy;
       const src = (id) => (ctx.data.sources[id] ? ctx.data.sources[id].title : id);
@@ -169,25 +227,34 @@
       const S = ctx.state;
       const anim = prev !== -1 && !ctx.reduced;
       const asked = step >= 1;
-      // The number leaves as the question arrives.
+      // The number leaves as the budget arrives.
       setState(S.big, { transform: place(S.lay.num, asked ? 14 : 0), opacity: asked ? 0 : 1 }, anim ? 500 : 0, 0);
 
-      // The question builds in reading order: first line, then each format, then the last line.
-      const Q = S.question;
-      const on = (el, delay, dur) => setState(el, { transform: 'none', opacity: 1 }, anim ? dur : 0, anim ? delay : 0);
-      const off = (el, dy) => setState(el, { transform: `translateY(${dy}px)`, opacity: 0 }, anim ? 240 : 0, 0);
+      // The budget arrives whole and colors into its three parts; then the cuts keep moving to new splits.
+      const B = S.split;
+      const show = (el, delay, dur) => setState(el, { transform: 'none', opacity: 1 }, anim ? dur : 0, anim ? delay : 0);
+      const hide = (el, dy) => setState(el, { transform: `translateY(${dy}px)`, opacity: 0 }, anim ? 240 : 0, 0);
       if (asked) {
-        on(Q.head, 160, 520);
-        Q.items.forEach((c, i) => on(c, 520 + i * 230, 380));
-        on(Q.tail, 520 + Q.items.length * 230 + 80, 480);
+        show(B.title, 160, 480);
+        show(B.bar, 160, 480);
+        setState(B.whole, { opacity: 0 }, anim ? 600 : 0, anim ? 700 : 0);
+        B.labs.forEach((l, i) => show(l, 700 + i * 120, 420));
+        B.cuts.forEach((c) => show(c, 900, 300));
+        B.segs.forEach((g) => setState(g.firstChild, { opacity: 1 }, anim ? 400 : 0, anim ? 900 : 0));
+        if (ctx.reduced) { stopCycle(S); setCuts(S, EVEN); } else if (!S.timer) startCycle(ctx, S, anim ? 1600 : 600);
       } else {
-        off(Q.head, 14);
-        Q.items.forEach((c) => off(c, 8));
-        off(Q.tail, 10);
+        stopCycle(S);
+        setCuts(S, EVEN);
+        hide(B.title, 10);
+        hide(B.bar, 14);
+        B.labs.forEach((l) => hide(l, 8));
+        B.cuts.forEach((c) => hide(c, 0));
+        setState(B.whole, { opacity: 1 }, 0, 0);
+        B.segs.forEach((g) => setState(g.firstChild, { opacity: 0 }, 0, 0));
       }
 
       ctx.describe(asked
-        ? 'The question: from 2027, how should the book budget be split across print, e-books, and e-audiobooks to decide how long readers wait? The three formats appear in turn.'
+        ? `One bar for the book budget, ${ctx.data.levy.years}, split into print, e-books, and e-audiobooks, with a question mark for each share. The cuts between them keep moving to new splits.`
         : `The book budget gets an extra ${million(newDigital(ctx.data.levy))} for e-books and e-audiobooks.`);
     },
   });

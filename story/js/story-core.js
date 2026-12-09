@@ -302,7 +302,7 @@
    * The dialog's "Download CSV" link is built from the table's own columns and rows (numbers unformatted), so
    * it always matches the table; `csv`, when given, adds a second link, "Full dataset (CSV)".
    * On the one-column phone layout the button is shown inside each step card instead (.card-data-btn), so the
-   * card layer can never cover it. A bare step (`data-bare`, see syncStepFlags) has no button.
+   * card layer can never cover it. A step that shows no data (`data-no-data`, see syncStepFlags) has no button.
    */
   Story.table = (ctx, spec) => {
     let btn = ctx.graphic.querySelector('.data-btn');
@@ -359,7 +359,7 @@
     // In-card copies for the phone layout; they open the same, current table.
     ctx.steps.forEach((s) => {
       const card = s.querySelector('.card');
-      if (!card || s.hasAttribute('data-bare')) return;
+      if (!card || s.hasAttribute('data-no-data')) return;
       let pb = card.querySelector(':scope > .card-data-btn');
       if (!pb) {
         pb = document.createElement('button');
@@ -393,13 +393,13 @@
     syncStepFlags(ctx);
     placeSourcesButton(ctx);
   }
-  /** The active step's flags, copied to the scene for CSS: `data-btn-in-card` (above), and `data-bare` for a step
-   *  that is its graphic alone (`data-bare` on the step, such as the decision's question): no headline, credit row,
-   *  hairline, or buttons, and its card, still read by screen readers, out of sight in every layout. */
+  /** The active step's flags, copied to the scene for CSS: `data-btn-in-card` (above), and `data-no-data` for a
+   *  step whose graphic shows no data (`data-no-data` on the step, such as the decision's question): no "Show the
+   *  data" button. */
   function syncStepFlags(ctx) {
     const s = ctx.steps[ctx.step];
     ctx.el.toggleAttribute('data-btn-in-card', !!(s && s.classList.contains('has-card-data')));
-    ctx.el.toggleAttribute('data-bare', !!(s && s.hasAttribute('data-bare')));
+    ctx.el.toggleAttribute('data-no-data', !!(s && s.hasAttribute('data-no-data')));
   }
   /** The Sources button sits left of "Show the data", 1.5 times the text size away, wherever the scene's CSS puts
    *  that. Both are text buttons of the same height, so they share a top

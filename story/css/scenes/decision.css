@@ -14,24 +14,23 @@
 #decision .dc-big-for { margin-top: 0.55em; }
 #decision .dc-big-for .dc-fmt { color: var(--ink); }
 
-/* 2.2: the question, set in the display serif of the headlines so it reads as the page's own voice. */
-#decision .dc-q { position: absolute; left: 0; top: 0; font-family: var(--display); font-weight: 400; line-height: 1.12;
-  letter-spacing: -0.005em; font-variant-numeric: lining-nums; color: var(--ink); text-wrap: balance; }
-#decision .dc-q-part, #decision .dc-fmt-item { will-change: transform, opacity; }
-/* 2.2 is bare (no caption under it), so in the caption layout the question centers on the frame, not on the chart's
-   box above the caption's room. */
-:root[data-layout="caption"] #decision[data-bare] .dc-q { translate: 0 calc(var(--cap-h) / 2); }
-/* One level of emphasis, as in 2.1: the question's words are quiet (--ink-2, regular), and only what is asked, the
-   formats and "how long readers wait?", is in full ink. */
-#decision .dc-q-text { text-wrap: balance; color: var(--ink-2); }
-#decision .dc-q-key { color: var(--ink); white-space: nowrap; } /* a phone breaks before it, not inside it */
-/* The formats, the question's second line: a list inside the sentence, in its type and rhythm, so the three lines
-   read as one paragraph; the names are in full ink, the commas and "and" quiet. Each item (with its comma or "and")
-   is one inline block, so it moves as one piece; a narrow screen wraps between formats. */
-#decision .dc-fmts { margin: 0; }
-#decision .dc-fmt-item { display: inline-block; white-space: nowrap; }
-#decision .dc-fmt-sep { color: var(--ink-2); white-space: pre; }
-#decision .dc-fmt { display: inline-block; color: var(--ink); white-space: nowrap; }
+/* 2.2: the book budget as one bar that splits into the three formats, the split cycling. Placed by decision.js. */
+#decision .dc-split { position: absolute; inset: 0; }
+#decision :is(.dc-split-title, .dc-bar, .dc-lab, .dc-cut) { position: absolute; will-change: transform, opacity; }
+#decision .dc-split-title { font: 400 1em/1.25 var(--serif); color: var(--ink); white-space: nowrap; }
+#decision .dc-seg { position: absolute; top: 0; bottom: 0; border-radius: 4px; overflow: hidden;
+  display: flex; align-items: center; justify-content: center; }
+/* Each share is unknown: a "?" in the page's color on the format's fill (large, so it holds on a washed-out projector). */
+#decision .dc-seg-q { font: 600 1em/1 var(--display); color: var(--page); opacity: 0; }
+#decision .dc-whole { position: absolute; inset: 0; border-radius: 4px; background: var(--ink-2); }
+/* A cut between two parts: an ink rule a little taller than the bar. */
+#decision .dc-cut { top: -0.06em; bottom: -0.06em; width: 0; }
+#decision .dc-cut::before { content: ""; position: absolute; top: 0; bottom: 0; left: -2px; width: 4px; border-radius: 2px;
+  background: var(--ink); }
+#decision .dc-lab { font: 400 1em/1.2 var(--serif); white-space: nowrap; }
+#decision .dc-lab .dc-fmt { color: var(--ink); }
+#decision .dc-split-narrow .dc-lab .dc-fmt { text-align: center; }
+#decision .dc-split-narrow .dc-lab .dc-fmt-name { display: block; margin-top: 0.15em; }
 
 /* A format's icon and swatch in text (fmtMark), lined up as the charts' format labels are (story-lib formatLabel):
    the icon centered on the capitals, the swatch standing on the baseline, as tall as a capital but no wider than
@@ -41,9 +40,6 @@
 #decision .dc-fmt-sw { display: inline-block; width: min(1cap, 0.63em); height: min(1cap, 0.63em); margin-right: 0.28em;
   border-radius: 3px; vertical-align: baseline; }
 
-@media (max-width: 899px) {
-  #decision .dc-q { line-height: 1.2; }
-}
 @media (forced-colors: active) {
-  #decision .dc-fmt-sw { forced-color-adjust: none; }
+  #decision :is(.dc-fmt-sw, .dc-seg, .dc-whole) { forced-color-adjust: none; }
 }
