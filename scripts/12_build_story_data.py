@@ -1234,7 +1234,8 @@ def page_claims(d: dict, pub: Published) -> list[tuple[str, str]]:
     claim("2.1 source", f"King County Elections, certified {long_date(lv['kc_date'], '%b')}")
 
     # Where readers went
-    claim("3.1 card", f"In 2016, {h16['Print']} of every 100 books Seattle borrowed were print.")
+    most_print = "In 2016, most of the books Seattle borrowed were print."
+    claim("3.1 card", true_or(h16["Print"] > 50, most_print, "print was not most of 2016's borrowing"))
     claim("3.1 card", f"That year, Seattle borrowed {totals[2016] / 1e6:.1f} million books.")
     most = f"the most of any year since {min(totals)}."
     most = true_or(totals[2025] == max(totals.values()), most, "not the highest year")
@@ -1245,7 +1246,8 @@ def page_claims(d: dict, pub: Published) -> list[tuple[str, str]]:
     steady = true_or(spread < 1.03, "held steady.", "changed by more than 3%")
     in_range = 3.85e6 <= rc["print_min_2016_2019"] and rc["print_max_2016_2019"] < 4.0e6
     about_39 = true_or(in_range, "about 3.9 million", f"{rc['print_min_2016_2019']:,}-{rc['print_max_2016_2019']:,}")
-    claim("3.2 card", f"By 2019, print had fallen to {h19['Print']} of every 100, though print borrowing {steady}")
+    share_fell = f"By 2019, print's share fell, though print borrowing {steady}"
+    claim("3.2 card", true_or(h19["Print"] < h16["Print"], share_fell, "print's share did not fall from 2016 to 2019"))
     claim("3.2 card", f"Print stayed at {about_39} checkouts a year from 2016 to 2019.")
     grew = f"{rc['digital_growth_2016_2019']:.0%}"
     claim("3.2 card", f"The change came from digital borrowing, which grew {grew} over those three years.")
@@ -1254,35 +1256,25 @@ def page_claims(d: dict, pub: Published) -> list[tuple[str, str]]:
     closed = pd.Timestamp(pub.event("covid_closure")["start"])
     peak = rc["print_max_month_apr_jul_2020"]
     below_100 = true_or(peak < 100, "fell below 100 a month", f"peaked at {peak}")
-    claim("3.3 card", f"In 2020, the pandemic closed the branches and cut print to {h20['Print']} of every 100.")
-    claim(
-        "3.3 card",
-        f"From April to July, print checkouts {below_100}, and e-book borrowing for the year rose "
-        f"{rc['ebook_growth_2019_2020']:.0%} over 2019.",
-    )
+    claim("3.3 card", f"In 2020, the pandemic pushed e-book borrowing up {rc['ebook_growth_2019_2020']:.0%}.")
+    claim("3.3 card", f"The branches closed in {closed:%B}, and from April to July print checkouts {below_100}.")
     claim("3.3 card", f"Print restarted in {curbside:%B} with curbside pickup.")
     claim("3.3 source", f"SPL closed its buildings on {long_date(closed)}")
     claim("3.3 source", f"No-contact curbside pickup began in {curbside:%B %Y}.")
 
     partial = h20["Print"] < h25["Print"] < h19["Print"]
-    recovered = f"By 2025, print had recovered to {h25['Print']} of every 100, well below its 2019 share."
-    claim("3.4 card", true_or(partial, recovered, "no partial recovery"))
-    claim(
-        "3.4 card",
-        f"Print checkouts in 2025 were {rc['print_2025_vs_2019']:.0%} of their 2019 level, while digital checkouts "
-        f"were {rc['digital_2025_vs_2019']:.0%} higher than in 2019.",
-    )
+    two_thirds = abs(rc["print_2025_vs_2019"] - 2 / 3) < 0.03
+    recovered = "By 2025, print borrowing was only two thirds of its 2019 level."
+    claim("3.4 card", true_or(partial and two_thirds, recovered, f"print in 2025 is {rc['print_2025_vs_2019']:.0%} of 2019"))
+    claim("3.4 card", f"Digital checkouts, meanwhile, were {rc['digital_2025_vs_2019']:.0%} higher than in 2019.")
 
     momentum = dem["momentum"]
     fastest = max(momentum, key=momentum.get) == "E-audiobook" and momentum["Print"] < 0
-    growing = (
-        f"In 2026, e-audiobooks are growing fastest, up {momentum['E-audiobook']:.1%} this year while print fell "
-        f"{-momentum['Print']:.1%}."
-    )
+    growing = f"In 2026, e-audiobooks grew fastest, up {momentum['E-audiobook']:.1%}, while print fell {-momentum['Print']:.1%}."
     claim("3.5 card", true_or(fastest, growing, "e-audiobooks are not the fastest-growing format"))
-    largest = f"On first checkouts, the e-audiobook became the largest format, with {h26['E-audiobook']} of every 100."
+    largest = f"On first checkouts, the e-audiobook became the largest format, at {h26['E-audiobook']}%."
     claim("3.5 card", true_or(max(h26, key=h26.get) == "E-audiobook", largest, "not the largest format"))
-    leads = f"Counting renewals, as SPL does, print still leads with an estimated {r26['Print']} of every 100."
+    leads = f"Counting renewals, as SPL does, print still leads, at an estimated {r26['Print']}%."
     claim("3.5 card", true_or(max(r26, key=r26.get) == "Print", leads, "print does not lead with renewals"))
     claim("3.5 source", f"Growth: January-{last_month:%B} 2026 against January-{last_month:%B} 2025, first checkouts.")
     claim("3.5 credit", f"Jan-{last_month:%b} 2026 vs 2025")
