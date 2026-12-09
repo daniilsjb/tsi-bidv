@@ -1,4 +1,4 @@
-/* levers.js - scene 6, "Two levers on the wait" (side layout, 3 steps).
+/* levers.js - scene 6, "What controls the wait" (side layout, 3 steps).
  *
  * The 2,700 e-audiobook holds for Theo of Golden, drawn with the hook's queue motif (window.StoryQueue, defined
  * in hook.js): 1 dot = 10 people waiting; the ringed last dot is the reader, labeled "no. 2,700" (after the
@@ -13,7 +13,7 @@
  *        on the central path (STORY_DATA.policy.queue, about half of digital spending at 10 per license) x 10 / N.
  *   5.2  The step itself animates N from 10 to 5 (so a clicker drives the demo): the back half of every
  *        column drops into a new band under a new row of tickets, and every queue's cost doubles.
- *   5.3  The second lever, the license: two lanes. Theo of Golden: 2,700 waiting, one reader per license,
+ *   5.3  The kind of license, the second control: two lanes. Theo of Golden: 2,700 waiting, one reader per license,
  *        "no. 2,700" at the end. Heated Rivalry: 0 waiting, an open door; its 7,207 loans are text, never dots.
  *        A note: Braiding Sweetgrass is also Always Available.
  * A user's slider value lives in ctx.keep only until the next step change. Chart marks are pointer-only

@@ -1,69 +1,49 @@
-/* Scene-specific styles for the "decision" scene (js/scenes/decision.js). */
+/* Scene-specific styles for the "decision" scene, "The question" (js/scenes/decision.js). The same in every mode and
+   layout: talk mode leads, and reading mode adds only its prose under the headline. */
 
 #decision .dc-stage { position: absolute; inset: 0; font-family: var(--serif); color: var(--ink); }
 #decision .dc-stage p { margin: 0; }
 
-/* Docked thumbnail of the Theo queue, top-left. */
-#decision .dc-thumb { position: absolute; left: 0; top: 0; }
-#decision .dc-thumb-cap { font-size: var(--chart-font); color: var(--ink-2); line-height: 1.3; margin-bottom: 0.35em; }
-#decision .dc-thumb-cap em { font-style: italic; }
-#decision .dc-thumb-row { display: flex; align-items: flex-end; gap: 0.5em; }
-#decision .viz .dc-thumb-row svg { display: block; flex: none; overflow: visible; }
-#decision .dc-you { font-size: var(--chart-font); line-height: 1.3; color: var(--ink); white-space: nowrap; }
-#decision .dc-you strong { font-weight: 700; }
-#decision .dc-thumb-key { font-size: max(13px, calc(var(--chart-font) * 0.9)); color: var(--muted); margin-top: 0.3em; line-height: 1.3; }
+/* 2.1: one large number, read top-down as a sentence; the words around it quiet, the formats in full ink.
+   Positioned and scaled by transform (decision.js). */
+#decision .dc-big { position: absolute; left: 0; top: 0; transform-origin: 0 0; text-align: center; will-change: transform, opacity; }
+#decision .dc-big-value { font: 500 calc(var(--chart-font-xl) * 2.5)/1 var(--display); letter-spacing: -0.01em;
+  font-variant-numeric: lining-nums proportional-nums; color: var(--ink); white-space: nowrap; }
+#decision :is(.dc-big-lead, .dc-big-for) { font: 400 calc(var(--chart-font-lg) * 1.5)/1.3 var(--serif); color: var(--ink-2); white-space: nowrap; }
+#decision .dc-big-lead { margin-bottom: 0.5em; }
+#decision .dc-big-for { margin-top: 0.55em; }
+#decision .dc-big-for .dc-fmt { color: var(--ink); }
 
-/* Stat tiles (value first, then label), positioned and scaled by transform. */
-#decision .dc-tile { position: absolute; left: 0; top: 0; transform-origin: 0 0; padding: 1.05em 1.35em 1.15em; will-change: transform, opacity; }
-#decision .dc-tile .tile-value { font-variant-numeric: proportional-nums; white-space: nowrap; }
-#decision .dc-tile .tile-label { white-space: nowrap; }
-#decision .dc-vote { display: flex; align-items: center; gap: 0.6em; margin-top: 0.95em; padding-top: 0.85em; border-top: 1px solid var(--line);
-  font-size: var(--chart-font); color: var(--ink-2); white-space: nowrap; }
-/* The new digital money inside the $69.4M: one quiet line under the label. */
-#decision .dc-new { font-size: var(--chart-font); line-height: 1.3; color: var(--ink-2); margin-top: 0.4em; white-space: nowrap; }
-#decision .dc-new span { display: block; }
-#decision .dc-people { display: inline-flex; gap: 0.08em; flex: none; }
-#decision .dc-people .is-yes { color: var(--ink); }
-#decision .dc-people .is-no { color: var(--axis); }
-#decision .viz .dc-people svg { width: 1.25em; height: 1.25em; display: block; }
-#decision .dc-budget .tile-value { font-size: calc(var(--chart-font-xl) * 0.6); }
-#decision .dc-budget .dc-unit { font-size: 0.62em; font-weight: 600; letter-spacing: 0; color: var(--ink-2); }
-#decision .dc-budget .tile-label { font-size: var(--chart-font); margin-top: 0.45em; }
-
-/* The box is drawn by ::before, so 2.2 can fade the box alone: the text turns --muted at full opacity
-   (5.4:1 light, 5.5:1 dark on the surface) instead of fading with it. Durations come from decision.js
-   (--dc-fade-dur is 0 under reduced motion and on redraws). */
-#decision .dc-tile.tile { background: none; border-color: transparent; box-shadow: none; }
-#decision .dc-tile::before { content: ""; position: absolute; inset: 0; z-index: -1; border: 1px solid var(--line);
-  border-radius: var(--radius); background: var(--surface); pointer-events: none;
-  transition: opacity var(--dc-fade-dur, 0ms) ease var(--dc-fade-delay, 0ms); }
-#decision .dc-tile .tile-value, #decision .dc-tile .tile-label, #decision .dc-vote, #decision .dc-unit, #decision .dc-new,
-#decision .dc-people .is-yes { transition: color var(--dc-fade-dur, 0ms) ease var(--dc-fade-delay, 0ms); }
-#decision .dc-tile.is-quiet::before { opacity: 0.45; }
-#decision .dc-tile.is-quiet .tile-value, #decision .dc-tile.is-quiet .tile-label, #decision .dc-tile.is-quiet .dc-vote,
-#decision .dc-tile.is-quiet .dc-new,
-#decision .dc-tile.is-quiet .dc-unit, #decision .dc-tile.is-quiet .dc-people .is-yes { color: var(--muted); }
-
-/* The question, set in the display serif of the headlines so it reads as the page's own voice. */
-#decision .dc-q { position: absolute; left: 0; top: 0; font-family: var(--display); font-weight: 500; line-height: 1.12;
+/* 2.2: the question, set in the display serif of the headlines so it reads as the page's own voice. */
+#decision .dc-q { position: absolute; left: 0; top: 0; font-family: var(--display); font-weight: 400; line-height: 1.12;
   letter-spacing: -0.005em; font-variant-numeric: lining-nums; color: var(--ink); text-wrap: balance; }
-#decision .dc-q-part, #decision .dc-chip { will-change: transform, opacity; }
-#decision .dc-q-text { text-wrap: balance; }
-#decision .dc-chips { display: flex; flex-wrap: wrap; gap: 0.32em 0.4em; margin: 0.42em 0 0.4em; font-size: max(var(--chart-font), 0.6em); }
-#decision .dc-chip { display: inline-flex; align-items: center; gap: 0.42em; padding: 0.34em 1.05em 0.34em 0.8em; border: 1px solid var(--axis);
-  border-radius: var(--radius); background: var(--surface); font: 500 1em/1.2 var(--serif); letter-spacing: 0; color: var(--ink); white-space: nowrap; }
-#decision .dc-chip-icon { display: inline-flex; color: var(--ink-2); }
-#decision .viz .dc-chip-icon svg { width: 1.15em; height: 1.15em; display: block; }
-#decision .dc-chip-sw { width: 0.62em; height: 0.62em; border-radius: 3px; flex: none; }
-#decision .viz svg.dc-q-you { display: inline-block; width: 0.78em; height: 0.78em; margin-left: 0.22em; vertical-align: -0.04em; overflow: visible; }
+#decision .dc-q-part, #decision .dc-fmt-item { will-change: transform, opacity; }
+/* 2.2 is bare (no caption under it), so in the caption layout the question centers on the frame, not on the chart's
+   box above the caption's room. */
+:root[data-layout="caption"] #decision[data-bare] .dc-q { translate: 0 calc(var(--cap-h) / 2); }
+/* One level of emphasis, as in 2.1: the question's words are quiet (--ink-2, regular), and only what is asked, the
+   formats and "how long readers wait?", is in full ink. */
+#decision .dc-q-text { text-wrap: balance; color: var(--ink-2); }
+#decision .dc-q-key { color: var(--ink); white-space: nowrap; } /* a phone breaks before it, not inside it */
+/* The formats, the question's second line: a list inside the sentence, in its type and rhythm, so the three lines
+   read as one paragraph; the names are in full ink, the commas and "and" quiet. Each item (with its comma or "and")
+   is one inline block, so it moves as one piece; a narrow screen wraps between formats. */
+#decision .dc-fmts { margin: 0; }
+#decision .dc-fmt-item { display: inline-block; white-space: nowrap; }
+#decision .dc-fmt-sep { color: var(--ink-2); white-space: pre; }
+#decision .dc-fmt { display: inline-block; color: var(--ink); white-space: nowrap; }
+
+/* A format's icon and swatch in text (fmtMark), lined up as the charts' format labels are (story-lib formatLabel):
+   the icon centered on the capitals, the swatch standing on the baseline, as tall as a capital but no wider than
+   0.55 of the icon. */
+#decision .dc-fmt-icon { display: inline-block; margin-right: 0.24em; color: var(--ink-2); vertical-align: calc(0.5cap - 0.575em); }
+#decision .viz .dc-fmt-icon svg { width: 1.15em; height: 1.15em; display: block; }
+#decision .dc-fmt-sw { display: inline-block; width: min(1cap, 0.63em); height: min(1cap, 0.63em); margin-right: 0.28em;
+  border-radius: 3px; vertical-align: baseline; }
 
 @media (max-width: 899px) {
-  #decision .dc-tile { padding: 0.8em 1em 0.9em; }
   #decision .dc-q { line-height: 1.2; }
 }
 @media (forced-colors: active) {
-  #decision .dc-chip-sw { forced-color-adjust: none; }
+  #decision .dc-fmt-sw { forced-color-adjust: none; }
 }
-
-/* The smallest phones (320px): the vote line wraps instead of widening the page. */
-@media (max-width: 360px) { #decision .dc-vote, #decision .dc-new { white-space: normal; } }

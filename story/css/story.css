@@ -331,8 +331,10 @@ main { position: relative; }
 .statement .close-rules li::marker { font: italic 400 1em var(--display); color: var(--accent); }
 .statement .refrain { margin-top: 1.4em; font-size: calc(var(--step-text) * 1.05); color: var(--ink-2); }
 #close .lede { font-size: var(--step-text); margin-top: 1.4em; }
-.card ol { margin: 0.25em 0 0; padding-left: 1.4em; color: var(--ink-2); }
-.card li + li { margin-top: 0.2em; }
+/* The agenda: the four parts after the decision's question, numbered as the close numbers its rules. */
+.statement .agenda-parts { margin: 0.9em 0 0; padding-left: 1.6em; font: 500 calc(var(--step-text) * 1.6)/1.3 var(--display); color: var(--ink); }
+.statement .agenda-parts li + li { margin-top: 0.2em; }
+.statement .agenda-parts li::marker { font: italic 400 1em var(--display); color: var(--accent); }
 /* At the bottom center, in one strip with the theme and Keys buttons (it appears only on the title). */
 .scroll-cue { position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); white-space: nowrap; font-size: var(--ui-font); color: var(--ink-2); display: flex; gap: 10px; align-items: center; }
 .scroll-cue svg { width: 18px; height: 18px; animation: cue 2s var(--ease) infinite; }
@@ -388,6 +390,13 @@ main { position: relative; }
 :root { --info-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Ccircle cx='9' cy='9' r='8.1' fill='none' stroke='%23000' stroke-width='1.3'/%3E%3Ccircle cx='10.1' cy='5.2' r='1.2'/%3E%3Cpath d='M9.7 7.9 8.5 13.1' stroke='%23000' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
   --plus-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M9 3.2v11.6M3.2 9h11.6' stroke='%23000' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E"); }
 .data-btn { position: absolute; right: 4.5vw; bottom: 2.4vh; z-index: 3; }
+/* A bare step (data-bare on the step, e.g., the decision's question) is its graphic alone, like a statement: no
+   headline, credit row, hairline, or buttons (story-core.js sets data-bare on the scene while it is active). Its card
+   stays in the page, out of sight in every layout, for screen readers and as the scroll stop. */
+.scene[data-bare] > .graphic > :is(.frame-caption, .frame-credit, .data-btn, .sources-btn, .frame-flag) { visibility: hidden; }
+.scene[data-bare] > .graphic::after { visibility: hidden; }
+.step[data-bare] > .card { position: absolute; width: 1px; height: 1px; max-width: none; padding: 0; border: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 :is(.data-btn, .card-data-btn, .sources-btn, .card-sources-btn):hover { color: var(--accent); }
 /* The in-card copies of the buttons, used only on the one-column phone layout (see the narrow block). The corner
    Sources button is placed beside "Show the data" by story-core.js. */
@@ -549,10 +558,6 @@ main { position: relative; }
   left: var(--frame-pl); right: var(--frame-pr, 4.5vw); bottom: calc(2vh + var(--frame-row) + 0.5vh); border-top: 1px solid var(--line);
   pointer-events: none; }
 .frame-credit p { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-/* The road map of 2.2 in the caption: numbered parts in a row (the card has the list on the rail). */
-.frame-agenda { display: flex; flex-wrap: wrap; gap: 0.3em 1.2em; margin: 0; padding: 0; list-style: none; counter-reset: part; color: var(--ink-2); }
-.frame-agenda li { counter-increment: part; display: inline-flex; align-items: baseline; gap: 0.4em; white-space: nowrap; }
-.frame-agenda li::before { content: counter(part); font: italic 500 1.2em/1 var(--display); color: var(--accent); }
 /* A new step's text fades in, as the chart animates on its own. */
 :is(.frame-label, .frame-caption, .frame-credit).is-new > *, :is(.frame-label, .frame-flag).is-new { animation: frame-in 0.35s var(--ease) both; }
 :root[data-motion="off"] :is(.frame-label, .frame-caption, .frame-credit).is-new > *, :root[data-motion="off"] :is(.frame-label, .frame-flag).is-new { animation: none; }
@@ -584,8 +589,6 @@ main { position: relative; }
   --cap-h: calc(var(--cap-talk) * 1.1 * 2 + 2.4vh + var(--cap-extra, 0px)); }
 :root[data-layout="caption"][data-mode="reading"] .scene {
   --cap-h: calc(var(--cap-head) * 1.1 * 2 + var(--cap-body) * 0.45 + var(--cap-body) * 1.45 * 3 + 2.4vh + var(--cap-extra, 0px)); }
-:root[data-layout="caption"] #decision { --cap-extra: calc(var(--cap-body) * 2.9); } /* the road map, up to two rows */
-:root[data-layout="caption"][data-mode="talk"] #decision { --cap-extra: calc(var(--cap-talk) * 1.2); } /* the road map, one row */
 :root[data-layout="caption"] .scene > :is(.graphic, .steps) { grid-column: 1; }
 :root[data-layout="caption"] .scene > .graphic {
   padding: var(--frame-top) var(--frame-pr) calc(var(--frame-foot) + var(--cap-h)) var(--frame-pl); }
@@ -608,8 +611,6 @@ main { position: relative; }
 .cap-read h2 { font-size: var(--cap-head); }
 .cap-read p { font-size: var(--cap-body); line-height: 1.45; color: var(--ink-2); max-width: 52em; margin-top: 0.45em; }
 .cap-read p + p { margin-top: 0.3em; }
-.frame-caption .frame-agenda { margin-top: 0.55em; font-size: calc(var(--cap-body) * 0.95); }
-:root[data-mode="talk"] .frame-caption .frame-agenda { margin-top: 0.4em; font-size: calc(var(--cap-talk) * 0.58); }
 
 /* A short confirmation at the bottom center (the P key), also read out by screen readers. */
 .status-toast { position: fixed; left: 50%; bottom: 20px; z-index: 45; transform: translate(-50%, 6px); padding: 6px 14px;

@@ -1210,14 +1210,15 @@ def page_claims(d: dict, pub: Published) -> list[tuple[str, str]]:
     claim("1.1 card", f"If you placed a hold on this audiobook on {held}, you were number {you} in line.")
     share = f"{theo['digital_share']:.0%}"
     holds_total = f"{theo['total']:,}"
-    claim("1.2 card", f"In all, this one book had {holds_total} holds, and {share} of them were for a digital copy.")
+    most = true_or(theo["digital_share"] > 0.5, "most", f"digital share {share} is not most")
+    claim("1.2 card", f"Altogether, this one book had {holds_total} holds, and {most} of them were for a digital copy.")
     claim("1.2 source", f"Holds at The Seattle Public Library on {held}, from SPL's Shelf Talk blog ({blog}).")
 
-    # The decision
+    # The question
     claim(
         "2.1 card",
-        f"In {lv['vote_date']:%B}, Seattle voters renewed the library levy, with {millions(lv['collections'])} for "
-        f"collections from {LEVY_YEARS[0]} to {LEVY_YEARS[-1]}.",
+        f"In {lv['vote_date']:%B}, voters renewed the library levy: {millions(lv['collections'])} for collections "
+        f"through {LEVY_YEARS[-1]}.",
     )
     three_in_four = true_or(round(lv["vote_yes"] * 4) == 3, "three in four voters", "voters")
     claim(
@@ -1227,8 +1228,8 @@ def page_claims(d: dict, pub: Published) -> list[tuple[str, str]]:
     )
     claim(
         "2.1 card",
-        f"Its new money for e-books and e-audiobooks is {millions(levy_digital)}, about {millions(lv['digital_year'])} "
-        f"a year next to a books-and-materials budget of {millions(lv['materials_budget_2025'])}.",
+        f"The new money for e-books and e-audiobooks is about {millions(lv['digital_year'])} a year, next to a "
+        f"books-and-materials budget of {millions(lv['materials_budget_2025'])}.",
     )
     claim("2.1 source", f"King County Elections, certified {long_date(lv['kc_date'], '%b')}")
 
@@ -1347,7 +1348,7 @@ def page_claims(d: dict, pub: Published) -> list[tuple[str, str]]:
     page = pub.row("2023", "overdrive_holds_share")["location"][1:]
     claim("4.5 source and credit", f"SPL 2024 Annual Levy Report, p. {page}")
 
-    # Two levers on the wait
+    # What controls the wait
     licenses_10, licenses_5 = copies[n]["E-audiobook"], copies[n2]["E-audiobook"]
     cost_10 = queue_cost[n]["E-audiobook"]
     claim(

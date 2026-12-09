@@ -302,7 +302,7 @@
    * The dialog's "Download CSV" link is built from the table's own columns and rows (numbers unformatted), so
    * it always matches the table; `csv`, when given, adds a second link, "Full dataset (CSV)".
    * On the one-column phone layout the button is shown inside each step card instead (.card-data-btn), so the
-   * card layer can never cover it.
+   * card layer can never cover it. A bare step (`data-bare`, see syncStepFlags) has no button.
    */
   Story.table = (ctx, spec) => {
     let btn = ctx.graphic.querySelector('.data-btn');
@@ -359,7 +359,7 @@
     // In-card copies for the phone layout; they open the same, current table.
     ctx.steps.forEach((s) => {
       const card = s.querySelector('.card');
-      if (!card) return;
+      if (!card || s.hasAttribute('data-bare')) return;
       let pb = card.querySelector(':scope > .card-data-btn');
       if (!pb) {
         pb = document.createElement('button');
@@ -390,12 +390,16 @@
         s.classList.toggle('has-card-data', innerHeight * 0.96 - card.offsetHeight < btnBottom - 2);
       }
     });
-    syncDataButton(ctx);
+    syncStepFlags(ctx);
     placeSourcesButton(ctx);
   }
-  function syncDataButton(ctx) {
+  /** The active step's flags, copied to the scene for CSS: `data-btn-in-card` (above), and `data-bare` for a step
+   *  that is its graphic alone (`data-bare` on the step, such as the decision's question): no headline, credit row,
+   *  hairline, or buttons, and its card, still read by screen readers, out of sight in every layout. */
+  function syncStepFlags(ctx) {
     const s = ctx.steps[ctx.step];
     ctx.el.toggleAttribute('data-btn-in-card', !!(s && s.classList.contains('has-card-data')));
+    ctx.el.toggleAttribute('data-bare', !!(s && s.hasAttribute('data-bare')));
   }
   /** The Sources button sits left of "Show the data", 1.5 times the text size away, wherever the scene's CSS puts
    *  that. Both are text buttons of the same height, so they share a top
@@ -413,7 +417,7 @@
 
   /* ---------- The frame around each chart: label, caption, credit, and Sources ---------- */
   /** One step's text, read once from its card: the part label (added to the card), the talk and reading headlines,
-   *  the body, the road map list (2.2), the credit, and the fine print. */
+   *  the body, the credit, and the fine print. */
   function readStep(stepEl, sceneLabel) {
     const card = stepEl.querySelector('.card');
     const label = stepEl.dataset.label || sceneLabel || '';
@@ -430,7 +434,6 @@
     const h2 = card.querySelector(':scope > h2');
     const talkEl = card.querySelector(':scope > .talk');
     card.classList.toggle('has-talk', !!talkEl);
-    const ol = card.querySelector(':scope > ol');
     const html = (n) => (n ? n.innerHTML : '');
     return {
       label,
@@ -440,7 +443,6 @@
       talk: html(talkEl || h2),
       body: Array.from(card.querySelectorAll(':scope > p:not(.label):not(.talk):not(.source):not(.credit)'))
         .map((p) => `<p>${p.innerHTML}</p>`).join(''),
-      agenda: ol ? `<ol class="frame-agenda">${ol.innerHTML}</ol>` : '',
       credit: html(card.querySelector(':scope > .credit')),
       sources: Array.from(card.querySelectorAll(':scope > .source')).map((p) => p.innerHTML),
     };
@@ -511,8 +513,8 @@
     if (F.label.textContent !== f.label) { F.label.textContent = f.label; fresh.push(F.label); }
     if (F.flag.hidden === f.illustrative) { F.flag.hidden = !f.illustrative; if (f.illustrative) fresh.push(F.flag); }
     F.flag.dataset.note = f.note;
-    F.caption.innerHTML = `<div class="cap-talk"><h2>${f.talk}</h2>${f.agenda}</div>` +
-      `<div class="cap-read"><h2>${f.head}</h2>${f.body}${f.agenda}</div>`;
+    F.caption.innerHTML = `<div class="cap-talk"><h2>${f.talk}</h2></div>` +
+      `<div class="cap-read"><h2>${f.head}</h2>${f.body}</div>`;
     F.credit.innerHTML = f.credit ? `<p>${f.credit}</p>` : '';
     F.btn.hidden = !f.credit && !f.sources.length;
     // A new step's text fades in (CSS; none with motion off), as the chart animates on its own.
@@ -611,7 +613,7 @@
     ctx.step = index;
     ctx.steps.forEach((s, i) => s.classList.toggle('is-active', i === index));
     ctx.el.dataset.step = index;
-    syncDataButton(ctx);
+    syncStepFlags(ctx);
     syncFrame(ctx);
     const mod = modules.get(ctx.id);
     if (mod && ctx.state.inited) safe(() => mod.render(ctx, index, prev), ctx.id + '.render');
