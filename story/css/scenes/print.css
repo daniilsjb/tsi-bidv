@@ -1,6 +1,9 @@
 /* Scene-specific styles for the "print" scene (js/scenes/print.js). */
 
-#print .viz .pr-num { font-size: calc(var(--chart-font-lg) * 1.3); font-weight: 700; fill: var(--ink); letter-spacing: -0.01em;
+/* One size up from the other charts: two waffles leave room to spare. text.x outranks the shared .viz .label-lg. */
+#print .viz text { font-size: calc(var(--chart-font) * 1.15); }
+#print .viz text.label-lg { font-size: calc(var(--chart-font-lg) * 1.15); }
+#print .viz text.pr-num { font-size: calc(var(--chart-font-lg) * 1.5); font-weight: 700; fill: var(--ink); letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums; }
 #print .viz .pr-minor { fill: var(--ink-2); font-weight: 500; }
 #print .viz .pr-minor-num { font-variant-numeric: tabular-nums; font-weight: 600; }

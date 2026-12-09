@@ -73,12 +73,12 @@
     const rowMain = Math.round(Math.max(fn, iconS) * 1.25);
     const rowSmall = Math.round(Math.max(fs, iconS) * 1.45);
     const legendH = rowMain + 6 + 2 * rowSmall;
-    const colGap = Math.round(Math.max(24, W * (narrow ? 0.06 : 0.085)));
+    const colGap = Math.round(Math.max(24, W * (narrow ? 0.06 : 0.075)));
     const gap = 2;
 
     const hAvail = (W - colGap) / 2;
     const size = Math.min(H - bottomReserve - titleH - titleGap - legGap - legendH,
-      hAvail, narrow ? 999 : Math.max(300, Math.min(470, W * 0.42)));
+      hAvail, narrow ? 999 : Math.max(340, Math.min(560, W * 0.45)));
     const sq = Math.max(5, Math.floor((size - 9 * gap) / 10));
     const pitch = sq + gap;
     const ww = 10 * sq + 9 * gap;
