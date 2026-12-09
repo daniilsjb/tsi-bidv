@@ -175,12 +175,26 @@
   L.formatLabel = (parent, format, text, opts = {}) => {
     const g = parent.append('g').attr('class', 'format-label').attr('transform', `translate(${opts.x || 0},${opts.y || 0})`);
     const size = opts.size || 18;
-    L.icon(g, L.ICON_OF[format] || format, { x: 0, y: -size * 0.82, size, stroke: 'var(--ink-2)' });
+    const swatch = size * 0.55;
+    const label = g.append('text').attr('class', opts.cls || 'label-strong').attr('x', size + 6 + swatch + 6).attr('y', 0).text(text);
+
+    // Both marks line up with the capitals: the icon centered on them, the swatch standing on the baseline, as tall
+    // as a capital but never wider than its slot (so the gaps hold when the text is large next to the icon).
+    const cap = L.capHeight(label.node());
+    const side = Math.min(cap, swatch);
+    L.icon(g, L.ICON_OF[format] || format, { x: 0, y: -cap / 2 - size / 2, size, stroke: 'var(--ink-2)' });
     // swatch so the label also ties to the mark's color (text itself stays ink)
-    g.append('rect').attr('x', size + 6).attr('y', -size * 0.62).attr('width', size * 0.55).attr('height', size * 0.55)
+    g.insert('rect', 'text').attr('x', size + 6 + (swatch - side) / 2).attr('y', -side).attr('width', side).attr('height', side)
       .attr('rx', 2).attr('fill', window.Story.color(format));
-    g.append('text').attr('class', opts.cls || 'label-strong').attr('x', size + 6 + size * 0.55 + 6).attr('y', 0).text(text);
     return g;
+  };
+
+  /** Cap height in px of an SVG text element's font (the rendered height of "H"). */
+  const capCanvas = document.createElement('canvas').getContext('2d');
+  L.capHeight = (textNode) => {
+    const cs = getComputedStyle(textNode);
+    capCanvas.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    return capCanvas.measureText('H').actualBoundingBoxAscent;
   };
 
   /** Standard transition helper honoring reduced motion. */
