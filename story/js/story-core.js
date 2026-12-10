@@ -452,8 +452,8 @@
   const FLASK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" ' +
     'stroke-linejoin="round" aria-hidden="true"><path d="M10 2v7.3L4.6 19.5A1.7 1.7 0 0 0 6.1 22h11.8a1.7 1.7 0 0 0 ' +
     '1.5-2.5L14 9.3V2M8.5 2h7M7 15.5h10"/></svg>';
-  /** What the flag's tooltip says when the step gives no note of its own (data-illustrative="..."). */
-  const FLAG_NOTE = 'Modeled by the author, not measured.';
+  /** What the flag's tooltip says: one generic note for every step (a step may still give its own, data-illustrative="..."). */
+  const FLAG_NOTE = 'Example only, may be inaccurate.';
   /** The flag; `note` is its tooltip (hover, or a tap) and, in the card, screen-reader text after the word. */
   function flagEl(tag, cls, note) {
     const n = document.createElement(tag);
