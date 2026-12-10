@@ -31,7 +31,7 @@
    *  (dark), not a pale tint: e-book and e-audiobook must stay apart from each other on a washed-out projector. */
   function fadedColor(ctx, color) {
     const dark = document.documentElement.dataset.theme === 'dark';
-    return d3.interpolateRgb(ctx.color(dark ? '--fade' : '--page'), color)(dark ? 0.55 : 0.6);
+    return d3.interpolateRgb(ctx.color(dark ? '--fade' : '--page'), color)(dark ? 0.38 : 0.6);
   }
 
   let activeCtx = null; // for the section listener
