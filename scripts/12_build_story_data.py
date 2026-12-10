@@ -375,10 +375,6 @@ def peers_and_licenses(pub: Published) -> dict:
         },
     ]
 
-    rivalry = pub.row("2026-06", "eaudiobook_checkouts_heated_rivalry")
-    rivalry_years = int(pub.value("2025", "unlimited_access_years_heated_rivalry"))
-    rivalry_through = pub.date(rivalry["source_id"])  # the 2026 list runs to the post's date
-    rivalry_access = "one year" if rivalry_years == 1 else f"{rivalry_years} years"
     sweetgrass = pub.row("2025", "eaudiobook_checkouts_braiding_sweetgrass")
     sweetgrass_years = int(pub.value("2023-2025", "top_book_years_braiding_sweetgrass"))
     sweetgrass_rank = pub.row("2025", "eaudiobook_rank_braiding_sweetgrass")
@@ -388,15 +384,9 @@ def peers_and_licenses(pub: Published) -> dict:
         "years; Always Available per SPL's Q1 2026 Levy Report."
     )
     licenses = {
-        "heated_rivalry": {
-            "checkouts": int(rivalry["value"]),
-            "period": f"January 1 to {rivalry_through:%B} {rivalry_through.day}, 2026",
-            "model": f"Unlimited access for {rivalry_access}, bought in 2025",
-            "source": rivalry["source_id"],
-        },
         "braiding_sweetgrass": {
             "checkouts": int(sweetgrass["value"]),
-            "period": "Jan 1-Nov 30, 2025",
+            "period": "January to November 2025",  # Jan. 1 through Nov. 30, checked against the quote
             "model": sweetgrass_model,
             "note": sweetgrass_note,
             "source": sweetgrass["source_id"],
@@ -406,9 +396,7 @@ def peers_and_licenses(pub: Published) -> dict:
     return {
         "peers": peers,
         "licenses": licenses,
-        "rivalry_rank": int(pub.value("2026-06", "eaudiobook_rank_heated_rivalry")),
-        "rivalry_years": rivalry_years,
-        "rivalry_through": rivalry_through,
+        "sweetgrass_years": sweetgrass_years,
         "sweetgrass_quote": sweetgrass["quote"],
     }
 
@@ -794,7 +782,6 @@ CONTRACT = {
     "holds_spend": [{"year": V, "usd": V, "share": V, "quote": V, "source": V}],
     "peers": [{"library": V, "low": V, "high": V, "scope": V, "note": V, "source": V}],
     "licenses": {
-        "heated_rivalry": {"checkouts": V, "period": V, "model": V, "source": V},
         "braiding_sweetgrass": {"checkouts": V, "period": V, "model": V, "note": V, "source": V},
     },
     "children": {
@@ -1178,7 +1165,7 @@ def data_checks(d: dict, pub: Published, data: dict, checks: Checks) -> None:
     )
     sweetgrass = pl["licenses"]["braiding_sweetgrass"]
     checks.add(
-        "Braiding Sweetgrass: Jan 1-Nov 30, 2025 and Always Available, as quoted",
+        "Braiding Sweetgrass: January to November 2025 (eleven months) and Always Available, as quoted",
         "Jan. 1 through Nov. 30" in pl["sweetgrass_quote"] and sweetgrass["model"] == "Always Available",
     )
 
@@ -1358,16 +1345,13 @@ def page_claims(d: dict, pub: Published) -> list[tuple[str, str]]:
     claim("5.2 credit", f"SPL 2024 Annual Levy Report, p. {page}")
     peers = pl["peers"]
 
-    rivalry = pl["licenses"]["heated_rivalry"]
-    rank = pl["rivalry_rank"]
-    most_borrowed = true_or(rank == 1, "Seattle's most-borrowed audiobook of 2026", f"rank {rank}")
-    bought = true_or(pl["rivalry_years"] == 1, "a year", f"{pl['rivalry_years']} years")
+    sweetgrass = pl["licenses"]["braiding_sweetgrass"]
     claim(
         "5.3 card",
-        f"{most_borrowed}, Heated Rivalry, has no queue because SPL bought {bought} of unlimited access. It had "
-        f"{rivalry['checkouts']:,} loans by the end of {pl['rivalry_through']:%B}.",
+        f"Braiding Sweetgrass, Seattle's most-borrowed book {word(pl['sweetgrass_years'])} years running, has one: "
+        f"{sweetgrass['checkouts']:,} loans in eleven months, and nobody waited.",
     )
-    claim("5.3 source", f"SPL Shelf Talk blog, {blog}")
+    claim("5.3 source", f"Theo of Golden: SPL Shelf Talk, {blog}.")
     claim("credits", f"SPL Shelf Talk, {blog}")
     claim("credits", "Projection by the author, at 2023 costs")
 

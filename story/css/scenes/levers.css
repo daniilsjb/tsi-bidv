@@ -74,8 +74,13 @@
 #levers .viz .lv-axis-strong { fill: var(--ink); font-weight: 650; }
 #levers .viz .lv-lane { fill: var(--surface); stroke: var(--grid); stroke-width: 1; }
 #levers .viz .lv-gate { stroke: var(--grid); stroke-width: 1; }
-#levers .viz .lv-loans-rest { font-weight: 400; fill: var(--ink-2); }
-#levers .viz .lv-note { fill: var(--ink-2); }
+/* 6.3: the license rule is the step's point, so it is the largest type; the open lane is dashed and empty. */
+#levers .viz .lv-rule-t { font-family: var(--display); font-size: calc(var(--chart-font-lg) * 1.55); font-weight: 600; fill: var(--ink); letter-spacing: -0.01em; }
+#levers .viz .lv-rule-t.is-narrow { font-size: calc(var(--chart-font-lg) * 1.1); }
+#levers .viz .lv-lane-open { fill: none; stroke: var(--axis); stroke-width: 1.5; stroke-dasharray: 6 4; }
+#levers .viz .lv-loans-n { font-family: var(--display); font-size: calc(var(--chart-font-lg) * 1.25); font-weight: 600; fill: var(--ink); }
+#levers .viz .lv-paren { font-weight: 400; fill: var(--ink-2); }
+#levers .viz .lv-sep { stroke: var(--line); stroke-width: 1; }
 /* The chart: solid tickets (they hold up on a projector), the weeks axis, the end of the wait, and 6.2's outline. */
 #levers .viz .lv-ticket-body { fill: var(--ink-2); }
 #levers .viz .lv-ticket-perf { stroke: var(--page); stroke-width: 1.2; stroke-dasharray: 1.5 1.5; }

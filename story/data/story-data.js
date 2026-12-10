@@ -279,8 +279,7 @@ window.STORY_DATA = {
     {"library": "Jacksonville Public Library", "low": 10, "high": 12, "scope": "digital", "note": "Holds per copy, per a library spokesperson quoted by Jacksonville Today; about 4 for print.", "source": "jaxtoday_holds_2026"}
   ],
   "licenses": {
-    "heated_rivalry": {"checkouts": 7207, "period": "January 1 to June 30, 2026", "model": "Unlimited access for one year, bought in 2025", "source": "spl_blog_audio_2026"},
-    "braiding_sweetgrass": {"checkouts": 5464, "period": "Jan 1-Nov 30, 2025", "model": "Always Available", "note": "E-audiobook. Excludes renewals. Top checked-out book of any format for the past three years; Always Available per SPL’s Q1 2026 Levy Report.", "source": "spl_blog_read_2025"}
+    "braiding_sweetgrass": {"checkouts": 5464, "period": "January to November 2025", "model": "Always Available", "note": "E-audiobook. Excludes renewals. Top checked-out book of any format for the past three years; Always Available per SPL’s Q1 2026 Levy Report.", "source": "spl_blog_read_2025"}
   },
   "children": {
     "period": "October 2025",

@@ -6,7 +6,7 @@
  * (repetition of earlier forms), with one hero figure:
  *   1 Follow readers          two 100% bars of book spending, 2027 and 2033, central path (2033 hatched)   50%
  *   2 Publish the wait        the slider track (2-20 people per license) with the peer range 9-12            27-36 weeks
- *   3 Change the license      the Theo of Golden queue against Heated Rivalry with no queue                  $24,297
+ *   3 Change the license      the Theo of Golden queue against Braiding Sweetgrass with no queue             $24,297
  *   4 Bank the early surplus  annual need (hatched) against money each year (ink step line), central path   $2.1M
  * No rust anywhere in this scene, and no ochre while an earlier section is on stage: the stage is hidden (CSS,
  * instantly) whenever this section does not carry data-current, and fades in when it does.
@@ -271,17 +271,17 @@
     return fit(box, svg, block);
   }
 
-  /* Rule 3: two queues for two e-audiobooks. Theo of Golden behind two-year licenses, with the reader ringed at the
-     end; Heated Rivalry under unlimited access, an empty lane labeled directly. The row of dots is illustrative:
+  /* Rule 3: two queues for two e-audiobooks, as in step 6.3. Theo of Golden behind one-reader licenses, with the
+     reader ringed at the end; Braiding Sweetgrass with unlimited readers, an empty lane labeled directly. The row of dots is illustrative:
      the hero figure and the table carry the numbers. */
   function drawLicense(ctx, box, F) {
     const { svg, w, h } = boxSvg(box);
     const D = ctx.data;
-    const hr = D.licenses.heated_rivalry;
+    const bs = D.licenses.braiding_sweetgrass;
     const reader = 'no. ' + int(D.theo.holds['E-audiobook']);
     const lanes = [
-      { title: D.theo.title, note: 'two-year licenses', queue: true },
-      { title: 'Heated Rivalry', note: 'unlimited access', queue: false },
+      { title: D.theo.title, note: 'one reader only', queue: true },
+      { title: 'Braiding Sweetgrass', note: 'unlimited readers', queue: false },
     ];
     const titleH = F.f * 1.35;
     const s = Math.round(Math.max(8, Math.min(F.f * 0.95, 16)));
@@ -301,8 +301,8 @@
       const g = svg.append('g').attr('class', 'rules-mark').datum(ln);
       g.append('rect').attr('x', 0).attr('y', top).attr('width', w).attr('height', laneH).attr('fill', 'transparent');
       bindTip(g, (d) => d.queue
-        ? tipRows(`${d.title}: two-year licenses`, [['People waiting', int(D.theo.holds['E-audiobook'])]], 'One reader at a time per license.')
-        : tipRows(`${d.title}: unlimited access`, [['People waiting', '0'], [`Loans, ${hr.period}`, int(hr.checkouts)]], hr.model + '.'));
+        ? tipRows(`${d.title}: one reader only`, [['People waiting', int(D.theo.holds['E-audiobook'])]], 'One reader at a time per license.')
+        : tipRows(`${d.title}: unlimited readers`, [['People waiting', '0'], [`Loans, ${bs.period}`, int(bs.checkouts)]], bs.model + '.'));
       if (ln.queue) {
         const n = Math.max(3, Math.floor((w - youW) / s));
         svg.append('g').selectAll('circle').data(d3.range(n)).join('circle')
@@ -313,7 +313,7 @@
         svg.append('text').attr('class', 'label-strong').attr('x', lx + s * 0.36 + 9).attr('y', cy).attr('dy', '0.35em').text(reader);
       } else {
         const lab = svg.append('text').attr('class', 'label-strong').attr('x', 0).attr('y', cy).attr('dy', '0.35em').text('no queue');
-        const loans = `${int(hr.checkouts)} loans`;
+        const loans = `${int(bs.checkouts)} loans`;
         const lw = lab.node().getComputedTextLength();
         if (lw + L.measure(svg, ' · ' + loans) + 4 <= w) lab.append('tspan').attr('class', 'muted').attr('font-weight', 400).text(' · ' + loans);
         const lx = lab.node().getComputedTextLength() + 10;
@@ -506,7 +506,7 @@
           `${lo} to ${hi}, marked: a hit’s longest wait is about ${st.wait[0]}-${st.wait[1]} weeks, known in advance. ` +
           `Within the range, digital spending moves by about $${d3.format('.0f')(rangeSpend(D) / 1e6)} million.`,
         `${ledger(2)} Change the license. ${D.theo.title} has ${reader} people waiting behind two-year ` +
-          `licenses, number ${reader} at the end; Heated Rivalry has no queue under unlimited access. ` +
+          `licenses, number ${reader} at the end; Braiding Sweetgrass has no queue with unlimited readers. ` +
           `For ${D.theo.title}, a year of unlimited access pays below ${usd0(breakEven(D))}.`,
         `${ledger(3)} Bank the early surplus. Annual columns on the central path: money covers need every year until ` +
           `${bk.short[0].year - 1}, and need is larger from ${bk.short[0].year}. About ${usdM1(bk.banked)} is banked by ` +
@@ -552,7 +552,6 @@
           rows: [
             { t: `${D.theo.title} (e-audiobook)`, m: `${D.theo.license_months}-month license, one reader at a time`,
               w: `${reader} (${d3.timeFormat('%B %-d, %Y')(d3.timeParse('%Y-%m-%d')(D.theo.holds_date))})`, c: '' },
-            { t: 'Heated Rivalry (e-audiobook)', m: lic.heated_rivalry.model, w: '0', c: `${int(lic.heated_rivalry.checkouts)} (${lic.heated_rivalry.period})` },
             { t: 'Braiding Sweetgrass (e-audiobook)', m: lic.braiding_sweetgrass.model, w: '0', c: `${int(lic.braiding_sweetgrass.checkouts)} (${lic.braiding_sweetgrass.period})` },
           ],
         });

@@ -13,9 +13,11 @@
  *        central path, STORY_DATA.policy.queue, about half of digital spending at 10 per license, x 10 / N).
  *   6.2  The step itself animates N from 10 to 5 (so a clicker drives the demo): the block gets twice as tall and
  *        half as long, a dashed outline keeps the shape at 10, and the readout keeps its value at 10 underneath.
- *   6.3  The kind of license, the second control: two lanes. Theo of Golden: 2,700 waiting, one reader per license,
- *        "no. 2,700" at the end. Heated Rivalry: 0 waiting, an open door; its 7,207 loans are text, never dots.
- *        A note: Braiding Sweetgrass is also Always Available.
+ *   6.3  The kind of license, the second control: two rows, each led by its license rule in large type (the point
+ *        of the step, so the eye reads the rule before the numbers). "One license, one reader only" (a ticket and
+ *        one person): Theo of Golden, its 2,700 waiting in a lane. "One license, unlimited readers" (an open door
+ *        and a crowd): Braiding Sweetgrass, Seattle's most-borrowed book, a dashed empty lane headed by its loans
+ *        (text, never dots: loans and holds are different units) with "0 waiting" where Theo's count sits.
  * A user's slider value lives in ctx.keep only until the next step change. Chart marks are pointer-only
  * (hover tooltips); the slider (its aria-valuetext), the description, and "Data" carry every value.
  */
@@ -241,86 +243,44 @@
     return { ctrlH, top0, keyY, base, avail, pxw, pc, s, tw: s * TICKET_W, labW, stackR, xs, x1: xs + maxWeeks * pxw, maxWeeks, gap };
   }
 
-  /* Lanes for 6.3: Theo of Golden (2,700 waiting) and Heated Rivalry (0 waiting), then the Braiding Sweetgrass note. */
+  /* Rows for 6.3: the license rule on the left (above each lane on phones), the book and its lane on the right.
+     Theo of Golden's lane holds the 270 dots and "2,700 waiting"; Braiding Sweetgrass's lane is empty, as tall,
+     with its loans at the top and "0 waiting" on the same line as Theo's count. */
+  const RULES = [['One license,', 'one reader only'], ['One license,', 'unlimited readers']];
   function laneGeometry(ctx, svg, s) {
     const st = ctx.state, g = st.geo, Q = st.Q;
-    const W = g.W, H = g.H;
-    const pad = Math.max(8, s * 0.55);
-    const gateW = Math.max(s * 1.9, g.f * 2.6);
-    const laneX = Math.max(0, Math.min(g.fx, W * 0.02)), laneW = W - 2 * laneX;
-    const dotsW = laneW - gateW - pad;
-    const need = Q.labelOffset(s) + g.youW + 6;
-    // Fewest rows, then the fullest last row that still leaves room for the "you" label: you are at the end.
-    let per = Math.max(8, Math.floor(dotsW / s)), bestScore = -Infinity;
-    for (let p = per; p >= 8; p--) {
-      const rws = Math.ceil(st.nDots / p), last = st.nDots - (rws - 1) * p;
-      if ((p - last) * s + s / 2 < need) continue;
-      const score = -rws * 1000 + last;
-      if (score > bestScore) { bestScore = score; per = p; }
-    }
-    const rows = Math.ceil(st.nDots / per);
-    const laneH = rows * s + 2 * pad;
-    const titleH = Math.round(g.fl * 1.45), subH = Math.round(g.f * 1.5), gapL = Math.round(Math.max(6, g.f * 0.5));
-    const between = Math.round(Math.max(18, g.f * 1.9));
-    const noteGap = Math.round(Math.max(14, g.f * 1.3));
-    const lineH = g.f * 1.38;
-    const noteIcon = Math.round(g.f * 1.2);
-    const noteW = laneW - noteIcon - 10;
-    const noteLines = wrapRich(svg, noteParts(ctx), noteW, '').length;
-    const blockH = titleH + subH + gapL + laneH;
-    const T = ctx.data.theo;
-    const iconSize = Math.round(g.f * 1.3);
-    const kw = Q.keyWidth(svg, s);
-    const titleEnd = laneX + iconSize * 1.55 + 12 + L.measure(svg, `${T.title} · ${fmt.int(T.holds['E-audiobook'])} waiting`, 'label-lg');
-    const keyOnTitle = titleEnd + 24 + kw <= laneX + laneW;
-    const keyRowH = keyOnTitle ? 0 : Math.round(Math.max(g.f * 2, 2 * Q.radius(s) + 12));
-    const total = keyRowH + 2 * blockH + between + noteGap + noteLines * lineH;
-    const top0 = Math.max(0, (H - g.bottom - total) / 2);
-    const top = top0 + keyRowH;
-    const keyPos = keyOnTitle ? { x: laneX + laneW - kw, y: top + titleH * 0.72 - g.fl * 0.33 } : { x: laneX, y: top0 + keyRowH * 0.4 };
+    const W = g.W, H = g.H, narrow = g.narrow;
+    const fr = Q.fontPx(svg, narrow ? 'lv-rule-t is-narrow' : 'lv-rule-t');
+    const pictS = Math.round(narrow ? g.fl * 1.15 : g.fl * 1.9);
+    const pictW = pictS * 1.35 + 4 * pictS;
+    const ruleW = narrow ? 0 : Math.ceil(Math.max(pictW, ...RULES.flat().map((t) => L.measure(svg, t, 'lv-rule-t'))));
+    const colGap = narrow ? 0 : Math.round(Math.max(24, g.f * 1.8));
+    const laneX = ruleW + colGap, laneW = Math.max(60, W - laneX - 1);
+    const pad = Math.round(Math.max(10, g.f * 0.8));
+    // Fewest rows that fit, then as few columns as those rows need, so the last row is (nearly) full.
+    const rows = Math.ceil(st.nDots / Math.max(8, Math.floor((laneW - 2 * pad) / s)));
+    const per = Math.ceil(st.nDots / rows);
+    const laneH = Math.round(pad + rows * s + g.f * 1.5 + pad * 0.9);  // the dots, then "2,700 waiting"
+    const titleH = Math.round(g.fl * 1.55);
+    const ruleLineH = narrow ? Math.round(Math.max(fr, pictS) * 1.35) : 0;
+    // The open lane matches Theo's height beside the rule column; on phones it shrinks to its two lines.
+    const openH = narrow ? Math.round(pad + Math.max(g.f, Q.fontPx(svg, 'lv-loans-n')) * 1.1 + g.f * 1.9 + pad * 0.9) : laneH;
+    const blockH = ruleLineH + titleH + laneH, blockH1 = ruleLineH + titleH + openH;
+    const between = Math.round(Math.max(20, g.f * 2.4));
+    const keyH = Math.round(Math.max(g.f * 2, 2 * Q.radius(s) + 12));
+    const total = keyH + blockH + blockH1 + between;
+    // Phones: from the top, so the rows clear the card that rises over the graphic's lower half.
+    const top0 = narrow ? 0 : Math.max(0, (H - g.bottom - total) / 2);
     const lanes = [0, 1].map((i) => {
-      const y = top + i * (blockH + between);
-      return { i, titleBase: y + titleH * 0.72, subBase: y + titleH + subH * 0.7, boxY: y + titleH + subH + gapL };
+      const y = top0 + keyH + i * (blockH + between);
+      return { i, y, h: i ? openH : laneH, ruleBase: y + ruleLineH * 0.72, titleBase: y + ruleLineH + titleH * 0.68, boxY: y + ruleLineH + titleH };
     });
     const slots = d3.range(st.nDots).map((j) => ({
-      x: laneX + gateW + (j % per + 0.5) * s,
+      x: laneX + pad + (j % per + 0.5) * ((laneW - 2 * pad) / per),  // the columns spread to the lane's width
       y: lanes[0].boxY + pad + (Math.floor(j / per) + 0.5) * s,
     }));
-    return { s, total, laneX, laneW, laneH, gateW, pad, per, rows, lanes, slots, noteY: lanes[1].boxY + laneH + noteGap, noteIcon, noteW, lineH, titleH, iconSize, keyPos };
-  }
-
-  function noteParts(ctx) {
-    const B = ctx.data.licenses.braiding_sweetgrass;
-    return [{ t: 'Braiding Sweetgrass', i: true }, { t: `, Seattle’s most-borrowed book of any format three years running, is also ${B.model}.` }];
-  }
-
-  /** Word-wrap rich text (italic runs) into lines of [{t, i}] no wider than `width`. */
-  function wrapRich(svg, parts, width, cls) {
-    const words = [];
-    parts.forEach((p, pi) => {
-      let space = pi === 0 || /^\s/.test(p.t);
-      p.t.split(/(\s+)/).forEach((w) => {
-        if (!w) return;
-        if (/^\s+$/.test(w)) { space = true; return; }
-        words.push({ t: w, i: !!p.i, sp: words.length > 0 && space });
-        space = false;
-      });
-    });
-    const probe = svg.append('text').attr('class', cls).attr('x', -9999).attr('y', -9999);
-    const widthOf = (line) => {
-      probe.text(null);
-      line.forEach((w, k) => probe.append('tspan').attr('font-style', w.i ? 'italic' : null).text((k && w.sp ? ' ' : '') + w.t));
-      return probe.node().getComputedTextLength();
-    };
-    const lines = [];
-    let cur = [];
-    words.forEach((w) => {
-      const trial = cur.concat([w]);
-      if (cur.length && widthOf(trial) > width) { lines.push(cur); cur = [w]; } else cur = trial;
-    });
-    if (cur.length) lines.push(cur);
-    probe.remove();
-    return lines;
+    return { s, total, laneX, laneW, pad, per, rows, lanes, slots, fr, pictS, blockH, titleH,
+      iconSize: Math.round(g.f * 1.3), sepY: lanes[0].y + blockH + between / 2, keyPos: { x: W - Q.keyWidth(svg, s), y: top0 + keyH * 0.4 } };
   }
 
   /* ---------- Drawing ---------- */
@@ -407,8 +367,8 @@
     st.laneHitsG = svg.append('g').attr('class', 'lv-hits lv-lane-hits');
   }
 
-  /** Size the dots and the reader for spacing s (the dots' radius animates over dur). In the chart the reader's
-   *  name is over the block's end, so the label beside the dot shows only in the lanes. */
+  /** Size the dots and the reader for spacing s (the dots' radius animates over dur). The reader's name is over the
+   *  chart block's end; the lanes leave it unlabeled (their count says 2,700). */
   function resize(ctx, s, dur) {
     const st = ctx.state, Q = st.Q;
     if (st.curS === s) return;
@@ -418,53 +378,59 @@
     else st.dots.interrupt('r').attr('r', r);
     st.youG.selectAll('*').remove();
     Q.you(st.youG, s, st.oxblood);
-    Q.youLabel(st.youG, s, st.youText).attr('opacity', st.mode === 'lanes' ? 1 : 0);
   }
 
   function drawLanes(ctx) {
     const st = ctx.state, g = st.geo, Q = st.Q, D = ctx.data, lg = st.lanes;
-    const T = D.theo, HR = D.licenses.heated_rivalry;
+    const T = D.theo, BS = D.licenses.braiding_sweetgrass;
     const G = st.lanesG;
-    const iconSize = lg.iconSize;
-    const titles = [
-      { title: T.title, rest: ` · ${fmt.int(T.holds['E-audiobook'])} waiting`, sub: `One reader at a time per license: ${fmt.usd(T.price['E-audiobook'])} for ${T.license_months} months` },
-      { title: 'Heated Rivalry', rest: ' · 0 waiting', sub: HR.model },
+    const ink = 'var(--ink)';
+    const books = [
+      { title: T.title, rest: '', gate: 'ticket', readers: 1 },
+      { title: 'Braiding Sweetgrass', rest: ' (Seattle’s most-borrowed book)', gate: 'door', readers: 4 },
     ];
     lg.lanes.forEach((ln, i) => {
-      const lab = L.formatLabel(G, 'E-audiobook', '', { x: lg.laneX, y: ln.titleBase, size: iconSize, cls: 'label-lg' });
-      Q.titled(lab.select('text'), titles[i].title, titles[i].rest);
-      G.append('text').attr('class', 'muted').attr('x', lg.laneX).attr('y', ln.subBase).text(titles[i].sub);
-      G.append('rect').attr('class', 'lv-lane').attr('x', lg.laneX).attr('y', ln.boxY).attr('width', lg.laneW).attr('height', lg.laneH).attr('rx', Math.min(14, lg.pad * 1.2));
-      // Gate: a license ticket for Theo (one reader at a time), an open door for Heated Rivalry.
-      const gs = Math.min(lg.gateW * 0.62, lg.laneH * 0.42, 44);
-      L.icon(G, i === 0 ? 'ticket' : 'door', { x: lg.laneX + (lg.gateW - gs) / 2 + lg.pad * 0.2, y: ln.boxY + lg.laneH / 2 - gs / 2, size: gs, stroke: 'var(--ink-2)', strokeWidth: 1.8 });
-      G.append('line').attr('class', 'lv-gate').attr('x1', lg.laneX + lg.gateW).attr('x2', lg.laneX + lg.gateW)
-        .attr('y1', ln.boxY + lg.pad).attr('y2', ln.boxY + lg.laneH - lg.pad);
+      const b = books[i];
+      // The rule: a gate (ticket or open door) and its readers, over the rule in large type; one line on phones.
+      if (g.narrow) {
+        const ps = lg.pictS, py = ln.ruleBase - lg.fr * 0.35 - ps / 2;
+        L.icon(G, b.gate, { x: 0, y: py, size: ps, stroke: ink, strokeWidth: 1.6 });
+        d3.range(b.readers).forEach((k) => L.icon(G, 'person', { x: ps * 1.35 + k * ps, y: py, size: ps, stroke: ink, strokeWidth: 1.6 }));
+        G.append('text').attr('class', 'lv-rule-t is-narrow').attr('x', ps * 1.35 + b.readers * ps + 8).attr('y', ln.ruleBase).text(RULES[i].join(' '));
+      } else {
+        const ps = lg.pictS, ruleH = ps + 8 + lg.fr * 2.1;
+        const ry = ln.y + (lg.titleH + ln.h - ruleH) / 2;
+        L.icon(G, b.gate, { x: 0, y: ry, size: ps, stroke: ink, strokeWidth: 1.6 });
+        d3.range(b.readers).forEach((k) => L.icon(G, 'person', { x: ps * 1.35 + k * ps, y: ry, size: ps, stroke: ink, strokeWidth: 1.6 }));
+        const t = G.append('text').attr('class', 'lv-rule-t').attr('y', ry + ps + 8 + lg.fr * 0.9);
+        RULES[i].forEach((line, k) => t.append('tspan').attr('x', 0).attr('dy', k ? lg.fr * 1.1 : 0).text(line));
+      }
+      // The book, with the format mark; the parenthetical drops when it does not fit (the card says it too).
+      const lab = L.formatLabel(G, 'E-audiobook', '', { x: lg.laneX, y: ln.titleBase, size: lg.iconSize, cls: 'label-lg' });
+      const txt = Q.titled(lab.select('text'), b.title, b.rest);
+      if (b.rest) {
+        const rest = txt.selectAll('tspan').filter((d, k) => k === 1).attr('class', 'lv-paren');
+        const node = lab.node();
+        if (node.getBBox().width > lg.laneW) rest.remove();
+      }
+      // The lane: Theo's holds the dots; Braiding Sweetgrass's is open (dashed) and empty.
+      G.append('rect').attr('class', i === 0 ? 'lv-lane' : 'lv-lane lv-lane-open').attr('x', lg.laneX).attr('y', ln.boxY)
+        .attr('width', lg.laneW).attr('height', ln.h).attr('rx', Math.min(14, lg.pad * 1.2));
+      // The count sits on the lane's last line: "2,700 waiting" under the dots, "0 waiting" on the same line.
+      G.append('text').attr('class', 'label-strong').attr('x', lg.laneX + lg.pad).attr('y', ln.boxY + ln.h - lg.pad * 0.9)
+        .text(i === 0 ? `${fmt.int(T.holds['E-audiobook'])} waiting` : '0 waiting');
     });
-    // Heated Rivalry's loans: text, never dots (loans and holds are different units).
-    const hr = lg.lanes[1];
-    const tx = lg.laneX + lg.gateW + Math.max(14, lg.s * 0.8);
-    const loans = G.append('text').attr('class', 'label-lg').attr('x', tx).attr('y', hr.boxY + lg.laneH / 2).attr('dy', '0.35em');
-    loans.append('tspan').text(`${fmt.int(HR.checkouts)} loans`);
-    loans.append('tspan').attr('class', 'lv-loans-rest').text(`, ${HR.period}`);
-    // Note
-    const lines = wrapRich(st.svg, noteParts(ctx), lg.noteW, '');
-    L.icon(G, 'door', { x: lg.laneX, y: lg.noteY - lg.noteIcon * 0.05, size: lg.noteIcon, stroke: 'var(--ink-2)' });
-    const note = G.append('text').attr('class', 'lv-note').attr('x', lg.laneX + lg.noteIcon + 10).attr('y', lg.noteY + g.f * 0.95);
-    lines.forEach((line, li) => {
-      line.forEach((w, k) => {
-        const ts = note.append('tspan').attr('font-style', w.i ? 'italic' : null).text((k && w.sp ? ' ' : '') + w.t);
-        if (k === 0) ts.attr('x', lg.laneX + lg.noteIcon + 10).attr('dy', li ? lg.lineH : 0);
-      });
-    });
-    // Lanes key: the same unit key as the chart, on the Theo title row when it fits, else on its own row above.
+    // Braiding Sweetgrass's loans head its lane, in the large type.
+    const bl = lg.lanes[1];
+    const loans = G.append('text').attr('x', lg.laneX + lg.pad).attr('y', bl.boxY + lg.pad + lg.fr * 0.85);
+    loans.append('tspan').attr('class', 'lv-loans-n').text(`${fmt.int(BS.checkouts)} loans`);
+    const period = loans.append('tspan').attr('class', 'muted').attr('dx', '0.6em').text(BS.period);
+    if (loans.node().getComputedTextLength() > lg.laneW - 2 * lg.pad) {
+      period.attr('x', lg.laneX + lg.pad).attr('dx', 0).attr('dy', lg.fr * 1.05);
+    }
+    G.append('line').attr('class', 'lv-sep').attr('x1', 0).attr('x2', g.W).attr('y1', lg.sepY).attr('y2', lg.sepY);
     const kg = G.append('g').attr('transform', `translate(${lg.keyPos.x},${lg.keyPos.y})`);
     Q.key(kg, lg.s);
-    // Fit check for the loans text: wrap the period onto a second line when the lane is narrow.
-    if (loans.node().getComputedTextLength() > lg.laneX + lg.laneW - tx - 10) {
-      loans.attr('dy', '-0.25em');
-      loans.select('.lv-loans-rest').attr('x', tx).attr('dy', '1.25em').text(HR.period);
-    }
   }
 
   /* ---------- States ---------- */
@@ -580,13 +546,11 @@
     st.mode = on ? 'area' : 'lanes';
     st.controls.classList.toggle('is-hidden', !on);
     st.controls.toggleAttribute('inert', !on);
-    st.youG.select('.q-you-label').interrupt().transition().duration(dur).delay(on ? 0 : dur * 0.8).attr('opacity', on ? 0 : 1);
     st.areaG.interrupt().transition().duration(dur).delay(on ? dur * 0.4 : 0).attr('opacity', on ? 1 : 0);
     if (on) st.lanesG.interrupt().transition().duration(dur * 0.6).attr('opacity', 0).on('end', function () { d3.select(this).style('display', 'none'); });
     else st.lanesG.style('display', null).interrupt().transition().duration(dur * 1.4).delay(lanesDelay === undefined ? dur * 0.5 : lanesDelay).attr('opacity', 1);
     if (dur === 0) {
       st.areaG.attr('opacity', on ? 1 : 0); st.lanesG.attr('opacity', on ? 0 : 1).style('display', on ? 'none' : null);
-      st.youG.select('.q-you-label').attr('opacity', on ? 0 : 1);
     }
   }
 
@@ -598,19 +562,19 @@
     moveDots(ctx, target, dur, ctx.reduced || !dur ? null : (id) => (id === n - 1 ? 260 : (lg.slots.indexOf(target[id]) / n) * 260));
     st.hitsG.style('display', 'none').selectAll('rect').remove();
     st.laneHitsG.style('display', null);
-    const D = ctx.data, T = D.theo, HR = D.licenses.heated_rivalry;
+    const D = ctx.data, T = D.theo, BS = D.licenses.braiding_sweetgrass;
     const data = [
       { i: 0, html: `<div class="tt-title"><em>${T.title}</em>, e-audiobook</div>` +
         `<div class="tt-row"><span>People waiting</span><strong>${fmt.int(T.holds['E-audiobook'])}</strong></div>` +
-        `<div class="tt-row"><span>License</span><strong>1 reader at a time</strong></div>` +
+        `<div class="tt-row"><span>License</span><strong>Standard</strong></div>` +
         `<div class="tt-row"><span>Price, ${T.license_months} months</span><strong>${fmt.usd(T.price['E-audiobook'])}</strong></div>` },
-      { i: 1, html: `<div class="tt-title"><em>Heated Rivalry</em>, e-audiobook</div>` +
+      { i: 1, html: `<div class="tt-title"><em>Braiding Sweetgrass</em>, e-audiobook</div>` +
+        `<div class="tt-row"><span>Loans, Jan-Nov 2025</span><strong>${fmt.int(BS.checkouts)}</strong></div>` +
         `<div class="tt-row"><span>People waiting</span><strong>0</strong></div>` +
-        `<div class="tt-row"><span>Loans, ${HR.period}</span><strong>${fmt.int(HR.checkouts)}</strong></div>` +
-        `<div class="tt-row"><span>License</span><strong>${HR.model}</strong></div>` },
+        `<div class="tt-row"><span>License</span><strong>${BS.model}</strong></div>` },  // its name: Always Available
     ];
     const hits = st.laneHitsG.selectAll('rect').data(data).join('rect').attr('class', 'lv-hit lv-lane-hit')
-      .attr('x', lg.laneX).attr('y', (d) => lg.lanes[d.i].boxY).attr('width', lg.laneW).attr('height', lg.laneH).attr('rx', Math.min(14, lg.pad * 1.2));
+      .attr('x', lg.laneX).attr('y', (d) => lg.lanes[d.i].boxY).attr('width', lg.laneW).attr('height', (d) => lg.lanes[d.i].h).attr('rx', Math.min(14, lg.pad * 1.2));
     Story.bindTip(hits, (d) => d.html);
     bindHover(hits);
   }
@@ -644,22 +608,21 @@
   }
 
   function tableLanes(ctx) {
-    const D = ctx.data, T = D.theo, HR = D.licenses.heated_rivalry, BS = D.licenses.braiding_sweetgrass;
+    const D = ctx.data, T = D.theo, BS = D.licenses.braiding_sweetgrass;
     ctx.table({
       title: 'Queues by license type',
       caption: 'E-audiobooks at The Seattle Public Library.',
       columns: [
         { key: 'title', label: 'Title' },
-        { key: 'waiting', label: 'People waiting' },
         { key: 'license', label: 'License' },
+        { key: 'waiting', label: 'People waiting' },
         { key: 'loans', label: 'Loans' },
       ],
       rows: [
-        { title: T.title, waiting: `${fmt.int(T.holds['E-audiobook'])} (${d3.timeFormat('%B %-d, %Y')(new Date(T.holds_date + 'T12:00:00'))})`, license: `One reader at a time, ${T.license_months} months, ${fmt.usd(T.price['E-audiobook'])}`, loans: '-' },
-        { title: 'Heated Rivalry', waiting: '0', license: HR.model, loans: `${fmt.int(HR.checkouts)} (${HR.period})` },
-        { title: 'Braiding Sweetgrass', waiting: '0', license: BS.model, loans: `${fmt.int(BS.checkouts)} (${BS.period})` },
+        { title: T.title, license: `Standard: one reader only, ${T.license_months} months, ${fmt.usd(T.price['E-audiobook'])}`, waiting: `${fmt.int(T.holds['E-audiobook'])} (${d3.timeFormat('%B %-d, %Y')(new Date(T.holds_date + 'T12:00:00'))})`, loans: '-' },
+        { title: 'Braiding Sweetgrass', license: `${BS.model}: unlimited readers`, waiting: '0', loans: `${fmt.int(BS.checkouts)} (${BS.period}, renewals excluded)` },
       ],
-      note: "Sources: SPL’s Shelf Talk blog (June 30, 2026, and December 23, 2025); SPL Q1 2026 Levy Report.",
+      note: 'Sources: SPL’s Shelf Talk blog (June 30, 2026, and December 23, 2025); SPL Q1 2026 Levy Report. SPL does not publish what these licenses cost.',
     });
   }
 
@@ -684,8 +647,8 @@
       const svg = (st.svg = L.svg(ctx));
       st.geo = geometry(ctx, svg);
       st.area = areaGeometry(ctx, svg);
-      // The lanes' dot size: as large as the motif allows, shrunk until both lanes and the note fit the height.
-      let ls = Math.min(st.Q.MAX_STEP, (st.geo.W * 0.96) / 30);
+      // The lanes' dot size: as large as the motif allows, shrunk until both rows fit the height.
+      let ls = Math.min(st.Q.MAX_STEP, (st.geo.W * (st.geo.narrow ? 0.96 : 0.62)) / 40);
       for (let i = 0; i < 40; i++) {
         st.lanes = laneGeometry(ctx, svg, ls);
         if (st.lanes.total <= st.geo.H - st.geo.bottom || ls < 6) break;
@@ -743,8 +706,9 @@
         if (!anim && prev !== 1) setArea(ctx, STEP_N[1], { dur: 0, ghost: true }); // likewise the hidden chart (an instant jump)
         showArea(ctx, false, anim ? ctx.dur(400) : 0, anim ? 120 : 0);
         setLanes(ctx, anim ? ctx.dur(1000) : 0);
-        const D = ctx.data, HR = D.licenses.heated_rivalry;
-        ctx.describe(`Two lanes. ${D.theo.title}: ${fmt.int(st.people)} people waiting, one reader per license, number ${fmt.int(st.people)} at the end. Heated Rivalry: nobody waiting, because the library bought a year of unlimited access; ${fmt.int(HR.checkouts)} loans, ${HR.period}. Braiding Sweetgrass, Seattle’s top book three years running, is also ${D.licenses.braiding_sweetgrass.model}.`);
+        const D = ctx.data, BS = D.licenses.braiding_sweetgrass;
+        ctx.describe(`Two kinds of license. One license, one reader only: ${D.theo.title}, ${fmt.int(st.people)} people waiting in line. ` +
+          `One license, unlimited readers: Braiding Sweetgrass, Seattle’s most-borrowed book, ${fmt.int(BS.checkouts)} loans from ${BS.period}, and nobody waiting.`);
         tableLanes(ctx);
       }
     },
