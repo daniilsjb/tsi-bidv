@@ -227,6 +227,12 @@ main { position: relative; }
 .card .label .flag { order: -1; }  /* reading mode: the flag above the part label, at the card's top */
 .frame-flag { display: none; }
 .flag, .frame-flag { cursor: help; }
+/* Talk mode marks the same steps more quietly, for a projected room: no badge, but a flask opening the credit line
+   ("Estimate by the author"), in the credit's own color; its tooltip is the badge's. Reading mode keeps the badge. */
+.credit-mark { display: inline-block; margin-right: 0.35em; cursor: help; }
+.credit-mark svg { width: 1.15em; height: 1.15em; vertical-align: -0.2em; }
+:root[data-mode="talk"] :is(.flag, .frame-flag) { display: none !important; }
+:root[data-mode="reading"] .credit-mark { display: none; }
 .tooltip .flag-tt { max-width: 18.5em; line-height: 1.35; }
 .tooltip .flag-tt-foot { margin-top: 0.25em; color: var(--ink-2); font-size: 0.86em; line-height: 1.35; }
 .card .talk, .card .source { display: none; }

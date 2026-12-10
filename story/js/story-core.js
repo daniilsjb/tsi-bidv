@@ -431,6 +431,13 @@
       if (illustrative) p.append(label ? ' ' : '', flagEl('span', 'flag', note));
       card.prepend(p);
     }
+    // Talk mode marks a modeled step more quietly: a flask opening its credit ("Estimate by the author"). CSS shows
+    // the badge in reading mode and the flask in talk mode, never both.
+    const creditEl = card.querySelector(':scope > .credit');
+    if (illustrative && creditEl && !creditEl.querySelector('.credit-mark')) {
+      creditEl.prepend(creditMark());
+      bindFlagTip(creditEl.querySelector('.credit-mark'), () => note, false);
+    }
     const h2 = card.querySelector(':scope > h2');
     const talkEl = card.querySelector(':scope > .talk');
     card.classList.toggle('has-talk', !!talkEl);
@@ -463,10 +470,19 @@
     bindFlagTip(n, () => n.dataset.note || note);
     return n;
   }
-  function bindFlagTip(n, noteOf) {
-    const html = () => `<div class="flag-tt">${noteOf()}</div><div class="flag-tt-foot">The assumptions are under Sources.</div>`;
-    n.addEventListener('pointerenter', (ev) => { if (ev.pointerType === 'mouse' && !navHeld) Story.tooltip.show(n, html(), { below: true }); });
-    n.addEventListener('pointerdown', (ev) => { Story.tooltip.show(n, html(), { below: true }); tapTip = ev.pointerType !== 'mouse'; });
+  /** The talk-mode mark, as a node: the flask, and for screen readers the word it stands for. */
+  function creditMark() {
+    const n = document.createElement('span');
+    n.className = 'credit-mark';
+    n.innerHTML = FLASK + '<span class="sr-only">Illustrative. </span>';
+    return n;
+  }
+  /** The badge's and the mark's tooltip. `below` puts it under the badge; the mark, at the screen's foot, gets it above. */
+  function bindFlagTip(n, noteOf, below = true) {
+    // The mark has no word of its own, so its tooltip starts with the badge's.
+    const html = () => `<div class="flag-tt">${below ? '' : '<strong>Illustrative.</strong> '}${noteOf()}</div><div class="flag-tt-foot">The assumptions are under Sources.</div>`;
+    n.addEventListener('pointerenter', (ev) => { if (ev.pointerType === 'mouse' && !navHeld) Story.tooltip.show(n, html(), { below }); });
+    n.addEventListener('pointerdown', (ev) => { Story.tooltip.show(n, html(), { below }); tapTip = ev.pointerType !== 'mouse'; });
     n.addEventListener('pointerleave', (ev) => { if (ev.pointerType === 'mouse') Story.tooltip.hide(); });
   }
   /** Build a scene's frame in its graphic (kept across re-inits), and an in-card Sources button for the phone layout. */
@@ -516,6 +532,8 @@
     F.caption.innerHTML = `<div class="cap-talk"><h2>${f.talk}</h2></div>` +
       `<div class="cap-read"><h2>${f.head}</h2>${f.body}</div>`;
     F.credit.innerHTML = f.credit ? `<p>${f.credit}</p>` : '';
+    const mark = F.credit.querySelector('.credit-mark');  // a copy of the card's, so its tooltip is bound again
+    if (mark) bindFlagTip(mark, () => f.note, false);
     F.btn.hidden = !f.credit && !f.sources.length;
     // A new step's text fades in (CSS; none with motion off), as the chart animates on its own.
     if (!first) fresh.forEach((n) => { n.classList.remove('is-new'); void n.offsetWidth; n.classList.add('is-new'); });
