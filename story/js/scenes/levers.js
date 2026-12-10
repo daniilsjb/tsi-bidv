@@ -8,11 +8,15 @@
  *        N x 3 weeks) and the ringed last dot ends it. The licenses stand in a stack of tickets (1 ticket = 10
  *        licenses, the last cut to the remainder) just before week 0, as tall as the block: more licenses make
  *        both taller and the block shorter, since the 2,700 people never change. Direct labels: the stack's
- *        licenses and cost, and "no. 2,700 waits about N x 3 weeks" over the block's end. A native range input
- *        (2-20) and one readout: what the rule costs for all digital waitlists, 2027-2033 (queue buying on the
- *        central path, STORY_DATA.policy.queue, about half of digital spending at 10 per license, x 10 / N).
- *   6.2  The step itself animates N from 10 to 5 (so a clicker drives the demo): the block gets twice as tall and
- *        half as long, a dashed outline keeps the shape at 10, and the readout keeps its value at 10 underneath.
+ *        licenses and their price, and "no. 2,700 waits about N x 3 weeks" over the block's end. A native range input
+ *        (2-20) and one readout: what the licenses cost, in large type, so moving the slider visibly trades
+ *        weeks for dollars.
+ *   6.2  The step itself sweeps the slider (so a clicker drives the demo): back to 2, then across to 20, while a line
+ *        traces the block's top-right corner. The 2,700 people never change, so height (licenses) x width (wait)
+ *        is constant and the corner draws a hyperbola: half the wait, twice the licenses. A pen draws it and drops a
+ *        bead at every setting. Then the block morphs into a chart: the dots fade into one shaded rectangle from the
+ *        origin to the point (its area is the 2,700 people), and the tickets give way to a cost axis (the licenses
+ *        at their price) and gridlines. The slider is live again at 20; the point rides the line.
  *   6.3  The kind of license, the second control: two rows, each led by its license rule in large type (the point
  *        of the step, so the eye reads the rule before the numbers). "One license, one reader only" (a ticket and
  *        one person): Theo of Golden, its 2,700 waiting in a lane. "One license, unlimited readers" (an open door
@@ -30,9 +34,10 @@
 
   const MIN_N = 2, MAX_N = 20;
   const TABLE_N = [2, 3, 4, 5, 6, 8, 10, 12, 15, 20];  // the rules in "Data"
-  const STEP_N = [10, 5];        // the scripted rule for steps 6.1 and 6.2 (card text)
+  const STEP_N = [10, MAX_N];    // the resting rule for steps 6.1 and 6.2 (6.2 ends its sweep at the right end)
   const REF_N = 10;              // the rule 6.2 compares against (its dashed outline and "at 10" readout)
   const TICKET_W = 1.45;         // a ticket's width, in dot spacings (a short card, wider than a dot)
+  const SWEEP = { glide: 450, pause: 200, run: 2200, hold: 450, morph: 900, beat: 250, widen: 800 };  // 6.2: back to 2, a beat, the eased run to 20, a beat, the morph, a beat, the widening
   const DESCRIBE_MS = 700;       // slider input: describe the chart once the reader stops (aria-valuetext speaks first)
   const usd0 = (v) => '$' + d3.format(',.0f')(v);
 
@@ -59,13 +64,9 @@
   /* ---------- The queue arithmetic (exact; dots are 10 people, tickets 10 licenses) ---------- */
   function model(st, N) {
     const licenses = Math.ceil(st.people / N);
-    // Every waitlist: SPL-wide queue buying, 2027-2033, on the central path, at N instead of the reference rule.
-    const all = st.queueSpend ? (st.queueSpend * st.queueBase) / N : null;
-    return { N, licenses, cost: licenses * st.price, weeks: N * st.weeksPerLoan, all };
+    return { N, licenses, cost: licenses * st.price, weeks: N * st.weeksPerLoan };
   }
-  const usdM = (v) => '$' + d3.format('.1f')(v / 1e6) + 'M';
-  const allText = (st, m) => (m.all == null ? '' : ` Same rule, all digital waitlists, ${st.years}: about ${usdM(m.all)}.`);
-  const sentence = (st, m) => `${m.N} people per license: ${fmt.int(m.licenses)} licenses, ${usd0(m.cost)}, and the last person waits up to about ${m.weeks} weeks.` + allText(st, m);
+  const sentence = (st, m) => `${m.N} people per license: ${fmt.int(m.licenses)} licenses, ${usd0(m.cost)}, and the last person waits up to about ${m.weeks} weeks.`;
 
   /** The block's shape for rule N: as many rows as the licenses fill (the ticket stack uses the same rows), as
    *  many columns as the 270 dots need; the column pitch stretches a little so the block ends exactly at the wait. */
@@ -128,21 +129,21 @@
       <div class="lv-grid">
         <div class="lv-input">
           <div class="lv-head"><label class="lv-label" for="${id}">People waiting per license</label><output class="lv-n" for="${id}" aria-hidden="true"></output></div>
-          <div class="lv-track"><div class="lv-rail" aria-hidden="true"><span class="lv-fill"></span></div>
+          <div class="lv-track"><div class="lv-rail" aria-hidden="true"></div>
             <input type="range" class="lv-range" id="${id}" min="${MIN_N}" max="${MAX_N}" step="1" value="${STEP_N[0]}"></div>
           <div class="lv-scale" aria-hidden="true">${scale}</div>
         </div>
-        ${st.queueSpend ? `<div class="lv-readouts" aria-hidden="true">
-          <div class="lv-ro lv-ro-all"><span class="lv-ro-l">Same rule, all digital waitlists (${st.years})</span><span class="lv-ro-v" data-k="all"></span>
-            <span class="lv-ro-was" data-k="was"></span></div>
-        </div>` : ''}
+        <div class="lv-readouts" aria-hidden="true">
+          <div class="lv-ro"><span class="lv-ro-l">Cost of the licenses</span><span class="lv-ro-v" data-k="cost"></span>
+            <span class="lv-ro-p is-off" data-k="each"></span></div>
+        </div>
       </div>`;
     // Before the chart in the DOM, so Tab from the card reaches the slider first (the svg is aria-hidden).
     ctx.graphic.insertBefore(wrap, ctx.viz);
     st.controls = wrap;
     st.range = wrap.querySelector('input');
     st.out = wrap.querySelector('.lv-n');
-    st.ro = { all: wrap.querySelector('[data-k="all"]'), was: wrap.querySelector('[data-k="was"]') };
+    st.ro = { cost: wrap.querySelector('[data-k="cost"]'), each: wrap.querySelector('[data-k="each"]') };
     st.range.addEventListener('input', () => {
       const N = Math.round(+st.range.value);
       stopTween(st);
@@ -164,13 +165,8 @@
     st.range.style.setProperty('--f', (N - MIN_N) / (MAX_N - MIN_N));
     st.controls.style.setProperty('--f', (N - MIN_N) / (MAX_N - MIN_N));
     st.out.textContent = N;
-    if (st.ro.all) {
-      st.ro.all.textContent = `~${usdM(m.all)}`;
-      // On 6.2 the readout keeps the reference rule's value underneath, so the "$25 million more" can be read off it.
-      const was = ctx.step === 1 && N !== REF_N;
-      st.ro.was.textContent = `at ${REF_N} per license: ~${usdM(model(st, REF_N).all)}`;
-      st.ro.was.classList.toggle('is-off', !was);
-    }
+    st.ro.cost.textContent = usd0(m.cost);
+    st.ro.each.textContent = `${fmt.int(m.licenses)} licenses × ${fmt.usd(st.price)}`;
   }
 
   function stopTween(st) { if (st.tween) { st.tween.stop(); st.tween = null; } }
@@ -182,6 +178,12 @@
     c.style.left = viz.offsetLeft + left + 'px';
     c.style.top = viz.offsetTop + top + 'px';
     c.style.width = width + 'px';
+    // The label row above the slider has a fractional height (font size x line height), which would put the 2px line
+    // across three pixel rows and blur it: nudge the track onto whole pixels (the graphic sits on a whole pixel).
+    const track = c.querySelector('.lv-track');
+    track.style.marginTop = '0px';
+    const y = c.querySelector('.lv-rail').getBoundingClientRect().top - ctx.graphic.getBoundingClientRect().top;
+    track.style.marginTop = (Math.round(y) - y).toFixed(3) + 'px';
     return c.offsetHeight;
   }
 
@@ -198,7 +200,39 @@
     const bottom = Math.max(narrow ? 36 : 46, reserve);
     const f = Q.fontPx(svg, ''), fl = Q.fontPx(svg, 'label-lg'), fa = Q.fontPx(svg, 'axis-t');
     const youW = L.measure(svg, st.youText, 'label-lg');
-    return { W, H, f, fl, fa, bottom, youW, narrow, fx: W * 0.02 };
+    return { W, H, f, fl, fa, bottom, reserve, youW, narrow, fx: W * 0.02 };
+  }
+
+  /** Key marks are sized to the text, like slide 1's key, not to the chart's (smaller) dots. */
+  const keyStep = (st) => Math.min(st.Q.MAX_STEP, st.geo.f);
+  const KEY_ROWS = ['= 10 licenses', null];  // the ticket's entry, then the dot's (the motif's own text)
+
+  /** The key's marks: a ticket (and 6.2's swatch) kw x kh, dots for step ks. */
+  function keyMarks(st) {
+    const ks = Math.max(st.area.s, keyStep(st)), kh = ks * 0.72;
+    return { ks, kh, kw: kh * TICKET_W };
+  }
+
+  /** The middle of the key's first row: inside the chart's top-right, just under the top of 6.2's plot (the cost
+   *  axis's top, at 2 per license); on phones, the row under the controls. */
+  function keyRow0(st) {
+    const a = st.area, g = st.geo;
+    if (a.key.below) return a.key.y;
+    const yTop = costY(st, model(st, MIN_N).cost) - 4;
+    return Math.round(Math.max(a.top0, yTop + Math.max(g.f * 2.2, 32)));
+  }
+
+  /** Where the key goes: { x, y (its middle), stacked, rowH } in the plot's top-right corner, which no slider setting
+   *  uses (the curve and the block are low on the right; the end label only rises far to the left), or { below } on
+   *  phones, in one row under the controls. */
+  function keyPlace(ctx, svg, keyH, x1, top) {
+    const st = ctx.state, g = st.geo, Q = st.Q, ks = keyStep(st), kh = ks * 0.72;
+    if (g.narrow) return { x: 0, y: Math.round(st.controls.offsetHeight + Math.max(16, g.f * 1.3) + keyH / 2), below: true };
+    const ticketW = kh * TICKET_W + 8 + L.measure(svg, KEY_ROWS[0], ''), dotW = kh * TICKET_W + 8 + L.measure(svg, Q.KEY_TEXT, '');
+    const areaW = kh * TICKET_W + 8 + L.measure(svg, `= the ${fmt.int(st.people)} people waiting`, '');
+    const rowH = Math.round(keyH * 0.95);
+    const inset = Math.round(Math.max(16, g.f * 1.2));  // clear of the plot's right edge
+    return { x: Math.round(x1 - inset - Math.max(ticketW, dotW, areaW)), y: Math.round(top + rowH), stacked: true, rowH };
   }
 
   /** The chart for 6.1-6.2: controls, then the key, then the end label's room, the block's room, and the axis. */
@@ -209,17 +243,26 @@
     const keyH = Math.round(Math.max(g.f * 1.9, 24));
     const endH = Math.round(g.fl * 1.35 + g.f * 1.45 + 8);     // "no. 2,700" over "waits about N weeks"
     const axisH = Math.round(g.fa * 1.6 + g.fa * 1.6 * (g.narrow ? 2 : 1) + 4);
-    // The key sits in its own row under the axis, so the chart rides higher.
-    const keyGap = Math.round(Math.max(8, g.f * 0.6));
-    const base = H - g.bottom - keyH - keyGap - axisH;
-    const keyY = base + axisH + keyGap + keyH / 2;
-    const top0 = ctrlH + gapC;
+    // The key sits in the plot's top-right (keyPlace), or on phones in a row under the controls, so the chart takes
+    // the height down to the axis.
+    const base = H - Math.max(8, g.reserve) - axisH;  // only the "Data" button's room, when it sits over the chart
+    // Only the plot's left side reaches its top (the tallest block, the curve's steep start; the right side stays low and
+    // holds the key), so the plot clears the slider, not the taller readout, as long as its top (top0 + endH) still
+    // clears the readout. Phones stack the controls, so there the plot clears them all.
+    let ctrlBottom = ctrlH;
+    if (!g.narrow) {
+      const vt = ctx.viz.getBoundingClientRect().top;
+      const inpB = st.controls.querySelector('.lv-input').getBoundingClientRect().bottom - vt;
+      const roB = st.controls.querySelector('.lv-readouts').getBoundingClientRect().bottom - vt;
+      ctrlBottom = Math.max(inpB, roB - endH);
+    }
+    const top0 = Math.round(ctrlBottom + gapC + (g.narrow ? keyH + gapC * 0.5 : 0));
     const avail = Math.max(40, base - (top0 + endH));
     const maxWeeks = MAX_N * st.weeksPerLoan;
     // Left column: the stack's labels (phones put them under the axis instead).
     const wide = model(st, MIN_N);
     const labW = g.narrow ? 0 : Math.ceil(Math.max(L.measure(svg, `${fmt.int(wide.licenses)} licenses`, 'label-lg'),
-      L.measure(svg, usd0(wide.cost), ''), L.measure(svg, `at ${fmt.usd(st.price)} each`, '')) + Math.max(12, g.f));
+      L.measure(svg, `at ${fmt.usd(st.price)} each`, '')) + Math.max(12, g.f));
     const endR = Math.ceil(L.measure(svg, String(maxWeeks), 'axis-t lv-axis-strong') / 2 + 4);
     // Solve the widths: the weeks axis takes what the labels, the stack, and the gap leave.
     let stackW = W * 0.08, pxw = 0, pc = 4, s = 8, gap = 0;
@@ -240,7 +283,13 @@
     }
     const stackR = labW + stackW;
     const xs = stackR + gap;
-    return { ctrlH, top0, keyY, base, avail, pxw, pc, s, tw: s * TICKET_W, labW, stackR, xs, x1: xs + maxWeeks * pxw, maxWeeks, gap };
+    const x1 = xs + maxWeeks * pxw;
+    const key = keyPlace(ctx, svg, keyH, x1, top0);
+    // Once 6.2 has morphed into the chart, the stack and its labels are gone: the plot widens to the left edge, keeping
+    // only the cost axis's labels (setChart switches xs and pxw between the two; x1, the right end, never moves).
+    const xsC = Math.ceil(L.measure(svg, g.narrow ? '$000K' : '$000,000', 'axis-t') + 14);
+    return { ctrlH, top0, key, base, avail, pxw, pc, s, tw: s * TICKET_W, labW, stackR, xs, x1, maxWeeks, gap,
+      block: { xs, pxw }, chart: { xs: xsC, pxw: (x1 - xsC) / maxWeeks } };
   }
 
   /* Rows for 6.3: the license rule on the left (above each lane on phones), the book and its lane on the right.
@@ -305,23 +354,28 @@
     st.ghostBlock = st.ghostG.append('rect');
     st.ghostStack = st.ghostG.append('rect');
     st.ghostText = st.ghostG.append('text').attr('class', 'muted halo').attr('dy', '0.85em').text(`at ${REF_N} per license`);
+    st.chartG = A.append('g').attr('class', 'lv-chart').attr('opacity', 0);  // 6.2's morph: gridlines, cost axis, area (filled below)
 
-    // Key: "[ticket] = 10 licenses  (dot) = 10 people waiting", under the axis at the chart's left edge.
-    const key = A.append('g').attr('class', 'lv-key').attr('transform', `translate(0,${a.keyY})`);
-    // Key marks are sized to the text, like slide 1's key, not to the chart's (smaller) dots.
-    const ks = Math.max(s, Math.min(Q.MAX_STEP, g.f));
-    const kh = ks * 0.72, kw = kh * TICKET_W;
+    // Key: "[ticket] = 10 licenses" and "(dot) = 10 people waiting", stacked in the plot's top-right (or under the controls).
+    // Its first row is where 6.2's key ("= the 2,700 people waiting") sits, so that entry takes this one's place.
+    const K = a.key;
+    const key = (st.keyG = A.append('g').attr('class', 'lv-key').attr('transform', `translate(${K.x},${keyRow0(st)})`));
+    const { ks, kh, kw } = keyMarks(st);
     ticketCard(key, 0, -kh / 2, kw, kh);
-    const tkText = key.append('text').attr('x', kw + 8).attr('dy', '0.35em').text('= 10 licenses');
-    const kx = kw + 8 + tkText.node().getComputedTextLength() + Math.max(22, g.f * 1.6);
-    Q.key(key.append('g').attr('transform', `translate(${kx},0)`), ks);
+    const tkText = key.append('text').attr('x', kw + 8).attr('dy', '0.35em').text(KEY_ROWS[0]);
+    const kx = K.stacked ? 0 : kw + 8 + tkText.node().getComputedTextLength() + Math.max(22, g.f * 1.6);
+    const dk = Q.key(key.append('g').attr('transform', `translate(${kx},${K.stacked ? K.rowH : 0})`), ks);
+    if (K.stacked) {  // one column of marks, centered on the ticket, so both entries' text starts at the same x
+      dk.select('circle').attr('cx', kw / 2);
+      dk.select('text').attr('x', kw + 8);
+    }
 
     // Weeks axis: fixed, from week 0 (not under the license stack, which is not on it) to the wait at 20 per license. Ticks every loan; labels every 12 weeks.
     const ax = (st.axisG = A.append('g').attr('class', 'lv-axis'));
-    ax.append('line').attr('class', 'lv-axis-line').attr('x1', a.xs).attr('x2', a.x1 + 4).attr('y1', a.base + 0.5).attr('y2', a.base + 0.5);
+    st.xAxisLine = ax.append('line').attr('class', 'lv-axis-line').attr('x1', a.xs).attr('x2', a.x1 + 4).attr('y1', a.base + 0.5).attr('y2', a.base + 0.5);
     const every = [6, 12, 15, 30].find((w) => w * a.pxw >= g.fa * 3.2) || 30;
     const ticks = d3.range(0, a.maxWeeks + 0.01, st.weeksPerLoan);
-    ax.selectAll('line.lv-tick').data(ticks).join('line').attr('class', 'lv-tick')
+    st.xTicks = ax.selectAll('line.lv-tick').data(ticks).join('line').attr('class', 'lv-tick')
       .attr('x1', (w) => a.xs + w * a.pxw).attr('x2', (w) => a.xs + w * a.pxw)
       .attr('y1', a.base).attr('y2', (w) => a.base + (w % every === 0 ? 7 : 4));
     st.tickLabels = ax.selectAll('text.lv-tick-l').data(ticks.filter((w) => w % every === 0)).join('text').attr('class', 'axis-t lv-tick-l')
@@ -329,21 +383,29 @@
     const line2 = a.base + g.fa * 1.45 + g.fa * 1.6;
     ax.append('text').attr('class', 'axis-t').attr('text-anchor', 'end').attr('x', a.x1 + 4).attr('y', line2).text('weeks waiting →');
 
+    drawChart(ctx, every);
+
     // The licenses: tickets, and their labels (left of the stack; under the axis on phones).
     st.ticketsG = A.append('g').attr('class', 'lv-tickets');
     st.stackLab = A.append('text').attr('class', 'lv-stack-lab');
+    // The count and the price per license; the readout has the total.
     st.stackLabN = st.stackLab.append('tspan').attr('class', 'lv-stack-n');
-    st.stackLabC = st.stackLab.append('tspan').attr('class', 'lv-stack-c');
-    st.stackLabE = st.stackLab.append('tspan').attr('class', 'lv-stack-e');
+    st.stackLabE = st.stackLab.append('tspan').attr('class', 'lv-stack-e').text(`at ${fmt.usd(st.price)} each`);
     if (g.narrow) {
       st.stackLab.attr('x', 0).attr('y', line2);
-      st.stackLabC.attr('dx', '0.4em');
+      st.stackLabE.attr('dx', '0.4em');
     } else {
       st.stackLab.attr('text-anchor', 'end');
-      [st.stackLabN, st.stackLabC, st.stackLabE].forEach((t) => t.attr('x', 0));
-      st.stackLabC.attr('dy', g.fl * 1.3);
-      st.stackLabE.attr('dy', g.f * 1.3);
+      [st.stackLabN, st.stackLabE].forEach((t) => t.attr('x', 0));
+      st.stackLabE.attr('dy', g.f * 1.45);  // the end label's line gap
     }
+
+    // 6.2's trace: the curve the block's corner follows (under the end labels, whose halos keep them legible).
+    st.traceG = A.append('g').attr('class', 'lv-trace-g').attr('opacity', 0);
+    st.trace = st.traceG.append('path').attr('class', 'lv-trace');
+    // One bead per slider setting, dropped as the pen passes it.
+    st.beads = st.traceG.selectAll('circle.lv-bead').data(d3.range(MIN_N, MAX_N + 1)).join('circle').attr('class', 'lv-bead')
+      .attr('cx', (N) => cornerAt(st, N)[0]).attr('cy', (N) => cornerAt(st, N)[1]).attr('r', 0);
 
     // The end of the wait: a rule from the label down through the axis, the bold week, and "no. 2,700".
     st.endG = A.append('g').attr('class', 'lv-end');
@@ -361,6 +423,10 @@
     st.dots = st.dotsG.selectAll('circle').data(d3.range(st.nDots - 1)).join('circle')
       .attr('fill', oxblood);
     st.youG = svg.append('g').attr('class', 'lv-you');
+    // The pen: the head of 6.2's line, and the chart's point once the block has morphed.
+    st.penG = svg.append('g').attr('class', 'lv-pen-g').attr('opacity', 0);
+    st.penG.append('circle').attr('class', 'lv-pen-halo').attr('r', Math.max(10, g.f * 0.75));
+    st.penG.append('circle').attr('class', 'lv-pen').attr('r', Math.max(5.5, g.f * 0.42));
     st.mode = 'area';
     resize(ctx, s, 0);
     st.hitsG = svg.append('g').attr('class', 'lv-hits');
@@ -438,12 +504,13 @@
     const st = ctx.state, g = st.geo, a = st.area;
     const dur = ctx.dur(opts.dur || 0);
     const stagger = !ctx.reduced && opts.stagger ? opts.stagger : 0;
+    const ease = opts.ease || d3.easeCubicInOut;
     const lay = areaLayout(st, N), m = lay.m, s = a.s;
     st.lay = lay;
     resize(ctx, s, dur);
     const span = Math.max(1, a.x1 - a.xs);
-    moveDots(ctx, lay.slots, dur, stagger ? (id) => ((lay.slots[id].x - a.xs) / span) * stagger : null);
-    const tr = (sel) => (dur ? sel.interrupt().transition().duration(dur).ease(d3.easeCubicInOut) : sel.interrupt());
+    moveDots(ctx, lay.slots, dur, stagger ? (id) => ((lay.slots[id].x - a.xs) / span) * stagger : null, ease);
+    const tr = (sel) => (dur ? sel.interrupt().transition().duration(dur).ease(ease) : sel.interrupt());
 
     // Tickets: one per 10 licenses, in the block's rows.
     const th = Math.max(2, s - Math.max(1.5, s * 0.18)), twi = Math.max(2, a.tw - Math.max(1.5, s * 0.22));
@@ -463,18 +530,24 @@
 
     // The licenses' labels: beside the stack's top (wide), or one line under the axis (phones).
     st.stackLabN.text(`${fmt.int(m.licenses)} licenses`);
-    st.stackLabC.text(g.narrow ? `${usd0(m.cost)} at ${fmt.usd(st.price)} each` : usd0(m.cost));
-    st.stackLabE.text(g.narrow ? '' : `at ${fmt.usd(st.price)} each`);
     if (!g.narrow) {
       const lx = lay.stackL - Math.max(10, g.f * 0.8);
-      const ly = Math.min(lay.top + g.fl * 0.8, a.base - g.fl * 0.2 - g.f * 2.6);
+      const ly = Math.min(lay.top + g.fl * 0.8, a.base - g.fl * 0.2 - g.f * 1.45);
       tr(st.stackLab).attr('transform', `translate(${lx},${ly})`);
     }
 
     // The end of the wait. The name and wait sit over the block's end; near the right edge they turn to end there.
-    const yName = Math.max(a.top0 + g.fl * 0.9, lay.top - g.f * 1.45 - 12);
-    const toEnd = lay.xe + 8 + Math.max(g.youW, L.measure(st.svg, `waits about ${MAX_N * st.weeksPerLoan} weeks`, '')) > g.W;
+    const labW = Math.max(g.youW, L.measure(st.svg, `waits about ${MAX_N * st.weeksPerLoan} weeks`, ''));
+    const toEnd = lay.xe + 8 + labW > g.W;
     const tx = toEnd ? lay.xe - 8 : lay.xe + 8, anchor = toEnd ? 'end' : 'start';
+    const topY = st.chart ? cornerAt(st, N)[1] : lay.top;
+    // In the chart the point is the pen, larger than a dot, so the labels clear its halo.
+    let yName = Math.max(a.top0 + g.fl * 0.9, topY - g.f * 1.45 - 12 - (st.chart ? Math.max(10, g.f * 0.75) * 0.6 : 0));
+    // With 6.2's trace on and the labels turned left, lift them over the curve (it rises to their left).
+    if (st.traceOn && toEnd) {
+      const nLeft = Math.max(MIN_N, (tx - labW - a.xs) / (st.weeksPerLoan * a.pxw));
+      yName = Math.min(yName, cornerAt(st, nLeft)[1] - g.f * 1.45 - 10);
+    }
     st.endWait.text(`waits about ${m.weeks} weeks`);
     st.endTick.text(m.weeks);
     tr(st.endName).attr('x', tx).attr('y', yName).attr('text-anchor', anchor);
@@ -509,8 +582,9 @@
       .attr('x', (d) => d.x).attr('y', (d) => d.y).attr('width', (d) => d.w).attr('height', (d) => d.h).attr('rx', 3);
     Story.bindTip(hits, (d) => d.html);
     bindHover(hits);
-    st.hitsG.style('display', null);
+    st.hitsG.style('display', st.chart ? 'none' : null);
     st.laneHitsG.style('display', 'none').selectAll('rect').remove();
+    updateChart(ctx, N, tr);
   }
 
   /** Hover wash on a hit target: real pointer movement only (a row sliding under a resting cursor during a
@@ -523,7 +597,7 @@
       .on('pointerleave.hl', function () { d3.select(this).classed('is-hover', false); });
   }
 
-  function moveDots(ctx, target, dur, delayOf) {
+  function moveDots(ctx, target, dur, delayOf, ease = d3.easeCubicInOut) {
     const st = ctx.state;
     const n = st.nDots, you = n - 1;
     st.pos = target;
@@ -532,10 +606,10 @@
       st.youG.interrupt().attr('transform', `translate(${target[you].x},${target[you].y})`);
       return;
     }
-    st.dots.interrupt().transition().duration(dur).delay(delayOf ? (id) => delayOf(id) : 0).ease(d3.easeCubicInOut)
+    st.dots.interrupt().transition().duration(dur).delay(delayOf ? (id) => delayOf(id) : 0).ease(ease)
       .attr('cx', (id) => target[id].x).attr('cy', (id) => target[id].y);
     const yp = target[you];
-    st.youG.interrupt().transition().duration(dur).delay(delayOf ? delayOf(you) : 0).ease(d3.easeCubicInOut)
+    st.youG.interrupt().transition().duration(dur).delay(delayOf ? delayOf(you) : 0).ease(ease)
       .attr('transform', `translate(${yp.x},${yp.y})`);
   }
 
@@ -579,12 +653,194 @@
     bindHover(hits);
   }
 
+  /* ---------- 6.2's trace ---------- */
+  /** The block's top-right corner at rule N, unrounded: x is the wait, y the height the 270 dots fill at that wait
+   *  (the drawn block rounds to whole rows, so its corner sits within half a dot of this line). */
+  function cornerAt(st, N) {
+    const a = st.area;
+    return [a.xs + N * st.weeksPerLoan * a.pxw, a.base - (st.nDots / (N * a.pc)) * a.s];
+  }
+
+  /** The trace's path from 2 per license up to rule u, in the current layout. */
+  function tracePath(st, u) {
+    const pts = [];
+    for (let N = MIN_N; N < u; N += 0.1) pts.push(cornerAt(st, N));
+    pts.push(cornerAt(st, u));
+    return d3.line()(pts);
+  }
+
+  /** Switch the plot between the block's layout (after the stack) and the chart's (full width), and move every mark
+   *  that hangs on the weeks scale with tr; setArea then moves the rest (the end labels, the area, the point). */
+  function placeX(ctx, chart, tr) {
+    const st = ctx.state, a = st.area, L2 = chart ? a.chart : a.block;
+    a.xs = L2.xs; a.pxw = L2.pxw;
+    const X = (w) => a.xs + w * a.pxw;
+    tr(st.xAxisLine).attr('x1', a.xs);
+    tr(st.xTicks).attr('x1', X).attr('x2', X);
+    tr(st.tickLabels).attr('x', X);
+    tr(st.gridH).attr('x1', a.xs);
+    tr(st.gridV).attr('x1', X).attr('x2', X);
+    tr(st.yAxisLine).attr('x1', a.xs - 0.5).attr('x2', a.xs - 0.5);
+    tr(st.yTickLabels).attr('x', a.xs - 8);
+    tr(st.beads).attr('cx', (N) => cornerAt(st, N)[0]);
+    tr(st.trace).attr('d', tracePath(st, st.traceU || MAX_N));
+  }
+
+  /** Draw the trace from 2 per license up to rule u (fractional while the sweep runs); drop the beads it has
+   *  passed (popping them in when pop is set) and carry the pen at its head. */
+  function traceTo(st, u, pop) {
+    const head = cornerAt(st, u);
+    st.traceU = u;
+    st.trace.interrupt('x').attr('d', tracePath(st, u));
+    const r = Math.max(2.5, st.geo.f * 0.2);
+    st.beads.each(function (N) {
+      const on = N <= u + 1e-6, b = d3.select(this);
+      if (on === !!this.__on) return;
+      this.__on = on;
+      if (on && pop) b.interrupt().attr('r', r * 2.6).transition().duration(260).ease(d3.easeBackOut).attr('r', r);
+      else b.interrupt().attr('r', on ? r : 0);
+    });
+    if (st.sweeping) st.penG.attr('transform', `translate(${head[0]},${head[1]})`);
+  }
+
+  function showTrace(st, on, dur) {
+    st.traceOn = on;
+    st.traceG.interrupt().transition().duration(dur || 0).attr('opacity', on ? 1 : 0);
+  }
+
+  /** The cost axis and gridlines that 6.2 morphs into. The block's height was already licenses (rows of dots are
+   *  licenses / 10 per dot / pc per row), and every license costs the same, so the axis only names a scale the
+   *  chart already had, in dollars. */
+  const costY = (st, usd) => st.area.base - (usd / st.price) * st.area.s / (st.Q.PER_DOT * st.area.pc);
+  const usdAxis = (st, v) => (st.geo.narrow ? '$' + d3.format(',.0f')(v / 1000) + 'K' : usd0(v));
+  function drawChart(ctx, every) {
+    const st = ctx.state, a = st.area, g = st.geo, C = st.chartG;
+    const k = a.s / (st.Q.PER_DOT * a.pc * st.price), maxD = model(st, MIN_N).cost;
+    const stepD = [10000, 20000, 25000, 50000, 100000].find((v) => v * k >= g.fa * 2.6) || 100000;
+    const lt = d3.range(stepD, maxD + 1, stepD).filter((v) => costY(st, v) >= a.top0 + g.fa);
+    const yTop = Math.min(costY(st, maxD), lt.length ? costY(st, lt[lt.length - 1]) : a.base) - 4;  // up to the line's top (2 per license)
+    const grid = C.append('g').attr('class', 'lv-grid-g');
+    st.gridH = grid.selectAll('line.h').data(lt).join('line').attr('class', 'lv-gridline h')
+      .attr('x1', a.xs).attr('x2', a.x1).attr('y1', (v) => costY(st, v)).attr('y2', (v) => costY(st, v));
+    const wk = d3.range(every, a.maxWeeks + 0.01, every);
+    st.gridV = grid.selectAll('line.v').data(wk).join('line').attr('class', 'lv-gridline v')
+      .attr('x1', (w) => a.xs + w * a.pxw).attr('x2', (w) => a.xs + w * a.pxw).attr('y1', a.base).attr('y2', yTop);
+    st.chartRect = C.append('rect').attr('class', 'lv-chart-area').attr('fill', st.oxblood);
+    st.yAxisLine = C.append('line').attr('class', 'lv-axis-line').attr('x1', a.xs - 0.5).attr('x2', a.xs - 0.5).attr('y1', a.base + 0.5).attr('y2', yTop - 6);
+    st.yTickLabels = C.selectAll('text.lv-ytick').data(lt).join('text').attr('class', 'axis-t lv-ytick').attr('text-anchor', 'end')
+      .attr('x', a.xs - 8).attr('y', (v) => costY(st, v)).attr('dy', '0.35em').text((v) => usdAxis(st, v));
+    // The title starts at the labels' left edge in the chart's layout (the only one it is seen in).
+    C.append('text').attr('class', 'axis-t').attr('x', 0).attr('y', yTop - g.fa * 1.3).text('cost of licenses ↑');
+    // The area's key replaces the dots' and tickets' key (they are gone): the shaded rectangle is the 2,700 people.
+    // In the place of 6.1's first entry, its swatch the ticket's size, so the text starts where "= 10 licenses" did.
+    const { kh, kw } = keyMarks(st);
+    const ck = C.append('g').attr('transform', `translate(${a.key.x},${keyRow0(st)})`);
+    ck.append('rect').attr('class', 'lv-chart-area').attr('fill', st.oxblood).attr('y', -kh / 2).attr('width', kw).attr('height', kh);
+    ck.append('text').attr('x', kw + 8).attr('dy', '0.35em').text(`= the ${fmt.int(st.people)} people waiting`);
+  }
+
+  /** Keep the morphed chart's area (origin to the point) on rule N; the readout carries the cost itself. */
+  function updateChart(ctx, N, tr) {
+    const st = ctx.state, a = st.area, [px, py] = cornerAt(st, N);
+    tr(st.chartRect).attr('x', a.xs).attr('y', py).attr('width', px - a.xs).attr('height', a.base - py);
+    if (!st.sweeping) tr(st.penG).attr('transform', `translate(${px},${py})`);
+  }
+
+  /** Morph 6.2 into the chart (on) or back to the block (off): the dots fade into one shaded rectangle (the same
+   *  2,700 people, licenses x weeks), the tickets give way to a cost axis and gridlines. Opacity changes use their
+   *  own transition name, so setArea's moves never cut them short. */
+  function setChart(ctx, on, dur) {
+    const st = ctx.state;
+    if (!!st.chart === on) return;
+    st.chart = on;
+    // The stack and its "at $89.99 each" go with the block, so the readout takes over the breakdown.
+    st.ro.each.classList.toggle('is-off', !on);
+    const fade = (sel, v, d = dur, delay = 0) => sel.interrupt('m').transition('m').duration(d).delay(delay).attr('opacity', v);
+    // Once the chart has formed, a beat, then the plot widens to full width: a step of its own. Back to the block,
+    // it narrows at once with the morph.
+    if (st.widenT) { st.widenT.stop(); st.widenT = null; }
+    const trX = (d) => (d ? (sel) => sel.interrupt('x').transition('x').duration(d).ease(d3.easeCubicInOut) : (sel) => sel.interrupt('x'));
+    const widen = (d) => {
+      st.widenT = null;
+      placeX(ctx, true, trX(d));
+      setArea(ctx, st.uiN, { dur: d });  // the end labels, the area, and the point, to the wider scale
+    };
+    if (!on) placeX(ctx, false, trX(dur));
+    else if (dur) st.widenT = d3.timeout(() => { if (st.chart) widen(ctx.dur(SWEEP.widen)); }, dur + ctx.dur(SWEEP.beat));
+    else widen(0);
+    if (on) {
+      fade(st.dotsG, 0, dur * 0.8, dur * 0.2);
+      fade(st.youG, 0, dur * 0.5);
+      fade(st.ticketsG, 0, dur * 0.6);
+      fade(st.keyG, 0, dur * 0.5);
+      fade(st.stackLab, 0, dur * 0.6);
+      fade(st.chartG, 1, dur, dur * 0.25);
+      fade(st.penG, 1, dur * 0.4);
+      st.hitsG.style('display', 'none');  // the block's tooltips go with the block
+    } else {
+      [st.dotsG, st.youG, st.ticketsG, st.stackLab, st.keyG].forEach((sel) => fade(sel, 1, dur));
+      fade(st.chartG, 0, dur * 0.6);
+      st.hitsG.style('display', null);
+    }
+  }
+
+  function showPen(st, on, dur) {
+    st.penG.interrupt('m').transition('m').duration(dur || 0).attr('opacity', on ? 1 : 0);
+  }
+
+  /** 6.2: the slider glides from fromN back to 2, pauses, then runs to 20 (slow at the steep start, quick across the
+   *  middle, settling at the end) while a pen draws the line through the block's corner and drops a bead at every
+   *  setting. The block moves one rule at a time, arriving at each rule as the pen reaches it. After a beat the block
+   *  morphs into the chart. Moving the slider (or leaving the step) skips to the end. */
+  function sweep(ctx, fromN) {
+    const st = ctx.state, { glide, pause, run, hold, morph } = SWEEP;
+    const ease = d3.easeSinInOut, span = MAX_N - MIN_N;
+    // When the pen reaches each rule: the eased run, inverted by bisection.
+    const inv = (y) => { let lo = 0, hi = 1; for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (ease(m) < y) lo = m; else hi = m; } return (lo + hi) / 2; };
+    const at = d3.range(span + 1).map((i) => run * inv(i / span));
+    const tRun = glide + pause, tMorph = tRun + run + hold;
+    st.sweeping = true;
+    traceTo(st, MIN_N);
+    showTrace(st, true, 0);  // before the first setArea, so the end labels clear the line
+    showPen(st, true, 200);
+    if (fromN !== MIN_N) setArea(ctx, MIN_N, { dur: glide });
+    let shown = fromN, i = 0;
+    const finish = (dur) => {
+      timer.stop();
+      st.sweeping = false;
+      st.tween = null;
+      traceTo(st, MAX_N);
+      setUI(ctx, MAX_N);
+      updateChart(ctx, MAX_N, (sel) => sel);
+      setChart(ctx, true, dur);
+    };
+    const timer = d3.timer((el) => {
+      if (el < glide) {
+        const n = Math.round(fromN + (MIN_N - fromN) * (el / glide));
+        if (n !== shown) setUI(ctx, (shown = n));
+        return;
+      }
+      if (el >= tMorph) { finish(ctx.dur(morph)); return; }
+      const t = Math.min(run, Math.max(0, el - tRun));
+      const u = MIN_N + span * ease(t / run);
+      traceTo(st, u, true);
+      while (el >= tRun && i < span && t >= at[i]) {
+        setArea(ctx, MIN_N + i + 1, { dur: at[i + 1] - at[i], ease: d3.easeLinear });
+        i += 1;
+      }
+      const n = Math.round(u);
+      if (n !== shown) setUI(ctx, (shown = n));
+    });
+    st.tween = { stop() { finish(ctx.dur(400)); } };
+  }
+
   /* ---------- Descriptions and tables ---------- */
   function describeArea(ctx, N) {
     const st = ctx.state, m = model(st, N);
     ctx.describe(`The ${fmt.int(st.people)} e-audiobook holds for ${ctx.data.theo.title} at a rule of ${N} people per license, on a weeks axis from 0 to ${MAX_N * st.weeksPerLoan}. ` +
       `The ${fmt.int(m.licenses)} licenses, costing ${usd0(m.cost)}, stand as a stack of tickets before week 0; the people waiting form a block beside them, as tall as the stack, ` +
-      `and the block ends where the last person, number ${fmt.int(st.people)}, is served: about ${m.weeks} weeks.${allText(st, m)}`);
+      `and the block ends where the last person, number ${fmt.int(st.people)}, is served: about ${m.weeks} weeks.` +
+      (ctx.step === 1 ? ` A line traces the block's corner from ${MIN_N} to ${MAX_N} people per license: the people never change, so halving the wait doubles the licenses.` : ''));
   }
 
   function tableArea(ctx) {
@@ -597,13 +853,10 @@
         { key: 'licenses', label: 'Licenses', format: (v) => fmt.int(v) },
         { key: 'cost', label: 'Cost', format: (v) => usd0(v) },
         { key: 'weeks', label: 'Wait (weeks)' },
-        ...(st.queueSpend ? [{ key: 'all', label: 'All digital waitlists', format: (v) => usdM(v) }] : []),
       ],
       rows: () => TABLE_N.map((N) => model(st, N)),
       csv: 'data/cost.csv',
-      note: `Wait: each license lends to one person per ${D.theo.loan_days}-day loan, so ${fmt.int(st.people)} people at N per license are served in N loans, about N x ${st.weeksPerLoan} weeks.` +
-        (st.queueSpend ? ` All digital waitlists: queue buying over ${st.years}, central path, 2023 costs, assuming ` +
-        `${d3.format('.0%')(D.policy.queue.share_of_digital)} of digital spending fills holds (SPL, ${D.policy.queue.share_year}), scaled by ${st.queueBase} / N.` : ''),
+      note: `Wait: each license lends to one person per ${D.theo.loan_days}-day loan, so ${fmt.int(st.people)} people at N per license are served in N loans, about N x ${st.weeksPerLoan} weeks.`,
     });
   }
 
@@ -636,13 +889,13 @@
       st.weeksPerLoan = D.theo.loan_days / 7;
       st.nDots = Math.round(st.people / st.Q.PER_DOT);
       st.youText = `no. ${fmt.int(st.people)}`; // the reader; "you" on the cards is the head of collections
-      const Q = D.policy && D.policy.queue;
-      st.queueSpend = Q ? Q.queue_spend.Central : null; // queue buying, all titles, 2027-2033, at the reference rule
-      st.queueBase = Q ? Q.base_target : null;
-      st.years = D.levy.years;
       buildControls(ctx);
       // Measure the controls with their widest values (N = 2 and N = 20), so nothing below them can collide.
-      if (st.ro.all) { st.ro.all.textContent = `~${usdM(model(st, MIN_N).all)}`; st.ro.was.textContent = `at ${REF_N} per license: ~${usdM(model(st, REF_N).all)}`; }
+      st.ro.cost.textContent = usd0(model(st, MIN_N).cost);
+      st.ro.each.textContent = `${fmt.int(model(st, MIN_N).licenses)} licenses × ${fmt.usd(st.price)}`;  // its room is kept while hidden
+      // The readout keeps the width of its widest value (2 per license), so it never shifts as the slider moves.
+      const ro = st.controls.querySelector('.lv-ro');
+      ro.style.minWidth = Math.ceil(ro.getBoundingClientRect().width) + 'px';
       st.out.textContent = MAX_N;
       const svg = (st.svg = L.svg(ctx));
       st.geo = geometry(ctx, svg);
@@ -682,28 +935,25 @@
         const fromN = st.uiN || STEP_N[0];
         if (!st.pos) st.pos = areaLayout(st, STEP_N[0]).slots.slice(); // first draw: dot k in line slot k
         showArea(ctx, true, anim ? ctx.dur(450) : 0);
-        const ghost = step === 1;
-        if (anim && step === 1 && prev === 0 && fromN !== N) {
-          // The step drives the demo: the slider glides to 5 while the block grows taller and shorter.
-          const total = 1300;
-          setArea(ctx, N, { dur: 1100, stagger: 260, ghost });
-          const steps = Math.abs(N - fromN), dir = Math.sign(N - fromN);
-          let i = 0;
-          st.tween = d3.interval(() => {
-            i += 1;
-            setUI(ctx, fromN + dir * i);
-            if (i >= steps) stopTween(st);
-          }, total / steps);
+        if (step === 0) setChart(ctx, false, anim ? ctx.dur(600) : 0);
+        if (anim && step === 1 && prev === 0) {
+          sweep(ctx, fromN);
         } else {
+          if (step === 1) traceTo(st, MAX_N);
+          showTrace(st, step === 1, anim ? ctx.dur(450) : 0);
+          if (step === 0) showPen(st, false, anim ? ctx.dur(300) : 0);
           setUI(ctx, N);
-          setArea(ctx, N, { dur: anim ? (prev === 2 ? 950 : 900) : 0, stagger: anim && prev !== 2 ? 200 : 0, ghost });
+          setArea(ctx, N, { dur: anim ? (prev === 2 ? 950 : 900) : 0, stagger: anim && prev !== 2 ? 200 : 0 });
+          if (step === 1) setChart(ctx, true, anim ? ctx.dur(SWEEP.morph) : 0);
         }
         describeArea(ctx, N);
         tableArea(ctx);
       } else {
         if (!st.pos) st.pos = areaLayout(st, STEP_N[1]).slots.slice();
         setUI(ctx, STEP_N[1]); // the hidden slider holds 6.2's rule, so 6.3 is the same state however it is reached
-        if (!anim && prev !== 1) setArea(ctx, STEP_N[1], { dur: 0, ghost: true }); // likewise the hidden chart (an instant jump)
+        if (!anim && prev !== 1) { traceTo(st, MAX_N); showTrace(st, true, 0); setArea(ctx, STEP_N[1], { dur: 0 }); } // likewise the hidden chart (an instant jump)
+        setChart(ctx, false, anim ? ctx.dur(300) : 0);  // the dots come back for the lanes
+        showPen(st, false, anim ? ctx.dur(250) : 0);
         showArea(ctx, false, anim ? ctx.dur(400) : 0, anim ? 120 : 0);
         setLanes(ctx, anim ? ctx.dur(1000) : 0);
         const D = ctx.data, BS = D.licenses.braiding_sweetgrass;
@@ -716,6 +966,7 @@
     destroy(ctx) {
       const st = ctx.state;
       stopTween(st);
+      if (st.widenT) st.widenT.stop();
       clearTimeout(st.descTimer);
       if (st.mo) st.mo.disconnect();
     },

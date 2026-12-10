@@ -18,23 +18,33 @@
 #levers .lv-label { font-weight: 650; color: var(--ink); }
 #levers .lv-n { font: 700 var(--chart-font-lg)/1 var(--serif); color: var(--ink); font-variant-numeric: tabular-nums; }
 
-#levers .lv-track { position: relative; height: calc(var(--th) + 10px); }
+/* The dashboard's slider (dashboard/style.css, .vega-bind): an ink line, no fill, and a target for a thumb (an oxblood
+   ring, a paper gap, an oxblood dot), in the same proportions at the story's projector size; the line is 2px, not the
+   dashboard's hairline, so it survives a projector's downscaling. */
+#levers .lv-track { position: relative; height: calc(var(--th) + 10px); --ring: calc(var(--th) * 0.125); --gap: calc(var(--th) * 0.156);
+  /* The dot inside the ring: a gradient with a pixel-wide soft edge (inset box-shadows, the dashboard's way, draw
+     stair-stepped circles at this size); the ring is the border, which browsers antialias. */
+  --dot: radial-gradient(circle closest-side, var(--accent) calc(100% - var(--gap) - 0.5px), var(--page) calc(100% - var(--gap) + 0.5px)); }
+/* Whole pixels, as the dashboard's 16px / 2px / 2.5px handle nearly is, so the ring's edges and the line stay crisp:
+   an even thumb puts its center, and the line's, on a pixel boundary. */
+@supports (width: round(1.5px, 1px)) {
+  #levers > .graphic > .viz-controls.lv-controls { --th: round(clamp(22px, 10px + 0.9vw, 30px), 2px); }
+  #levers .lv-track { --ring: round(calc(var(--th) * 0.125), 1px); --gap: round(calc(var(--th) * 0.156), 1px); }
+}
 #levers .lv-rail { position: absolute; left: calc(var(--th) / 2); right: calc(var(--th) / 2); top: 50%; height: 2px; margin-top: -1px;
-  background: var(--axis); border-radius: 2px; }
-#levers .lv-fill { position: absolute; left: 0; top: 0; height: 100%; width: calc(var(--f, 0) * 100%); background: var(--ink-2); border-radius: 2px; }
+  background: var(--ink); }
 
 #levers .lv-range { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; background: transparent;
   -webkit-appearance: none; appearance: none; cursor: pointer; touch-action: pan-y; }
 #levers .lv-range::-webkit-slider-runnable-track { height: 100%; background: transparent; border: 0; }
 #levers .lv-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; box-sizing: border-box; width: var(--th); height: var(--th);
-  margin-top: 5px; border-radius: 50%; background: var(--ink); border: 4px solid var(--surface);
-  box-shadow: 0 0 0 1px var(--ink), 0 1px 4px rgba(0, 0, 0, 0.25); }
+  margin-top: 5px; border-radius: 50%; border: var(--ring) solid var(--accent); background: var(--dot); }
 #levers .lv-range::-moz-range-track { height: 100%; background: transparent; border: 0; }
-#levers .lv-range::-moz-range-thumb { box-sizing: border-box; width: var(--th); height: var(--th); border-radius: 50%; background: var(--ink);
-  border: 4px solid var(--surface); box-shadow: 0 0 0 1px var(--ink), 0 1px 4px rgba(0, 0, 0, 0.25); }
+#levers .lv-range::-moz-range-thumb { box-sizing: border-box; width: var(--th); height: var(--th); border-radius: 50%;
+  border: var(--ring) solid var(--accent); background: var(--dot); }
 #levers .lv-range:focus { outline: none; }
-#levers .lv-range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 1px var(--ink), 0 0 0 4px var(--page), 0 0 0 6px var(--focus); }
-#levers .lv-range:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 1px var(--ink), 0 0 0 4px var(--page), 0 0 0 6px var(--focus); }
+#levers .lv-range:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--ink); outline-offset: 3px; }  /* as the dashboard's */
+#levers .lv-range:focus-visible::-moz-range-thumb { outline: 2px solid var(--ink); outline-offset: 3px; }
 
 /* Secondary tier (scale, readout labels): a 13px floor, so it stays legible at 1366x768 (projectors). */
 #levers .lv-scale { position: relative; height: 1.4em; margin: 1px calc(var(--th) / 2) 0; font-size: max(13px, 0.88em); color: var(--muted); }
@@ -43,11 +53,9 @@
 #levers .lv-readouts { display: flex; justify-content: flex-end; }
 #levers .lv-ro { display: flex; flex-direction: column; gap: 0.2em; min-width: 0; }
 #levers .lv-ro-l { color: var(--muted); line-height: 1.25; font-size: max(13px, 1em); }
-#levers .lv-ro-p { color: var(--muted); font-size: max(13px, 1em); line-height: 1.25; }  /* the period, under the number */
-#levers .lv-ro-v { font: 700 calc(var(--chart-font-lg) * 2.6)/1 var(--serif); color: var(--accent); letter-spacing: -0.015em; white-space: nowrap; }
-/* 6.2 keeps the reference rule's value under the readout; the line keeps its room when hidden, so nothing jumps. */
-#levers .lv-ro-was { color: var(--muted); font-size: max(13px, 0.88em); transition: opacity 0.3s var(--ease); }
-#levers .lv-ro-was.is-off { opacity: 0; }
+#levers .lv-ro-p { color: var(--ink-2); font-size: max(13px, 1em); line-height: 1.25; transition: opacity 0.4s var(--ease); }  /* 6.2: licenses x price, under the cost */
+#levers .lv-ro-p.is-off { opacity: 0; }  /* keeps its room, so nothing moves when it appears */
+#levers .lv-ro-v { font: 700 calc(var(--chart-font-lg) * 2.6)/1 var(--serif); color: var(--accent); letter-spacing: -0.015em; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 /* Below 900px wide (the phone layout and narrow landscape screens, e.g., 150% zoom): four equal readouts. */
 @media (max-width: 899px) {
@@ -57,10 +65,9 @@
   #levers .lv-scale { font-size: max(11px, 0.88em); }
 }
 
-/* Windows high contrast: the rail, and the fill are CSS backgrounds, so give them system colors. */
+/* Windows high contrast: the rail is a CSS background, so give it a system color. */
 @media (forced-colors: active) {
   #levers .lv-rail { forced-color-adjust: none; background: CanvasText; }
-  #levers .lv-fill { forced-color-adjust: none; background: Highlight; height: 4px; top: -1px; }
   #levers .lv-range::-webkit-slider-thumb { forced-color-adjust: none; background: ButtonText; border-color: ButtonFace; box-shadow: none; }
   #levers .lv-range::-moz-range-thumb { forced-color-adjust: none; background: ButtonText; border-color: ButtonFace; box-shadow: none; }
   #levers .lv-range:focus-visible::-webkit-slider-thumb { background: Highlight; }
@@ -87,9 +94,8 @@
 #levers .viz .lv-axis-line, #levers .viz .lv-tick { stroke: var(--axis); stroke-width: 1; }
 #levers .viz .lv-end-line { stroke: var(--ink); stroke-width: 1.5; }
 #levers .viz .lv-end-wait { fill: var(--ink-2); }
-#levers .viz .lv-stack-n { font-size: var(--chart-font-lg); font-weight: 700; fill: var(--ink); }
-#levers .viz .lv-stack-c { fill: var(--ink-2); }
-#levers .viz .lv-stack-e { fill: var(--muted); }
+#levers .viz .lv-stack-n { font-size: var(--chart-font-lg); font-weight: 600; fill: var(--ink); }  /* as .label-lg, like "no. 2,700" */
+#levers .viz .lv-stack-e { fill: var(--ink-2); }  /* as .lv-end-wait */
 #levers .viz .lv-ghost rect { fill: none; stroke: var(--axis); stroke-width: 1.5; stroke-dasharray: 5 4; }
 
 /* Hover layer (pointer-only): the ticket stack and the queue block, and each lane in 6.3. levers.js sets .is-hover on
@@ -97,3 +103,12 @@
 #levers .viz .lv-hit { fill: var(--ink); fill-opacity: 0; stroke: none; }
 #levers .viz .lv-hit.is-hover { fill-opacity: 0.06; }
 #levers .viz .lv-lane-hit.is-hover { fill-opacity: 0.035; }
+
+/* 6.2: the curve the block's corner traces as the slider sweeps. */
+#levers .lv-trace { fill: none; stroke: var(--ink-2); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+#levers .lv-bead { fill: var(--ink-2); stroke: var(--surface); stroke-width: 1.5; }
+#levers .lv-pen { fill: var(--accent); stroke: var(--surface); stroke-width: 2.5; }
+#levers .lv-pen-halo { fill: var(--accent); opacity: 0.18; }
+/* 6.2: the chart the block morphs into. */
+#levers .lv-gridline { stroke: var(--grid); stroke-width: 1; }
+#levers .lv-chart-area { fill-opacity: 0.28; }

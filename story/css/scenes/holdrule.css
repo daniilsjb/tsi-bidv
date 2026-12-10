@@ -1,0 +1,9 @@
+/* Scene-specific styles for the "holdrule" scene (js/scenes/holdrule.js): queue buying by hold rule. */
+#holdrule .hr-gridline { stroke: var(--grid); stroke-width: 1; }
+#holdrule .hr-axis { stroke: var(--axis); stroke-width: 1; }
+#holdrule .hr-curve { fill: none; stroke: var(--ink-2); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+#holdrule .hr-pt { fill: var(--accent); stroke: var(--surface); stroke-width: 2.5; }
+#holdrule .hr-pt-halo { fill: var(--accent); opacity: 0.18; }
+#holdrule .hr-guide { stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 4 4; }
+#holdrule .hr-rise { stroke: var(--ink); stroke-width: 1.5; }
+#holdrule .hr-hit { fill: transparent; }

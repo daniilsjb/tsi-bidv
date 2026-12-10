@@ -1329,20 +1329,34 @@ def page_claims(d: dict, pub: Published) -> list[tuple[str, str]]:
     claim("5.1 source", f"Waits assume SPL's {theo['loan_days']}-day loans")
     claim("5.1 credit", f"Waits assume {theo['loan_days']}-day loans")
 
-    q_half = pol["change"][n2]  # the extra cost of halving every wait (5 per license)
     q_range = pol["change"][9] - pol["change"][12]  # the spread across the peer range, 9 to 12
     half_word = true_or(pol["share"] == 0.5, "half", f"{pol['share']:.0%}")
-    halving = f"Halving every wait would cost about ${q_half / 1e6:.0f} million more over {years}."
-    claim("5.2 card", true_or(n == 2 * n2, halving, "5 per license is not half of 10"))
+    # 6.2 sweeps the rule from 2 to 20 per license and rests at 20; the card reads three points off its curve.
+    sweep = (20, 10, 5)
+    sweep_cost = {r: math.ceil(holds["E-audiobook"] / r) * price["E-audiobook"] for r in sweep}
+    doubles = all(sweep_cost[r] == 2 * sweep_cost[2 * r] for r in (10, 5))
+    claim("5.2 card", true_or(doubles, "Each halving of the wait doubles the bill.", "license counts do not double exactly"))
+    r20, r10, r5 = (f"{r * theo['loan_days'] / 7:.0f}" for r in sweep)
     claim(
         "5.2 card",
-        f"At {n2} people per license, the Theo of Golden audiobook needs {licenses_5} licenses and the longest wait is "
-        f"about {wait[n2]:.0f} weeks.",
+        f"For the Theo of Golden audiobook, a wait of up to {r20} weeks costs {dollars(sweep_cost[20])} in licenses, "
+        f"{r10} weeks {dollars(sweep_cost[10])}, and {r5} weeks {dollars(sweep_cost[5])}.",
     )
-    times = "Across all of SPL's queues, that costs more than two and a half times the levy's new digital money."
-    claim("5.2 card", true_or(2.5 < q_half / levy_digital < 3, times, f"{q_half / levy_digital:.2f} times"))
-    claim("5.2 source", f"Assumes about {half_word} of digital spending goes to queues (SPL, 2024)")
-    claim("5.2 credit", f"SPL 2024 Annual Levy Report, p. {page}")
+    claim("5.2 source", f"Waits assume SPL's {theo['loan_days']}-day loans")
+
+    # What a hold rule costs the library (opens Part 4): queue buying at the reference rule and at its halving.
+    q_ref, q_half = pol["queue_spend"]["Central"], pol["change"][n2]
+    q_at_half = q_ref * pol["base"] / n2
+    claim("7a card", true_or(n == 2 * n2, f"Library-wide, halving the wait costs about ${q_half / 1e6:.0f} million more.", "5 per license is not half of 10"))
+    claim(
+        "7a card",
+        f"About {half_word} of the library's digital spending goes to filling holds. If that {half_word} grows with "
+        f"licenses per hold, a rule of {n} people per license, so a longest wait of about {wait[n]:.0f} weeks for any "
+        f"title, comes to about ${q_ref / 1e6:.1f} million over {years}. At {n2} per license, about {wait[n2]:.0f} "
+        f"weeks, it doubles to ${q_at_half / 1e6:.1f} million.",
+    )
+    claim("7a source", f"Assumes about {half_word} of digital spending goes to queues (SPL, 2024)")
+    claim("7a source", f"Waits assume SPL's {theo['loan_days']}-day loans")
     peers = pl["peers"]
 
     sweetgrass = pl["licenses"]["braiding_sweetgrass"]
@@ -1485,7 +1499,7 @@ CONTEXT = [
     "100 books",
     "August 21, 2026",  # publication dates in source lines
     "December 23, 2025",
-    "Queue buying as in Part 3",  # a cross-reference to the levers chapter
+    "Queue buying modeled as at the start of Part 4",  # a cross-reference to the hold-rule slide
     *[f"Part {n} of 4" for n in range(1, 5)],  # part labels and divider kickers
 ]
 
