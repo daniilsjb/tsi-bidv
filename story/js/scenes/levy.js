@@ -1,10 +1,12 @@
 /* levy.js - scene 7, "What the levy can pay for" (side layout, 5 steps).
  *
- *   7.1  A 100% bar of the $14.1M the levy adds for materials: e-books and e-audiobooks $9.4M (rust),
- *        physical books $2.2M and Peak Picks $2.5M (blue; Peak Picks dotted). Drawn on the dollar scale used
- *        next, so the digital segment's end already sits at $9.4M.
- *   7.2  The rust segment lifts into the money lane and collapses into a dashed ink line at $9.4M; only when
- *        rust has reached opacity 0 does the central need bar (e-audiobook oxblood + e-book ochre, hatched)
+ *   7.1  A full-width 100% bar of the $14.1M the levy adds for materials: digital $9.4M (rust) and print $4.7M
+ *        (blue), each share written on its segment and each value and name above it; a curly brace under the bar
+ *        points to the total in large type. Print joins the proposal's
+ *        physical books ($2.2M) and Peak Picks ($2.5M); the tooltip and the table keep them apart.
+ *   7.2  The rust segment shrinks onto the dollar scale used next (its end at $9.4M), lifts into the money lane,
+ *        and collapses into a dashed ink line at $9.4M; only when rust has reached opacity 0 does the central
+ *        need bar (e-audiobook oxblood + e-book ochre, hatched)
  *        grow past it: "$3.5M short".
  *   7.3  A blue hatched "print savings" block (picture books kept at 2025) slides up and docks after $9.4M; a
  *        second dashed line at levy + savings. The verdict is worded from the margin: "About even, if print savings
@@ -43,7 +45,7 @@
   const TITLE_TOTALS = 'Extra digital need, 2027-2033 total';
   const SUB_TOTALS = "against the levy’s digital money";
   const TITLE_ANNUAL = 'Each year, 2027-2033';
-  const T = { out: 320, lift: 400, collapse: 300, grow: 620, fade: 420, slide: 760, draw: 460 };
+  const T = { out: 320, shrink: 520, lift: 400, collapse: 300, grow: 620, fade: 420, slide: 760, draw: 460 };
   const SW = 1.25; // outline of hatched (projected) marks, in their series color
   const IN = SW / 2; // inset that keeps the outline inside the mark's box
 
@@ -105,7 +107,7 @@
   function fill(S, kind, token) {
     const key = kind + ':' + token;
     if (S.fills[key]) return S.fills[key];
-    const url = kind === 'dots' ? L.dots(S.svg, token) : L.hatch(S.svg, token);
+    const url = L.hatch(S.svg, token);
     const id = url.slice(5, -1);
     const nid = 'lv-' + id;
     S.svg.select('defs').select('#' + id).attr('id', nid);
@@ -224,11 +226,9 @@
     const topH = (1 + Math.max(lay.lab94.length, lay.lab134.length)) * lh;
     lay.bh = clamp(Math.round(H * 0.03), 14, 26);
     lay.laneH = Math.round(lay.bh * 0.8);
-    lay.bh71 = clamp(Math.round(H * 0.045), 24, 36); // 7.1's one bar carries more weight than the rows
 
     lay.hdr = {};
     SCEN.forEach((s) => { lay.hdr[s] = header(S, s, BASIS[s], fmtM(P.need[s].total), x(P.need[s].total), W); });
-    lay.hdr71 = header(S, 'What the levy adds', 'for materials, 2027-2033', fmtM(P.materials), x(P.materials), W);
 
     // Title block for 7.2-7.4 (the cost scene's style: label-lg title, muted subtitle).
     lay.titleBase = S.titleBase;
@@ -406,7 +406,7 @@
       ['Money freed from base print buying', fmtM(P.savings.Central, 2)],
       ['Print borrowing per year (central path)', pct1(P.rates.Central.Print)],
       ['Levy digital money + savings', fmtM(P.withSavings, 2)],
-    ], "The levy’s own lines for physical books and Peak Picks stay as promised."));
+    ], "The levy’s own print money stays as promised."));
     S.laneLab = keyLabel(root, {
       icons: ['book'], swatch: fill(S, 'hatch', 'Print'), outline: blue, size: icon,
       runs: [{ t: 'Print savings ' }, { t: fmtM(P.savings.Central), cls: 'label-strong' }],
@@ -503,77 +503,85 @@
     });
     S.fine = textBlock(root, lay.fine.map((t) => [{ t, cls: 'muted' }]), { y: baseline(lay.fineY), lh });
 
-    /* 7.1: the levy's added materials money as one 100% bar, on the same dollar scale. */
-    S.g71 = root.append('g').attr('class', 'lv-71');
-    const h71 = lay.hdr71;
-    const b71 = lay.bh71;
-    const y71 = Math.round(yC + bh / 2 - b71 / 2); // centered on the central row, where 7.2's bar grows
-    const top71 = y71 - 4 - h71.lines * lh;
-    if (h71.one) textBlock(S.g71, [[{ t: 'What the levy adds', cls: 'label-strong' }, { t: ' · for materials, 2027-2033' }]], { y: baseline(top71), lh });
-    else textBlock(S.g71, [[{ t: 'What the levy adds', cls: 'label-strong' }]].concat(h71.descLines.map((t) => [{ t }])), { y: baseline(top71), lh });
-    S.g71.append('text').attr('class', 'label-strong').attr('x', h71.valX).attr('y', baseline(top71)).attr('text-anchor', 'end')
-      .text(fmtM(P.materials));
-    const xd = x(P.digital), xp = x(P.digital + P.physical), xm = x(P.materials);
-    S.g71.append('rect').attr('x', xd + 1).attr('y', y71).attr('width', xp - xd - 2).attr('height', b71).attr('fill', blue);
-    S.g71.append('path').attr('d', hbar(xp + 1, y71, xm - xp - 1, b71, 4)).attr('fill', fill(S, 'dots', 'Print'));
-    // Hover targets for the three segments (the rust rect itself lives outside for the lift). Shares are
-    // largest-remainder rounded, so they add up to 100%.
+    /* 7.1: the levy's added materials money as one full-width 100% bar of two segments, digital and print, each
+       with its value, then its name, above it; a curly brace under the whole bar points to the total, in large type,
+       and what it is. 7.2 shrinks the rust segment onto the dollar scale before it lifts into the money lane.
+       Print joins the proposal's physical books and Peak Picks (the tooltip and the table keep them apart). */
+    const W = lay.W, fs = S.fs, fsL = S.fsL, fsX = fontPx(S.svg, 'label-xl');
+    const x71 = d3.scaleLinear().domain([0, P.materials]).range([0, W]);
+    const xd = x71(P.digital), xm = W;
+    const print = P.physical + P.peak;
+    const printShare = 1 - P.share.digital; // the shares are largest-remainder rounded, so these two add up to 100%
+    const b71 = clamp(Math.round(lay.H * 0.085), 28, 100);
+    const pad = Math.round(fs * 0.55);
+    const g71 = root.append('g').attr('class', 'lv-71');
+
+    // Part labels above the bar: the value, then icon(s), swatch, and name, at the large chart size. The values
+    // step down in size from the total: digital, the slide's point, is larger than print. Print starts at its
+    // segment when it fits there, otherwise (narrow screens) it ends at the bar's right edge.
+    const fsMd = fontPx(S.svg, 'lv-num-md'), fsSm = fontPx(S.svg, 'lv-num-sm');
+    const iconL = Math.round(fsL * 1.06);
+    const markW = (n) => n * (iconL + 2) + 3 + iconL * 0.66 + 7;
+    const printW = Math.max(markW(1) + L.measure(S.svg, 'Print', 'lv-key-lg'), L.measure(S.svg, fmtM(print), 'lv-num-sm'));
+    const atSeg = xm - xd - pad >= printW;
+    const px = atSeg ? xd + pad : W, pAnchor = atSeg ? 'start' : 'end';
+    const vY = Math.round(fsMd * 0.9);
+    const kY = vY + Math.round(fsL * 1.35);
+    g71.append('text').attr('class', 'lv-num-md').attr('x', 0).attr('y', vY).text(fmtM(P.digital));
+    g71.append('text').attr('class', 'lv-num-sm').attr('x', px).attr('y', vY).attr('text-anchor', pAnchor).text(fmtM(print));
+    keyLabel(g71, { icons: ['tablet', 'headphones'], swatch: ctx.color('Digital'), size: iconL, runs: [{ t: 'Digital', cls: 'lv-key-lg' }], y: kY });
+    keyLabel(g71, { icons: ['book'], swatch: blue, size: iconL, runs: [{ t: 'Print', cls: 'lv-key-lg' }], x: px, y: kY, anchor: pAnchor });
+    const y71 = kY + Math.round(fs * 0.75);
+    const yB = y71 + b71;
+
+    // The print segment (the rust one is S.mag, drawn over everything for the lift).
+    g71.append('path').attr('d', hbar(xd + 1.5, y71, xm - xd - 1.5, b71, 4)).attr('fill', blue);
+
+    // The curly brace under the whole bar, its tip at the middle, and the total under the tip.
+    const br0 = yB + Math.round(fs * 0.5), bh2 = Math.round(fs * 0.7), q = Math.min(bh2 * 1.6, W / 8), mid = W / 2;
+    g71.append('path').attr('class', 'lv-brace').attr('d',
+      `M1,${br0}Q1,${br0 + bh2} ${1 + q},${br0 + bh2}H${mid - q}Q${mid},${br0 + bh2} ${mid},${br0 + 2 * bh2}` +
+      `Q${mid},${br0 + bh2} ${mid + q},${br0 + bh2}H${W - 1 - q}Q${W - 1},${br0 + bh2} ${W - 1},${br0}`);
+    const tY = br0 + 2 * bh2 + Math.round(fsX * 0.95);
+    g71.append('text').attr('class', 'label-xl').attr('x', mid).attr('y', tY).attr('text-anchor', 'middle').text(fmtM(P.materials));
+    const capLines = wrapLines(S.svg, 'What the levy adds for materials, 2027-2033', '', W);
+    textBlock(g71, capLines.map((t) => [{ t }]), { x: mid, y: tY + Math.round(lh * 1.25), lh, anchor: 'middle' });
+
+    // Hover targets for the two segments.
     const segs71 = [
-      { name: 'E-books and e-audiobooks', v: P.digital, share: P.share.digital, x0: x0, x1: xd },
-      { name: 'Physical books', v: P.physical, share: P.share.physical, x0: xd, x1: xp },
-      { name: 'Peak Picks', v: P.peak, share: P.share.peak, x0: xp, x1: xm },
+      { name: 'Digital', rows: [['Added by the levy, 2027-2033', fmtM(P.digital, 1)], ['Share of the added materials money', pct(P.share.digital)]],
+        foot: 'E-books and e-audiobooks.', x0: 0, x1: xd },
+      { name: 'Print', rows: [['Added by the levy, 2027-2033', fmtM(print, 1)], ['Share of the added materials money', pct(printShare)],
+        ['Physical books', fmtM(P.physical, 1)], ['Peak Picks', fmtM(P.peak, 1)]],
+        foot: "Peak Picks: the library’s no-holds, no-waiting print copies of popular titles.", x0: xd, x1: xm },
     ];
     segs71.forEach((sg) => {
-      const m = S.g71.append('g').attr('class', 'lv-mark');
-      m.append('rect').attr('class', 'hit').attr('x', sg.x0).attr('y', y71 - Math.max(0, (24 - b71) / 2) - 3)
-        .attr('width', sg.x1 - sg.x0).attr('height', Math.max(24, b71) + 6).attr('rx', 4);
-      Story.bindTip(m, () => tip(sg.name, [
-        ['Added by the levy, 2027-2033', fmtM(sg.v, 1)],
-        ['Share of the added materials money', pct(sg.share)],
-      ], sg.name === 'Peak Picks' ? "Peak Picks: SPL’s no-holds, no-waiting copies of popular titles." : null));
+      const m = g71.append('g').attr('class', 'lv-mark');
+      m.append('rect').attr('class', 'hit').attr('x', sg.x0).attr('y', y71 - 3)
+        .attr('width', sg.x1 - sg.x0).attr('height', b71 + 6).attr('rx', 4);
+      Story.bindTip(m, () => tip(sg.name, sg.rows, sg.foot));
     });
-    // "Two-thirds" bracket under the digital segment.
-    const by71 = y71 + b71 + 6;
-    S.g71.append('path').attr('class', 'lv-bracket').attr('d', `M${x0 + 0.5},${by71 - 4}V${by71}H${xd - 1}V${by71 - 4}`);
-    const lgW = Math.max(xd, Math.min(lay.W, 320));
-    const lgLines = wrapLines(S.svg, 'Two-thirds of the new materials money is digital', 'label-lg', lgW);
-    const lhL = Math.round(S.fsL * 1.22);
-    textBlock(S.g71, lgLines.map((t) => [{ t, cls: 'label-lg' }]), { y: by71 + 6 + S.fsL * 0.9, lh: lhL });
-    // Key list: icon(s), swatch, name, value aligned at a right edge.
-    let ky = by71 + 6 + lgLines.length * lhL + Math.round(lh * 0.55) + lh * 0.78;
-    const keys = [
-      { icons: ['tablet', 'headphones'], swatch: ctx.color('Digital'), name: 'E-books and e-audiobooks', v: P.digital },
-      { icons: ['book'], swatch: blue, name: 'Physical books', v: P.physical },
-      { icons: ['book'], swatch: fill(S, 'dots', 'Print'), name: 'Peak Picks', v: P.peak },
-    ];
-    const iconColW = 2 * (icon + 2) + 3;
-    const nameX = iconColW + icon * 0.66 + 7;
-    const valW = L.measure(S.svg, fmtM(P.digital), 'label-strong');
-    const nameMax = d3.max(keys, (k) => L.measure(S.svg, k.name, ''));
-    const valX = Math.min(lay.W, Math.max(xm, nameX + nameMax + 18 + valW));
-    keys.forEach((k, i) => {
-      const yy = ky + i * lh;
-      const kg = S.g71.append('g').attr('transform', `translate(0,${yy})`);
-      k.icons.forEach((ic, j) => L.icon(kg, ic, { x: iconColW - 3 - (k.icons.length - j) * (icon + 2), y: -icon * 0.84, size: icon }));
-      kg.append('rect').attr('x', iconColW).attr('y', -icon * 0.68).attr('width', icon * 0.66).attr('height', icon * 0.66).attr('rx', 2).attr('fill', k.swatch);
-      kg.append('text').attr('x', nameX).attr('y', 0).text(k.name);
-      kg.append('text').attr('class', 'label-strong').attr('x', valX).attr('y', 0).attr('text-anchor', 'end').text(fmtM(k.v));
-    });
-    ky += keys.length * lh + Math.round(lh * 0.25);
-    S.g71.append('text').attr('class', 'muted').attr('x', 0).attr('y', ky)
-      .text(`Plus ${fmtM(P.staff)} for collections staff, not shown.`);
-    // On short graphics, lift the 7.1 block into the empty band above it, clear of the "Data" button
-    // and the graphic's bottom edge (the x positions, which 7.2 reuses, do not move).
-    const box71 = S.g71.node().getBBox();
-    const floor71 = S.btn.left < lay.W && box71.x + box71.width > S.btn.left - 4 ? Math.min(lay.H, S.btn.top - 4) : lay.H;
-    const lift71 = Math.max(0, Math.min(box71.y + box71.height - floor71, top71 - 2));
-    if (lift71 > 0) S.g71.attr('transform', `translate(0,${-Math.round(lift71)})`);
 
-    // The rust segment: drawn last so it lifts over everything; the hit area under it carries the tooltip.
+    // Center the block in the graphic, above the "Data" button where it reaches under it.
+    const box71 = g71.node().getBBox();
+    const floor71 = S.btn.left < W ? Math.min(lay.H, S.btn.top - 4) : lay.H;
+    const off71 = Math.round(Math.max(-box71.y, (floor71 - box71.height) * 0.45 - box71.y));
+    g71.attr('transform', `translate(0,${off71})`);
+
+    // The rust segment: drawn after the 7.1 block so it lifts over everything; the hit area under it carries
+    // the tooltip. Each segment's share is written, page-colored, in its middle, above the rust in the stack.
     S.mag = root.append('rect').attr('class', 'lv-mag').attr('fill', ctx.color('Digital')).attr('pointer-events', 'none');
+    const onMag = root.append('g').attr('class', 'lv-71').attr('transform', `translate(0,${off71})`).attr('pointer-events', 'none');
+    [{ share: P.share.digital, x0: 0, x1: xd }, { share: printShare, x0: xd, x1: xm }].forEach((sg) => {
+      if (L.measure(S.svg, pct(sg.share), 'label-lg') + 2 * pad > sg.x1 - sg.x0) return; // the table and tooltips keep it
+      onMag.append('text').attr('class', 'label-lg lv-on-mag').attr('x', (sg.x0 + sg.x1) / 2).attr('y', y71 + b71 / 2)
+        .attr('dy', '0.35em').attr('text-anchor', 'middle').text(pct(sg.share));
+    });
+    S.g71 = d3.selectAll([g71.node(), onMag.node()]);
     S.magGeo = {
-      on: { x: x0, y: y71 - Math.round(lift71), width: xd - x0 - 1, height: b71 },
-      lane: { x: xd, y: lay.laneY, width: 0, height: lay.laneH },
+      on: { x: x0, y: y71 + off71, width: xd - x0 - 1, height: b71 },
+      scaled: { x: x0, y: y71 + off71, width: x(P.digital) - x0 - 1, height: b71 },
+      lane: { x: x(P.digital), y: lay.laneY, width: 0, height: lay.laneH },
     };
   }
 
@@ -860,9 +868,9 @@
         columns: [{ key: 'item', label: 'Item' }, { key: 'usd', label: 'Amount', format: (v) => fmtM(v, 1) },
           { key: 'share', label: 'Share of materials', format: (v) => (v == null ? '-' : pct(v)) }],
         rows: [
-          { item: 'E-books and e-audiobooks', usd: P.digital, share: P.share.digital },
-          { item: 'Physical books', usd: P.physical, share: P.share.physical },
-          { item: 'Peak Picks', usd: P.peak, share: P.share.peak },
+          { item: 'Digital (e-books and e-audiobooks)', usd: P.digital, share: P.share.digital },
+          { item: 'Print: physical books', usd: P.physical, share: P.share.physical },
+          { item: 'Print: Peak Picks (no-holds copies)', usd: P.peak, share: P.share.peak },
           { item: 'Materials, total', usd: P.materials, share: 1 },
           { item: 'Collections staffing (not materials)', usd: P.staff, share: null },
         ],
@@ -912,7 +920,7 @@
   function describe(ctx, S, step) {
     const P = S.P;
     const t = [
-      `One 100% bar of the ${fmtM(P.materials)} the levy adds for materials over 2027-2033: ${fmtM(P.digital)} (two-thirds) for e-books and e-audiobooks in rust, ${fmtM(P.physical)} for physical books, and ${fmtM(P.peak)} for Peak Picks in blue. A further ${fmtM(P.staff)} is for collections staff.`,
+      `One 100% bar of the ${fmtM(P.materials)} the levy adds for materials over 2027-2033: ${fmtM(P.digital)} (${pct(P.share.digital)}) for digital, e-books and e-audiobooks, in rust, and ${fmtM(P.physical + P.peak)} (${pct(1 - P.share.digital)}) for print in blue: ${fmtM(P.physical)} for physical books and ${fmtM(P.peak)} for Peak Picks, no-holds print copies. A further ${fmtM(P.staff)} is for collections staff.`,
       `${TITLE_TOTALS}, on a fixed $0 to ${fmtM(P.xmax, 0)} scale: the central path (2023-2025 growth) needs ${fmtM(P.need.Central.total)} more for digital over 2027-2033 than in 2025, ${fmtM(P.need.Central['E-audiobook'])} of it for e-audiobooks and ${fmtM(P.need.Central['E-book'])} for e-books. It runs past the dashed line at the levy’s ${fmtM(P.digital)} of new digital money: ${fmtM(P.short)} short.`,
       `A print savings block of ${fmtM(P.savings.Central)}, with picture books kept at their 2025 level, docks after the ${fmtM(P.digital)} line, and a second dashed line marks ${fmtM(P.withSavings)}, levy plus print savings. The central need of ${fmtM(P.need.Central.total)} ` +
         (Math.abs(P.spare) < EVEN ? `ends about level with it (${fmtSigned(P.spare)}): about even, if print savings move to digital.`
@@ -979,7 +987,7 @@
       let tIn = 0, tInk = 0;
       if (anim) {
         // A color swap waits for the outgoing color; a change of unit (annual <-> totals) is a sequential crossfade.
-        if (bars(step) && rustNow) tIn = liftNow ? T.lift + T.collapse + 40 : T.out + 40;
+        if (bars(step) && rustNow) tIn = liftNow ? T.shrink + T.lift + T.collapse + 40 : T.out + 40;
         if (step === 0 && (ochreNow || isOn(S.gAnn))) tIn = T.out + 40;
         if (step === 4 && (ochreNow || isOn(S.g71))) tIn = T.out + 40;
         tInk = tIn ? Math.min(tIn, T.out) : 0;
@@ -995,9 +1003,10 @@
           if (!isOn(M)) setGeo(M, G.lane);
           M.style('visibility', null);
           M.transition().delay(tIn).duration(T.collapse).ease(d3.easeCubicOut)
-            .style('opacity', 1).attr('x', G.on.x).attr('width', G.on.width)
-            .transition().duration(T.lift).ease(d3.easeCubicInOut).attr('y', G.on.y).attr('height', G.on.height);
-          layer(S.g71, true, anim, tIn + T.collapse + T.lift - 120);
+            .style('opacity', 1).attr('x', G.scaled.x).attr('width', G.scaled.width)
+            .transition().duration(T.lift).ease(d3.easeCubicInOut).attr('y', G.on.y).attr('height', G.on.height)
+            .transition().duration(T.shrink).ease(d3.easeCubicInOut).attr('width', G.on.width);
+          layer(S.g71, true, anim, tIn + T.collapse + T.lift + T.shrink - 120);
         } else {
           if (!isOn(M)) setGeo(M, G.on);
           M.style('visibility', null);
@@ -1007,7 +1016,8 @@
       } else {
         layer(S.g71, false, anim, 0, T.out * 0.8);
         if (anim && liftNow && bars(step)) {
-          M.transition().duration(T.lift).ease(d3.easeCubicInOut).attr('y', G.lane.y).attr('height', G.lane.height)
+          M.transition().duration(T.shrink).ease(d3.easeCubicInOut).attr('width', G.scaled.width)
+            .transition().duration(T.lift).ease(d3.easeCubicInOut).attr('y', G.lane.y).attr('height', G.lane.height)
             .transition().duration(T.collapse).ease(d3.easeCubicIn).attr('x', G.lane.x).attr('width', 0).style('opacity', 0)
             .on('end', function () { d3.select(this).style('visibility', 'hidden'); });
         } else if (anim && isOn(M)) {
@@ -1034,13 +1044,13 @@
           t.on('end', function () { d3.select(this).style('visibility', 'hidden').attr('y2', lay.lineTop); });
         } else line.style('opacity', 0).style('visibility', 'hidden').attr('y2', lay.lineTop);
       };
-      drawLine(S.line94, bars(step), fromLift ? T.lift : tInk, step === 0);
-      layer(S.lab94, bars(step), anim, fromLift ? T.lift + 160 : tInk);
+      drawLine(S.line94, bars(step), fromLift ? T.shrink + T.lift : tInk, step === 0);
+      layer(S.lab94, bars(step), anim, fromLift ? T.shrink + T.lift + 160 : tInk);
 
       /* ---- print savings: slides up and docks (7.3-7.4), then the $13.4M line ---- */
       const savOn = step === 2 || step === 3;
       const savFirst = savOn && !isOn(S.lane);
-      const dLane = savFirst && anim ? Math.max(tIn, prev <= 1 ? (fromLift ? T.lift + T.collapse : 120) : 0) : tInk;
+      const dLane = savFirst && anim ? Math.max(tIn, prev <= 1 ? (fromLift ? T.shrink + T.lift + T.collapse : 120) : 0) : tInk;
       if (savOn) {
         if (savFirst && anim && prev <= 1) S.lane.attr('transform', `translate(0,${lay.slideDy})`).style('opacity', 0);
         else if (savFirst) S.lane.attr('transform', 'translate(0,0)');

@@ -86,19 +86,6 @@
     return `url(#${key})`;
   };
 
-  /** Dot texture (used to distinguish Peak Picks from physical books in the same hue). */
-  L.dots = (svg, colorToken) => {
-    const color = window.Story.color(colorToken);
-    const key = 'dots-' + String(colorToken).replace(/[^a-z0-9]/gi, '');
-    const defs = svg.select('defs');
-    if (defs.select('#' + key).empty()) {
-      const p = defs.append('pattern').attr('id', key).attr('patternUnits', 'userSpaceOnUse').attr('width', 6).attr('height', 6);
-      p.append('rect').attr('width', 6).attr('height', 6).attr('fill', color).attr('opacity', 0.55);
-      p.append('circle').attr('cx', 3).attr('cy', 3).attr('r', 1.4).attr('fill', 'var(--surface)');
-    }
-    return `url(#${key})`;
-  };
-
   /* ---------- Unit layouts ---------- */
   /**
    * Waffle grid positions: n squares in `cols` columns filling row by row from the top-left.

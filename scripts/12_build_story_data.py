@@ -1383,12 +1383,11 @@ def page_claims(d: dict, pub: Published) -> list[tuple[str, str]]:
 
     # What the levy can pay for
     digital_part = levy_digital / lv["added_materials"]
-    two_thirds = true_or(round(digital_part * 3) == 2, "Two-thirds", f"{digital_part:.0%}")
-    claim("7.1 card", f"{two_thirds} of the levy's new materials money is for digital.")
+    claim("7.1 card", true_or(digital_part > 0.5, "The levy bets its new book money on digital.", "digital is not most of it"))
     inside = sum(lv["added"].values()) <= lv["collections"]
     materials = (
         f"Of the {millions(lv['added_materials'])} the levy adds for materials, {millions(levy_digital)} is for "
-        "e-books and e-audiobooks."
+        f"digital: e-books and e-audiobooks. The other {millions(lv['added_materials'] - levy_digital)} is for print."
     )
     claim("7.1 card", true_or(inside, materials, "the added items exceed the collections total"))
     claim("7.1 source", f"it also adds {millions(lv['added']['Collections staffing'])} for collections staff")

@@ -5,6 +5,7 @@
 #levy .viz .lv-ref { stroke: var(--ink); stroke-width: 1.6px; stroke-dasharray: 6 5; fill: none; }
 #levy .viz .lv-baseline { stroke: var(--axis); stroke-width: 1px; shape-rendering: crispEdges; }
 #levy .viz .lv-bracket { stroke: var(--ink-2); stroke-width: 1.3px; fill: none; stroke-linejoin: round; }
+#levy .viz .lv-brace { stroke: var(--ink-2); stroke-width: 1.6px; fill: none; stroke-linecap: round; stroke-linejoin: round; }
 #levy .viz .lv-step { stroke: var(--ink); stroke-width: 2.25px; fill: none; stroke-linejoin: round; stroke-linecap: round; }
 
 /* Hatched (projected) marks and their legend squares: a thin outline in the series color (set in levy.js),
@@ -15,6 +16,14 @@
 #levy .viz .halo-all text, #levy .viz text.halo { paint-order: stroke; stroke: var(--page); stroke-width: 5px; stroke-linejoin: round; }
 /* Text in the totals chart sits on a page-colored halo, so a dashed reference line passes behind, not through it. */
 #levy .viz .lv-bars text { paint-order: stroke; stroke: var(--page); stroke-width: 5px; stroke-linejoin: round; }
+/* 7.1's part values step down in size from the total (label-xl): digital, the slide's point, above print. */
+#levy .viz .lv-num-md, #levy .viz .lv-num-sm { font-family: var(--display); font-weight: 600; fill: var(--ink); letter-spacing: -0.01em; }
+#levy .viz .lv-num-md { font-size: calc(var(--chart-font-xl) * 0.72); }
+#levy .viz .lv-num-sm { font-size: calc(var(--chart-font-xl) * 0.52); }
+/* 7.1's part names, at the large chart size. */
+#levy .viz .lv-key-lg { font-size: var(--chart-font-lg); }
+/* 7.1's share, written on the rust segment: page-colored, no halo. */
+#levy .viz .lv-bars text.lv-on-mag { fill: var(--page); stroke: none; }
 
 /* Hover targets (pointer-only): a transparent hit area (at least 24px) that outlines on hover. */
 #levy .viz .lv-mark { cursor: default; }
