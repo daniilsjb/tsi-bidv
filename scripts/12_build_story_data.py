@@ -1469,11 +1469,11 @@ def page_claims(d: dict, pub: Published) -> list[tuple[str, str]]:
         f"{weeks_low} to {weeks_high} weeks. Within that range, the target moves digital spending by about "
         f"${q_range / 1e6:.0f} million over {years}.",
     )
-    claim("8.2 talk", f"a target of {low_peer} to {high_peer} holds per license")
+    claim("8.2 presenter", f"a target of {low_peer} to {high_peer} holds per license")
     claim("8.3 card", f"For Theo of Golden, a year of unlimited access pays if it costs less than {dollars(cost_10)}.")
     bank = f"{covered[0]}-{covered[-1]} doesn't need for {short_years[0]}-{short_years[-1]}"
     claim("8.4 card", f"Keep what {bank}")
-    claim("8.4 talk", f"keep what {bank}")
+    claim("8.4 presenter", f"keep what {bank}")
 
     # About the data
     claim("appendix", f"FY{sv.index.min()}-FY{sv.index.max()}")

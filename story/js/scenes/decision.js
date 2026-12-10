@@ -1,6 +1,6 @@
 /* decision.js - scene 2, "The question" (side layout, 2 steps).
  *
- * One point per step, the same in every mode and layout (talk mode leads; reading mode adds only its prose under the
+ * One point per step, the same in every mode and layout (presenter mode leads; reader mode adds only its prose under the
  * headline). The graphic makes its point alone, read top-down, since the room reads it before the caption.
  *   2.1  one number, read as a sentence: "The book budget gets an extra / $9.4 million / for [tablet] e-books and
  *        [headphones] e-audiobooks", each format with its icon and swatch. It is the number Part 4 comes back to;

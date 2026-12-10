@@ -58,13 +58,13 @@
  * observers ignore a layout at the new size (Firefox lays the page out first).
  *
  * Mode and layout, two independent attributes on <html>, set before first paint by index.html's head script:
- *   data-mode    "reading" (the default: each step's full text) or "talk" (the P key, ?talk: a short headline in
- *                type sized to the screen's height, for presenting). Story.talk().
+ *   data-mode    "reader" (the default: each step's full text) or "presenter" (the P key, ?presenter: a short headline in
+ *                type sized to the screen's height, for presenting). Story.presenter().
  *   data-layout  "phone" (portrait screens below 900px wide); otherwise "caption" (the text under the chart) in
  *                presenter mode on every screen, and in reader mode "rail" (screens wider than 3:2: the text in a
  *                column beside the chart) or "caption" (3:2 and narrower, such as a 4:3 projector). In reader mode,
  *                ?layout=rail or ?layout=caption forces one on a two-column screen. Story.layout().
- * Each card holds its step's text: the headline (h2), an optional presenter-mode headline (.talk), the body, the fine
+ * Each card holds its step's text: the headline (h2), an optional presenter-mode headline (.presenter), the body, the fine
  * print (.source), and a one-line credit (.credit). The engine adds the part label (data-label of the step, else
  * of the scene) to each card, and builds each scene's frame in its graphic, filled with the active step: the label
  * and the caption (caption layout), the credit row under the chart, and a "Sources" button beside "Data"
@@ -119,17 +119,17 @@
   // (so the chapters, the progress bar, and the dialogs stay in it), and leaving full screen, with P or Esc, ends it.
   // Entering or leaving full screen is a resize, which re-anchors the current stop and re-inits the scenes. Browsers
   // without the API for the page (Safari on iPhone) get presenter mode alone. It is not remembered, since a reload leaves
-  // full screen; ?talk turns it on for one visit, without full screen, for previews. Reader mode is the default.
-  let talk = params.has('talk') && params.get('talk') !== 'off';
+  // full screen; ?presenter turns it on for one visit, without full screen, for previews. Reader mode is the default.
+  let presenter = params.has('presenter') && params.get('presenter') !== 'off';
   const canFullscreen = !!(document.fullscreenEnabled && root.requestFullscreen);
   function applyMode() {
-    root.dataset.mode = talk ? 'talk' : 'reading';
-    document.querySelectorAll('[data-talk-toggle]').forEach((b) => b.setAttribute('aria-label', talk ? 'Stop presenter mode' : 'Start presenter mode'));
+    root.dataset.mode = presenter ? 'presenter' : 'reader';
+    document.querySelectorAll('[data-presenter-toggle]').forEach((b) => b.setAttribute('aria-label', presenter ? 'Stop presenter mode' : 'Start presenter mode'));
   }
   /** Switch presenter mode and redraw: the charts measure their type and their box when they are drawn. */
-  function setTalk(on) {
-    if (talk === on) return;
-    talk = on;
+  function setPresenter(on) {
+    if (presenter === on) return;
+    presenter = on;
     // The switch ends any scrolling by hand (a tap on the button is a touch too), so the full screen's resize that
     // follows re-anchors the stop.
     byTouch = false;
@@ -138,19 +138,19 @@
     applyLayout(); // presenter mode always takes the caption layout, so the charts' boxes may change
     redrawAll();
     reanchor(shownStop); // the cards and the captions changed height
-    showStatus(talk ? 'Presenter mode' : 'Reader mode');
+    showStatus(presenter ? 'Presenter mode' : 'Reader mode');
   }
-  function toggleTalk() {
-    setTalk(!talk);
+  function togglePresenter() {
+    setPresenter(!presenter);
     if (!canFullscreen) return;
-    const p = talk && !document.fullscreenElement ? root.requestFullscreen({ navigationUI: 'hide' })
-      : !talk && document.fullscreenElement ? document.exitFullscreen() : null;
+    const p = presenter && !document.fullscreenElement ? root.requestFullscreen({ navigationUI: 'hide' })
+      : !presenter && document.fullscreenElement ? document.exitFullscreen() : null;
     if (p && p.catch) p.catch(() => showStatus('Full screen is not available here'));
   }
   /** Leaving full screen another way (Esc) ends presenter mode too. */
-  function onFullscreenChange() { if (!document.fullscreenElement) setTalk(false); }
+  function onFullscreenChange() { if (!document.fullscreenElement) setPresenter(false); }
   /** The layout for the current screen and mode (see LAYOUT_QUERIES): presenter mode always takes the caption. */
-  const currentLayout = () => (mqNarrow.matches ? 'phone' : talk ? 'caption'
+  const currentLayout = () => (mqNarrow.matches ? 'phone' : presenter ? 'caption'
     : forcedLayout || (mqCaption.matches ? 'caption' : 'rail'));
   function applyLayout() { if (root.dataset.layout !== currentLayout()) root.dataset.layout = currentLayout(); }
   let statusEl = null, statusTimer = 0;
@@ -172,7 +172,7 @@
   applyLayout();
   Story.dur = (ms) => (Story.reduced ? 0 : ms);
   Story.isNarrow = () => mqNarrow.matches;
-  Story.talk = () => talk;
+  Story.presenter = () => presenter;
   Story.layout = () => root.dataset.layout;
   /** How much larger the chart type is than the default scale: 1, or more in presenter mode. Scenes
    *  divide the width (and height) they compare with pixel thresholds by it, so a 780px chart in 1.3x type
@@ -420,7 +420,7 @@
   }
 
   /* ---------- The frame around each chart: label, caption, credit, and Sources ---------- */
-  /** One step's text, read once from its card: the part label (added to the card), the talk and reading headlines,
+  /** One step's text, read once from its card: the part label (added to the card), the presenter and reader headlines,
    *  the body, the credit, and the fine print. */
   function readStep(stepEl, sceneLabel) {
     const card = stepEl.querySelector('.card');
@@ -435,24 +435,24 @@
       if (illustrative) p.append(label ? ' ' : '', flagEl('span', 'flag', note));
       card.prepend(p);
     }
-    // Talk mode marks a modeled step more quietly: a flask opening its credit ("Estimate by the author"). CSS shows
-    // the badge in reading mode and the flask in talk mode, never both.
+    // Presenter mode marks a modeled step more quietly: a flask opening its credit ("Estimate by the author"). CSS shows
+    // the badge in reader mode and the flask in presenter mode, never both.
     const creditEl = card.querySelector(':scope > .credit');
     if (illustrative && creditEl && !creditEl.querySelector('.credit-mark')) {
       creditEl.prepend(creditMark());
       bindFlagTip(creditEl.querySelector('.credit-mark'), () => note, false);
     }
     const h2 = card.querySelector(':scope > h2');
-    const talkEl = card.querySelector(':scope > .talk');
-    card.classList.toggle('has-talk', !!talkEl);
+    const presenterEl = card.querySelector(':scope > .presenter');
+    card.classList.toggle('has-presenter', !!presenterEl);
     const html = (n) => (n ? n.innerHTML : '');
     return {
       label,
       illustrative,
       note,
       head: html(h2),
-      talk: html(talkEl || h2),
-      body: Array.from(card.querySelectorAll(':scope > p:not(.label):not(.talk):not(.source):not(.credit)'))
+      presenter: html(presenterEl || h2),
+      body: Array.from(card.querySelectorAll(':scope > p:not(.label):not(.presenter):not(.source):not(.credit)'))
         .map((p) => `<p>${p.innerHTML}</p>`).join(''),
       credit: html(card.querySelector(':scope > .credit')),
       sources: Array.from(card.querySelectorAll(':scope > .source')).map((p) => p.innerHTML),
@@ -474,7 +474,7 @@
     bindFlagTip(n, () => n.dataset.note || note);
     return n;
   }
-  /** The talk-mode mark, as a node: the flask, and for screen readers the word it stands for. */
+  /** The presenter-mode mark, as a node: the flask, and for screen readers the word it stands for. */
   function creditMark() {
     const n = document.createElement('span');
     n.className = 'credit-mark';
@@ -533,8 +533,8 @@
     if (F.label.textContent !== f.label) { F.label.textContent = f.label; fresh.push(F.label); }
     if (F.flag.hidden === f.illustrative) { F.flag.hidden = !f.illustrative; if (f.illustrative) fresh.push(F.flag); }
     F.flag.dataset.note = f.note;
-    F.caption.innerHTML = `<div class="cap-talk"><h2>${f.talk}</h2></div>` +
-      `<div class="cap-read"><h2>${f.head}</h2>${f.body}</div>`;
+    F.caption.innerHTML = `<div class="cap-presenter"><h2>${f.presenter}</h2></div>` +
+      `<div class="cap-reader"><h2>${f.head}</h2>${f.body}</div>`;
     F.credit.innerHTML = f.credit ? `<p>${f.credit}</p>` : '';
     const mark = F.credit.querySelector('.credit-mark');  // a copy of the card's, so its tooltip is bound again
     if (mark) bindFlagTip(mark, () => f.note, false);
@@ -833,7 +833,7 @@
     else if (k === 'End') { ev.preventDefault(); Story.go(stops.length - 1); }
     else if (k === 't') { toggleTheme(); }
     else if (k === 'm') { motionOverride = Story.reduced ? 'on' : 'off'; applyMotion(); }
-    else if (k === 'p') { toggleTalk(); }
+    else if (k === 'p') { togglePresenter(); }
     else if (k === '?' || k === 'h') { const h = document.getElementById('help'); if (h) { Story.tooltip.hide(); h.showModal(); } }
   }
 
@@ -1045,7 +1045,7 @@
     applyTheme(); // the buttons exist now: set their labels
     applyMode();
     document.addEventListener('fullscreenchange', onFullscreenChange);
-    document.querySelectorAll('[data-talk-toggle]').forEach((b) => b.addEventListener('click', () => { toggleTalk(); b.blur(); }));
+    document.querySelectorAll('[data-presenter-toggle]').forEach((b) => b.addEventListener('click', () => { togglePresenter(); b.blur(); }));
     document.querySelectorAll('[data-theme-toggle]').forEach((b) => b.addEventListener('click', () => { Story.tooltip.hide(); toggleTheme(); b.blur(); }));
     document.querySelectorAll('[data-go-appendix]').forEach((a) => a.addEventListener('click', (e) => {
       if (appendixIdx < 0) return;

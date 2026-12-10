@@ -145,13 +145,13 @@ strong { font-weight: 600; }
 /* The corner buttons, bottom left: the theme switch (the moon in light pages, the sun in dark ones), full screen, and
    the keys. Quiet furniture, as in the dashboard's running head: no box, the icon in --ink-2, oxblood on hover. The
    theme switch stays on phones, where there is no T key; the title's running head has a labeled copy. */
-.theme-btn, .talk-btn { position: fixed; bottom: 12px; z-index: 40; width: 36px; height: 36px; padding: 0;
+.theme-btn, .presenter-btn { position: fixed; bottom: 12px; z-index: 40; width: 36px; height: 36px; padding: 0;
   display: inline-flex; align-items: center; justify-content: center; color: var(--ink-2);
   background: var(--page); border: 0; border-radius: 50%; cursor: pointer; }
 .theme-btn { left: 10px; }
-.talk-btn { left: 48px; }
-:is(.theme-btn, .talk-btn):hover { color: var(--accent); background: var(--accent-soft); }
-:is(.theme-btn, .talk-btn) svg { width: 18px; height: 18px; }
+.presenter-btn { left: 48px; }
+:is(.theme-btn, .presenter-btn):hover { color: var(--accent); background: var(--accent-soft); }
+:is(.theme-btn, .presenter-btn) svg { width: 18px; height: 18px; }
 :root[data-theme="dark"] [data-theme-toggle] .icon-moon, :root:not([data-theme="dark"]) [data-theme-toggle] .icon-sun { display: none; }
 /* Theme-specific images and words (the TSI logo has a light and a dark version). */
 :root[data-theme="dark"] .theme-light-only, :root:not([data-theme="dark"]) .theme-dark-only { display: none !important; }
@@ -212,7 +212,7 @@ main { position: relative; }
 .card p { color: var(--ink-2); }
 .card p strong { color: var(--ink); }
 /* The card's parts: the part label (added by story-core.js from data-label), the headline, a presenter-mode headline
-   (.talk, never shown in the card: the presenter-mode caption copies it), the body, the fine print (.source, shown only in the Sources dialog), and a
+   (.presenter, never shown in the card: the presenter-mode caption copies it), the body, the fine print (.source, shown only in the Sources dialog), and a
    one-line credit (.credit: in the card on the phone, under the chart in the other layouts). */
 .card .label { font: 500 0.85em/1.25 var(--serif); color: var(--ink-2); margin-bottom: 0.8em; padding-bottom: 0.45em;
   border-bottom: 1px solid var(--rule-strong); }
@@ -224,18 +224,18 @@ main { position: relative; }
   color: var(--flag); font: italic 600 1.08em/1.25 var(--serif); letter-spacing: 0.01em; font-variant-caps: normal; white-space: nowrap; }
 .flag svg, .frame-flag svg { width: 1.3em; height: 1.3em; flex: none; margin: -0.1em 0; }
 .card .label:has(.flag) { display: flex; flex-direction: column; align-items: flex-start; gap: 0.6em; }
-.card .label .flag { order: -1; }  /* reading mode: the flag above the part label, at the card's top */
+.card .label .flag { order: -1; }  /* reader mode: the flag above the part label, at the card's top */
 .frame-flag { display: none; }
 .flag, .frame-flag { cursor: help; }
-/* Talk mode marks the same steps more quietly, for a projected room: no badge, but a flask opening the credit line
-   ("Estimate by the author"), in the credit's own color; its tooltip is the badge's. Reading mode keeps the badge. */
+/* Presenter mode marks the same steps more quietly, for a projected room: no badge, but a flask opening the credit line
+   ("Estimate by the author"), in the credit's own color; its tooltip is the badge's. Reader mode keeps the badge. */
 .credit-mark { display: inline-block; margin-right: 0.35em; cursor: help; }
 .credit-mark svg { width: 1.15em; height: 1.15em; vertical-align: -0.2em; }
-:root[data-mode="talk"] :is(.flag, .frame-flag) { display: none !important; }
-:root[data-mode="reading"] .credit-mark { display: none; }
+:root[data-mode="presenter"] :is(.flag, .frame-flag) { display: none !important; }
+:root[data-mode="reader"] .credit-mark { display: none; }
 .tooltip .flag-tt { max-width: 18.5em; line-height: 1.35; }
 .tooltip .flag-tt-foot { margin-top: 0.25em; color: var(--ink-2); font-size: 0.86em; line-height: 1.35; }
-.card .talk, .card .source { display: none; }
+.card .presenter, .card .source { display: none; }
 .card .credit { font-size: 0.75em; color: var(--ink-2); margin-top: 1em; line-height: 1.4; font-style: italic; }
 .card .control-row { margin-top: 1em; }
 
@@ -497,7 +497,7 @@ main { position: relative; }
   .viz-controls { top: 2vh; }
 }
 
-/* ---------- Presenter mode (the P key, ?talk) ----------
+/* ---------- Presenter mode (the P key, ?presenter) ----------
    For a projector: every size is a share of the screen, in --u (1% of the height, or 0.75% of the width on screens
    narrower than 4:3), so the page looks the same at 1024x768 and at 2048x1536, and a layout that fits one screen of
    an aspect ratio fits every screen of it. The smallest text a viewer needs (chart labels) is 2.45% of the height,
@@ -505,7 +505,7 @@ main { position: relative; }
    and washes pale grays out. Two-column layouts at least 501px tall only: the phone layout and short landscape
    screens keep their own sizes. */
 @media (min-width: 900px) and (min-height: 501px), (orientation: landscape) and (min-height: 501px) {
-  :root[data-mode="talk"] {
+  :root[data-mode="presenter"] {
     --u: min(1vh, 0.75vw);
     --step-text: calc(var(--u) * 3);
     --step-head: calc(var(--u) * 4.6);
@@ -516,43 +516,43 @@ main { position: relative; }
     --chart-opsz: 12;
     --ui-font: calc(var(--u) * 2.1);
     --label-fs: calc(var(--u) * 2.5);
-    --cap-talk: calc(var(--u) * 5.2);
+    --cap-presenter: calc(var(--u) * 5.2);
     --frame-row: calc(var(--u) * 3.6);
   }
   /* Tooltips read at the chart text's size, so a hover is legible from the back of the room. */
-  :root[data-mode="talk"] .tooltip { font-size: max(0.95rem, var(--chart-font)); }
+  :root[data-mode="presenter"] .tooltip { font-size: max(0.95rem, var(--chart-font)); }
   /* Measures in em follow the type, so a line holds about as many words as at the default size. */
-  :root[data-mode="talk"] .statement .inner { max-width: 40em; }
-  :root[data-mode="talk"] .statement .lede { max-width: 25em; }
-  :root[data-mode="talk"] #title .title-queue { --s: calc(var(--hero) * 0.24); } /* the dots keep the title's proportions */
-  :root[data-mode="talk"] #close .close-queue { --s: calc(var(--u) * 2.4); }
-  :root[data-mode="talk"] #title { --logo-h: calc(var(--u) * 7.5); }
-  :root[data-mode="talk"] #title :is(.title-fields dt, .title-fields dd) { font-size: calc(var(--u) * 2.2); }
-  :root[data-mode="talk"] #title .title-course { font-size: calc(var(--u) * 2); }
-  :root[data-mode="talk"] #title .title-fine { font-size: calc(var(--u) * 2); }
-  :root[data-mode="talk"] #title .title-foot { row-gap: calc(var(--u) * 2.6); } /* the disclaimer on its own row, clear of the fields */
+  :root[data-mode="presenter"] .statement .inner { max-width: 40em; }
+  :root[data-mode="presenter"] .statement .lede { max-width: 25em; }
+  :root[data-mode="presenter"] #title .title-queue { --s: calc(var(--hero) * 0.24); } /* the dots keep the title's proportions */
+  :root[data-mode="presenter"] #close .close-queue { --s: calc(var(--u) * 2.4); }
+  :root[data-mode="presenter"] #title { --logo-h: calc(var(--u) * 7.5); }
+  :root[data-mode="presenter"] #title :is(.title-fields dt, .title-fields dd) { font-size: calc(var(--u) * 2.2); }
+  :root[data-mode="presenter"] #title .title-course { font-size: calc(var(--u) * 2); }
+  :root[data-mode="presenter"] #title .title-fine { font-size: calc(var(--u) * 2); }
+  :root[data-mode="presenter"] #title .title-foot { row-gap: calc(var(--u) * 2.6); } /* the disclaimer on its own row, clear of the fields */
   /* The close's larger type fills a 4:3 screen: less padding keeps its "About the data" link on it (1600x1200). */
-  :root[data-mode="talk"] #close { padding-top: 7vh; padding-bottom: 7vh; }
-  :root[data-mode="talk"] :is(.scroll-cue, .data-cue) { font-size: var(--ui-font); }
+  :root[data-mode="presenter"] #close { padding-top: 7vh; padding-bottom: 7vh; }
+  :root[data-mode="presenter"] :is(.scroll-cue, .data-cue) { font-size: var(--ui-font); }
   /* The dialogs read at the step text's size; their parts and their width follow it in em, so a line and a table
      hold about what they do at the default size. */
-  :root[data-mode="talk"] dialog { font-size: var(--step-text); max-width: min(92vw, 45em); padding: 1.4em 1.6em; }
-  :root[data-mode="talk"] dialog h2 { font-size: 1.5em; padding-right: 1.6em; }
-  :root[data-mode="talk"] dialog .close { font-size: 1.15em; min-width: 2em; min-height: 2em; }
-  :root[data-mode="talk"] dialog .dialog-foot { font-size: 0.88em; }
-  :root[data-mode="talk"] .dialog-intro { margin-bottom: 0.8em; }
-  :root[data-mode="talk"] .keys { gap: 0.45em 1em; }
-  :root[data-mode="talk"] .sources-dialog .sources-body p { max-width: 38em; }
-  :root[data-mode="talk"] .table-dialog .data-table { font-size: 0.9em; }
+  :root[data-mode="presenter"] dialog { font-size: var(--step-text); max-width: min(92vw, 45em); padding: 1.4em 1.6em; }
+  :root[data-mode="presenter"] dialog h2 { font-size: 1.5em; padding-right: 1.6em; }
+  :root[data-mode="presenter"] dialog .close { font-size: 1.15em; min-width: 2em; min-height: 2em; }
+  :root[data-mode="presenter"] dialog .dialog-foot { font-size: 0.88em; }
+  :root[data-mode="presenter"] .dialog-intro { margin-bottom: 0.8em; }
+  :root[data-mode="presenter"] .keys { gap: 0.45em 1em; }
+  :root[data-mode="presenter"] .sources-dialog .sources-body p { max-width: 38em; }
+  :root[data-mode="presenter"] .table-dialog .data-table { font-size: 0.9em; }
   /* The presenter moves the story, so the audience needs no instruction under the title. */
-  :root[data-mode="talk"] #title .scroll-cue { display: none; }
+  :root[data-mode="presenter"] #title .scroll-cue { display: none; }
 }
 /* A projector lifts the black and washes pale grays out: in presenter mode the faintest text and the pale marks are a
    step darker (6.8:1 on the light paper, 7.8:1 on the dark). */
-:root[data-mode="talk"] { --muted: #5a5145; --fade: #c9bca4; }
-:root[data-mode="talk"][data-theme="dark"] { --muted: #b3a795; --fade: #4a4237; }
+:root[data-mode="presenter"] { --muted: #5a5145; --fade: #c9bca4; }
+:root[data-mode="presenter"][data-theme="dark"] { --muted: #b3a795; --fade: #4a4237; }
 /* On a slide the corner buttons are noise; T, P, Esc, and ? still work. */
-:root[data-mode="talk"]:not([data-layout="phone"]) :is(.theme-btn, .talk-btn, .help-btn) { display: none; }
+:root[data-mode="presenter"]:not([data-layout="phone"]) :is(.theme-btn, .presenter-btn, .help-btn) { display: none; }
 
 /* ---------- Two layouts for two-column screens ----------
    The rail, in reader mode on screens wider than 3:2: the text in the left column with no box, the chart on the
@@ -602,16 +602,16 @@ main { position: relative; }
   --frame-pl: 4.5vw;
   --frame-pr: max(4.5vw, 50px);                   /* clear of the chapter dots */
   --frame-top: calc(2.4vh + var(--label-fs) * 1.75 + 2.2vh);   /* the running head and its rule */
-  --cap-talk: clamp(24px, 4.4vh, 52px);           /* the presenter-mode headline (presenter mode sizes it in screen units) */
+  --cap-presenter: clamp(24px, 4.4vh, 52px);           /* the presenter-mode headline (presenter mode sizes it in screen units) */
   --cap-head: clamp(21px, 3.4vh, 44px);           /* the reader-mode headline */
   --cap-body: clamp(14.5px, 2.1vh, 24px);         /* the reader-mode body */
 }
-:root[data-layout="caption"][data-mode="reading"] { --credit-l: max(4.5vw, 180px); } /* clear of the theme, presenter-mode, and Keys buttons */
+:root[data-layout="caption"][data-mode="reader"] { --credit-l: max(4.5vw, 180px); } /* clear of the theme, presenter-mode, and Keys buttons */
 /* The room under the chart, per scene (a scene can add --cap-extra): two headline lines in presenter mode; two headline
    lines and three body lines in reader mode. A longer body runs into the chart. */
 :root[data-layout="caption"] .scene { grid-template-columns: minmax(0, 1fr);
-  --cap-h: calc(var(--cap-talk) * 1.1 * 2 + 2.4vh + var(--cap-extra, 0px)); }
-:root[data-layout="caption"][data-mode="reading"] .scene {
+  --cap-h: calc(var(--cap-presenter) * 1.1 * 2 + 2.4vh + var(--cap-extra, 0px)); }
+:root[data-layout="caption"][data-mode="reader"] .scene {
   --cap-h: calc(var(--cap-head) * 1.1 * 2 + var(--cap-body) * 0.45 + var(--cap-body) * 1.45 * 3 + 2.4vh + var(--cap-extra, 0px)); }
 :root[data-layout="caption"] .scene > :is(.graphic, .steps) { grid-column: 1; }
 :root[data-layout="caption"] .scene > .graphic {
@@ -629,12 +629,12 @@ main { position: relative; }
   top: calc(2.4vh - var(--label-fs) * 0.4); right: var(--frame-pr); font-size: calc(var(--label-fs) * 0.92); }
 :root[data-layout="caption"] .frame-caption { bottom: var(--frame-foot); }
 .frame-caption h2 { margin: 0; font-weight: 500; line-height: 1.1; text-wrap: balance; color: var(--ink); max-width: 30em; }
-:root[data-mode="talk"] .frame-caption .cap-read, :root[data-mode="reading"] .frame-caption .cap-talk { display: none; }
-/* The talk headline: a touch heavier than the dashboard's, with lining figures, for a projected room. */
-.cap-talk h2 { font-size: var(--cap-talk); font-weight: 600; font-variant-numeric: lining-nums; }
-.cap-read h2 { font-size: var(--cap-head); }
-.cap-read p { font-size: var(--cap-body); line-height: 1.45; color: var(--ink-2); max-width: 52em; margin-top: 0.45em; }
-.cap-read p + p { margin-top: 0.3em; }
+:root[data-mode="presenter"] .frame-caption .cap-reader, :root[data-mode="reader"] .frame-caption .cap-presenter { display: none; }
+/* The presenter headline: a touch heavier than the dashboard's, with lining figures, for a projected room. */
+.cap-presenter h2 { font-size: var(--cap-presenter); font-weight: 600; font-variant-numeric: lining-nums; }
+.cap-reader h2 { font-size: var(--cap-head); }
+.cap-reader p { font-size: var(--cap-body); line-height: 1.45; color: var(--ink-2); max-width: 52em; margin-top: 0.45em; }
+.cap-reader p + p { margin-top: 0.3em; }
 
 /* A short confirmation at the bottom center (the P key), also read out by screen readers. */
 .status-toast { position: fixed; left: 50%; bottom: 20px; z-index: 45; transform: translate(-50%, 6px); padding: 6px 14px;
@@ -670,8 +670,8 @@ main { position: relative; }
 
 /* ---------- Print: the narrative as a readable document ---------- */
 @media print {
-  .progress, .chapters, .theme-btn, .talk-btn, .help-btn, .data-btn, .card-data-btn, .scroll-cue, .tooltip, .status-toast,
-  .sources-btn, .card-sources-btn, .frame-label, .frame-caption, .frame-credit, .card .talk { display: none !important; }
+  .progress, .chapters, .theme-btn, .presenter-btn, .help-btn, .data-btn, .card-data-btn, .scroll-cue, .tooltip, .status-toast,
+  .sources-btn, .card-sources-btn, .frame-label, .frame-caption, .frame-credit, .card .presenter { display: none !important; }
   :root[data-layout] .card { width: auto; height: auto; clip-path: none; overflow: visible; white-space: normal; }
   .card .source, .card .credit { display: block !important; }
   :root[data-layout] .scene > .graphic::after { display: none; } /* the running foot's rule */
