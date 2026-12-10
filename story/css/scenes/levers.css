@@ -1,7 +1,7 @@
 /* Scene-specific styles for the "levers" scene (js/scenes/levers.js).
    Every rule is scoped to #levers: the levy scene reuses some class names (lv-controls, lv-axis, lv-key, lv-lane). */
 
-/* ---------- Controls: the holds-per-license slider and its readouts (positioned by JS over the chart frame) ---------- */
+/* ---------- Controls: the holds-per-license slider and the every-waitlist readout (positioned by JS over the chart) ---------- */
 #levers > .graphic > .viz-controls.lv-controls {
   right: auto; max-width: none; display: block; gap: 0;
   font: 400 var(--chart-font)/1.3 var(--serif); color: var(--ink-2);
@@ -12,7 +12,8 @@
 :root[data-motion="off"] #levers .lv-controls { transition: none !important; }
 @media (prefers-reduced-motion: reduce) { #levers .lv-controls { transition: none !important; } }
 
-#levers .lv-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.05em; }
+/* Slider on the left, the SPL-wide readout on the right (a different scope from the chart, so it stands apart). */
+#levers .lv-grid { display: grid; grid-template-columns: minmax(0, 30em) auto; justify-content: space-between; align-items: start; gap: 0.8em 3em; }
 #levers .lv-head { display: flex; align-items: baseline; gap: 0.6em; }
 #levers .lv-label { font-weight: 650; color: var(--ink); }
 #levers .lv-n { font: 700 var(--chart-font-lg)/1 var(--serif); color: var(--ink); font-variant-numeric: tabular-nums; }
@@ -39,21 +40,21 @@
 #levers .lv-scale { position: relative; height: 1.4em; margin: 1px calc(var(--th) / 2) 0; font-size: max(13px, 0.88em); color: var(--muted); }
 #levers .lv-sc { position: absolute; top: 0; left: calc(var(--f) * 100%); transform: translateX(-50%); white-space: nowrap; font-variant-numeric: tabular-nums; }
 
-#levers .lv-readouts { display: grid; grid-template-columns: repeat(4, auto); gap: 0.15em clamp(1.4em, 3vw, 3.2em); justify-content: start; align-items: end;
-  padding-top: 0.85em; border-top: 1px solid var(--grid); }
-#levers .lv-ro { display: flex; flex-direction: column; justify-content: flex-end; gap: 0.2em; min-width: 0; }
-/* The fourth readout is SPL-wide, not this title: a rule sets it apart from the three Theo readouts. */
-#levers .lv-ro-all { border-left: 1px solid var(--grid); padding-left: clamp(1.1em, 2.4vw, 2.6em); }
+#levers .lv-readouts { display: flex; justify-content: flex-end; }
+#levers .lv-ro { display: flex; flex-direction: column; gap: 0.2em; min-width: 0; }
 #levers .lv-ro-l { color: var(--muted); line-height: 1.25; font-size: max(13px, 1em); }
-#levers .lv-ro-v { font: 700 calc(var(--chart-font-lg) * 1.28)/1.05 var(--serif); color: var(--ink); letter-spacing: -0.015em; white-space: nowrap; }
+#levers .lv-ro-p { color: var(--muted); font-size: max(13px, 1em); line-height: 1.25; }  /* the period, under the number */
+#levers .lv-ro-v { font: 700 calc(var(--chart-font-lg) * 2.6)/1 var(--serif); color: var(--accent); letter-spacing: -0.015em; white-space: nowrap; }
+/* 6.2 keeps the reference rule's value under the readout; the line keeps its room when hidden, so nothing jumps. */
+#levers .lv-ro-was { color: var(--muted); font-size: max(13px, 0.88em); transition: opacity 0.3s var(--ease); }
+#levers .lv-ro-was.is-off { opacity: 0; }
 
 /* Below 900px wide (the phone layout and narrow landscape screens, e.g., 150% zoom): four equal readouts. */
 @media (max-width: 899px) {
-  #levers .lv-readouts { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.15em 0.8em; padding-top: 0.55em; }
-  #levers .lv-ro-all { padding-left: 0.6em; }
+  #levers .lv-grid { grid-template-columns: minmax(0, 1fr); gap: 0.6em; }
+  #levers .lv-readouts { justify-content: flex-start; padding-top: 0.5em; border-top: 1px solid var(--grid); }
   #levers .lv-ro-l { font-size: max(11px, 0.92em); }
   #levers .lv-scale { font-size: max(11px, 0.88em); }
-  #levers .lv-grid { gap: 0.6em; }
 }
 
 /* Windows high contrast: the rail, and the fill are CSS backgrounds, so give them system colors. */
@@ -65,6 +66,7 @@
   #levers .lv-range:focus-visible::-webkit-slider-thumb { background: Highlight; }
   #levers .lv-range:focus-visible::-moz-range-thumb { background: Highlight; }
   #levers .lv-readouts { border-top-color: CanvasText; }
+  #levers .viz .lv-ticket-body { fill: CanvasText; }
 }
 
 /* ---------- Chart ---------- */
@@ -74,9 +76,18 @@
 #levers .viz .lv-gate { stroke: var(--grid); stroke-width: 1; }
 #levers .viz .lv-loans-rest { font-weight: 400; fill: var(--ink-2); }
 #levers .viz .lv-note { fill: var(--ink-2); }
-#levers .viz .lv-ticket path { fill: var(--surface); }
+/* The chart: solid tickets (they hold up on a projector), the weeks axis, the end of the wait, and 6.2's outline. */
+#levers .viz .lv-ticket-body { fill: var(--ink-2); }
+#levers .viz .lv-ticket-perf { stroke: var(--page); stroke-width: 1.2; stroke-dasharray: 1.5 1.5; }
+#levers .viz .lv-axis-line, #levers .viz .lv-tick { stroke: var(--axis); stroke-width: 1; }
+#levers .viz .lv-end-line { stroke: var(--ink); stroke-width: 1.5; }
+#levers .viz .lv-end-wait { fill: var(--ink-2); }
+#levers .viz .lv-stack-n { font-size: var(--chart-font-lg); font-weight: 700; fill: var(--ink); }
+#levers .viz .lv-stack-c { fill: var(--ink-2); }
+#levers .viz .lv-stack-e { fill: var(--muted); }
+#levers .viz .lv-ghost rect { fill: none; stroke: var(--axis); stroke-width: 1.5; stroke-dasharray: 5 4; }
 
-/* Hover layer (pointer-only): one target per round of loans, and per lane in 5.3. levers.js sets .is-hover on
+/* Hover layer (pointer-only): the ticket stack and the queue block, and each lane in 6.3. levers.js sets .is-hover on
    real pointer movement only, so a resting cursor never leaves a wash after a clicker step. */
 #levers .viz .lv-hit { fill: var(--ink); fill-opacity: 0; stroke: none; }
 #levers .viz .lv-hit.is-hover { fill-opacity: 0.06; }
