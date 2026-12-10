@@ -11,7 +11,7 @@
  * the outgoing one has reached opacity 0.
  * Reduced motion shows each step's end state.
  * Each layer is built from y = 0 and measured; all share one vertical offset so the headers line up.
- * On short screens a layer taller than the room above the "Show the data" button is rebuilt with tighter
+ * On short screens a layer taller than the room above the "Data" button is rebuilt with tighter
  * gaps (phones: the button sits in the graphic's bottom corner).
  */
 (function () {
@@ -300,7 +300,7 @@
     return barTop + barH + fs * (narrow ? 3 : 1.8);
   }
 
-  /** Make sure the graphic's "Show the data" button exists before layout (render fills in its table). */
+  /** Make sure the graphic's "Data" button exists before layout (render fills in its table). */
   function ensureDataBtn(ctx) {
     let btn = ctx.graphic.querySelector(':scope > .data-btn');
     if (!btn) {
@@ -326,7 +326,7 @@
       st.iCopy = st.gCopy.append('g');
       st.iLoan = st.gLoan.append('g');
       st.iShare = st.gShare.append('g');
-      // Keep every label above the "Show the data" button in the graphic's bottom corner.
+      // Keep every label above the "Data" button in the graphic's bottom corner.
       const btn = ensureDataBtn(ctx);
       const vr = ctx.viz.getBoundingClientRect();
       const br = btn ? btn.getBoundingClientRect() : null;

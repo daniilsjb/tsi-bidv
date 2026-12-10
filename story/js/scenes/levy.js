@@ -25,7 +25,7 @@
  * annual layer sits in a gate (g.lv-gate) that CSS hides at once while #levy is not [data-current] and shows
  * again, after a short delay, when it is (levy.css).
  * Hatched (projected) marks carry a thin outline in their series color, inset so the 2px gaps stay 2px.
- * Marks are pointer-only (Story.bindTip): the card, the description, and "Show the data" carry every value.
+ * Marks are pointer-only (Story.bindTip): the card, the description, and "Data" carry every value.
  */
 (function () {
   'use strict';
@@ -235,7 +235,7 @@
     const titleH = () => (lay.title ? Math.round(lay.titleBase + (lay.sub ? fs * 1.9 : S.fsL * 0.3)) : 0);
     const annH = () => ({ Low: Math.round(lh * 0.4), Central: lay.fmtLabel ? 2 * lh + 10 : 12, High: lh + 12 });
     const axisH = 8 + lh + Math.round(lh * 1.05);
-    // Bottom band: the legend (wraps on phones) and the fine print, kept clear of the "Show the data" button.
+    // Bottom band: the legend (wraps on phones) and the fine print, kept clear of the "Data" button.
     const safeW = Math.max(160, Math.min(W, S.btn.left - 14));
     const fine = wrapLines(svg, FINE, 'muted', safeW);
     // Legend pieces (two keys, 22px apart; the illustrative flag is on the label row). A row may use the full width when it ends
@@ -321,7 +321,7 @@
       };
       const spare = Math.max(0, extra) * 0.45;
       stack(spare);
-      // The tick labels span the full width, so they must end above the "Show the data" button (the legend
+      // The tick labels span the full width, so they must end above the "Data" button (the legend
       // and fine print already stay left of it): use the spare height above the chart first.
       const over = S.btn.left < W ? lay.tickBottom() - (S.btn.top - 4) : 0;
       if (over > 0 && spare > 0) stack(Math.max(0, spare - over));
@@ -371,7 +371,7 @@
       .attr('x', (d) => x(d)).attr('y', lay.axisY + 6 + lh * 0.78)
       .attr('text-anchor', (d, i) => (i === 0 ? 'start' : i === ticks.length - 1 ? 'end' : 'middle'))
       .text((d) => (d === 0 ? '$0' : fmtM(d, 0)));
-    // Where no height was left to lift the axis clear of the "Show the data" button, drop the labels it covers.
+    // Where no height was left to lift the axis clear of the "Data" button, drop the labels it covers.
     if (S.btn.left < lay.W && lay.tickBottom() > S.btn.top - 2) {
       tl.selectAll('text').each(function () {
         const b = this.getBBox();
@@ -562,7 +562,7 @@
     ky += keys.length * lh + Math.round(lh * 0.25);
     S.g71.append('text').attr('class', 'muted').attr('x', 0).attr('y', ky)
       .text(`Plus ${fmtM(P.staff)} for collections staff, not shown.`);
-    // On short graphics, lift the 7.1 block into the empty band above it, clear of the "Show the data" button
+    // On short graphics, lift the 7.1 block into the empty band above it, clear of the "Data" button
     // and the graphic's bottom edge (the x positions, which 7.2 reuses, do not move).
     const box71 = S.g71.node().getBBox();
     const floor71 = S.btn.left < lay.W && box71.x + box71.width > S.btn.left - 4 ? Math.min(lay.H, S.btn.top - 4) : lay.H;
@@ -607,7 +607,7 @@
     A.yAxisW = Math.ceil(L.measure(svg, fmtM(7e6, 0), 'axis') + 10);
     A.plotTop = bandBottom + Math.round(lh * 0.6) + A.zoneSpace;
     const yearsH = lh + 8;
-    const btnTop = S.btn.top; // keep the year labels clear of the "Show the data" button
+    const btnTop = S.btn.top; // keep the year labels clear of the "Data" button
     A.plotBottom = Math.min(H - yearsH - 4, (S.btn.left < W ? btnTop : H) - yearsH - 2);
     A.x = d3.scaleBand().domain(P.years).range([A.yAxisW, W]).paddingInner(0.32).paddingOuter(0.12);
     A.colW = Math.min(A.x.bandwidth() * 0.58, narrow ? 26 : 34);
@@ -932,7 +932,7 @@
       S.svg = L.svg(ctx);
       S.fs = fontPx(S.svg, '');
       S.fsL = fontPx(S.svg, 'label-lg');
-      // The "Show the data" button overlaps the graphic's bottom-right corner: keep text clear of it.
+      // The "Data" button overlaps the graphic's bottom-right corner: keep text clear of it.
       ctx.table(tableFor(ctx, S, ctx.step || 0));
       const btn = ctx.graphic.querySelector('.data-btn');
       const vr = ctx.viz.getBoundingClientRect();

@@ -15,12 +15,12 @@
  * ctx = { id, el, graphic, viz, steps, step, width, height, data, dur, reduced, color, css, describe,
  *         tooltip, table, `state` (reset on every init), `keep` (survives re-inits, e.g., a slider value) }
  *   ctx.describe(text)  writes the scene's polite live region, only when the text changes.
- *   ctx.table(spec)     (re)configures the scene's "Show the data" button; see Story.table below.
+ *   ctx.table(spec)     (re)configures the scene's "Data" button; see Story.table below.
  *
  * HTML controls (switches, sliders, segmented buttons) go in a `.viz-controls` element appended to
  * ctx.graphic (NOT inside .viz, which is aria-hidden); HTML overlays go in `.viz-overlay`. Both are removed
  * automatically before each re-init. Chart marks are pointer-only (Story.bindTip): keyboard and screen-reader
- * users get every value from the card, ctx.describe, and "Show the data".
+ * users get every value from the card, ctx.describe, and "Data".
  *
  * Steps become active when they cross the middle of the viewport. Keyboard and presentation clickers
  * (PageDown/PageUp, arrows, space) move exactly one step and center it. Statement sections (.statement)
@@ -66,7 +66,7 @@
  * Each card holds its step's text: the headline (h2), an optional presenter-mode headline (.talk), the body, the fine
  * print (.source), and a one-line credit (.credit). The engine adds the part label (data-label of the step, else
  * of the scene) to each card, and builds each scene's frame in its graphic, filled with the active step: the label
- * and the caption (caption layout), the credit row under the chart, and a "Sources" button beside "Show the data"
+ * and the caption (caption layout), the credit row under the chart, and a "Sources" button beside "Data"
  * that opens the step's credit and fine print. The frame is a visual copy (aria-hidden); the card stays in the page
  * for screen readers.
  */
@@ -297,7 +297,7 @@
   };
 
   /**
-   * Attach a "Show the data" button to a scene's graphic that opens an accessible table of the chart's values.
+   * Attach a "Data" button to a scene's graphic that opens an accessible table of the chart's values.
    * spec = { title, caption, columns: [{key, label, format?}], rows: () => [...] | [...], csv?: a file in data/, note? }
    * The dialog's "Download CSV" link is built from the table's own columns and rows (numbers unformatted), so
    * it always matches the table; `csv`, when given, adds a second link, "Full dataset (CSV)".
@@ -313,7 +313,7 @@
       ctx.graphic.appendChild(btn);
     }
     const label = 'Show the data behind this chart: ' + spec.title;
-    btn.textContent = 'Show the data';
+    btn.textContent = 'Data';
     btn.setAttribute('aria-label', label);
     btn.onclick = () => {
       Story.tooltip.hide();
@@ -365,7 +365,7 @@
         pb = document.createElement('button');
         pb.type = 'button';
         pb.className = 'card-data-btn';
-        pb.textContent = 'Show the data';
+        pb.textContent = 'Data';
         pb.addEventListener('click', () => { const b = ctx.graphic.querySelector('.data-btn'); if (b) b.click(); });
         card.appendChild(pb);
       }
@@ -401,7 +401,7 @@
     ctx.el.toggleAttribute('data-btn-in-card', !!(s && s.classList.contains('has-card-data')));
     ctx.el.toggleAttribute('data-no-data', !!(s && s.hasAttribute('data-no-data')));
   }
-  /** The Sources button sits left of "Show the data", 1.5 times the text size away, wherever the scene's CSS puts
+  /** The Sources button sits left of "Data", 1.5 times the text size away, wherever the scene's CSS puts
    *  that. Both are text buttons of the same height, so they share a top
    *  edge; the edge is copied unrounded, so their text stays on one line at any zoom. */
   function placeSourcesButton(ctx) {

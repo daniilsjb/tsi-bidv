@@ -5,8 +5,8 @@
  * Print squares stay saturated, the rest take a lighter shade, so one glance compares 54% with 22%. A legend
  * table under each waffle carries the three shares as percentages (icon + swatch + name + number), so a 10x10 grid
  * needs no unit key. No chip: the card's fine print, each square's hover note, the description, and
- * "Show the data" name the counting (first checkouts). Squares are pointer-only (hover); every value
- * is also in the card, the description, and "Show the data". Every number comes from
+ * "Data" name the counting (first checkouts). Squares are pointer-only (hover); every value
+ * is also in the card, the description, and "Data". Every number comes from
  * window.STORY_DATA.children. Classic script.
  */
 (function () {

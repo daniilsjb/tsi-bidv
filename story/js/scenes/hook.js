@@ -102,7 +102,7 @@
     }
     const right = narrow ? 0 : Math.max(12, W * 0.015);
     const top = narrow ? 4 : 12;
-    const bottom = narrow ? 36 : 44; // clear of the "Show the data" button
+    const bottom = narrow ? 36 : 44; // clear of the "Data" button
     // availW is recomputed below if nothing fits beside the card (a short landscape screen with a wide card).
     let availW = Math.max(200, W - left - right);
     const availH = Math.max(200, H - top - bottom);

@@ -401,7 +401,7 @@
     return `M${x},${y + h}V${y + r}A${r},${r} 0 0 1 ${x + r},${y}H${x + w - r}A${r},${r} 0 0 1 ${x + w},${y + r}V${y + h}Z`;
   }
 
-  /** Make sure the graphic's "Show the data" button exists before layout (render fills in its table). */
+  /** Make sure the graphic's "Data" button exists before layout (render fills in its table). */
   function ensureDataBtn(ctx) {
     if (!ctx.graphic.querySelector(':scope > .data-btn')) ctx.table({ title: 'Four rules', columns: [], rows: [] });
   }

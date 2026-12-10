@@ -27,7 +27,7 @@
  * share where it matters (3.2, 3.4).
  *
  * The bar's segments and the chart are pointer-only (hover); every value is also in the card, the description and
- * "Show the data". Every number comes from window.STORY_DATA (hundred, monthly, events, readers_context,
+ * "Data". Every number comes from window.STORY_DATA (hundred, monthly, events, readers_context,
  * momentum). Classic script.
  */
 (function () {

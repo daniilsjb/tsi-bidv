@@ -60,7 +60,7 @@
 .tooltip .rules-tt-foot { margin-top: 4px; color: var(--ink-2); font-size: 0.82rem; line-height: 1.35; }
 
 /* Phones: the ledger becomes a row of numerals over the stage, with the current rule's title beside its numeral. */
-#rules .rules-board.is-phone { --gap: 8px; bottom: calc(var(--ui-font) * 2.4); /* clear of "Show the data" */ grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); row-gap: var(--gap); }
+#rules .rules-board.is-phone { --gap: 8px; bottom: calc(var(--ui-font) * 2.4); /* clear of "Data" */ grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); row-gap: var(--gap); }
 #rules .is-phone .rules-ledger { display: flex; align-items: baseline; gap: 0 0.9em; border-bottom: 1px solid var(--line); }
 #rules .is-phone .rl-item { display: flex; gap: 0.35em; padding: 0 0 0.3em; border: 0; }
 #rules .is-phone .rl-item:not(.is-on) .rl-title { display: none; }

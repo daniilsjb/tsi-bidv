@@ -384,7 +384,7 @@ main { position: relative; }
 
 /* Data-table button in each graphic's corner, and the table dialog. */
 /* Text buttons in small capitals, as the dashboard's disclosures: "Sources" with the dashboard's info mark (a note
-   about the step), "Show the data" with its plus (a table). Quiet in --ink-2, oxblood on hover. */
+   about the step), "Data" with its plus (a table). Quiet in --ink-2, oxblood on hover. */
 .data-btn, .card-data-btn, .sources-btn, .card-sources-btn { display: inline-flex; align-items: center; gap: 0.4em;
   font: 500 var(--ui-font)/1 var(--serif); color: var(--ink-2); background: none; border: 0; border-radius: 0;
   padding: 0 2px; cursor: pointer; min-height: 28px; white-space: nowrap; }
@@ -402,7 +402,7 @@ main { position: relative; }
 .scene[data-no-data] > .graphic > .data-btn, .scene[data-no-data] > .graphic::after { visibility: hidden; }
 :is(.data-btn, .card-data-btn, .sources-btn, .card-sources-btn):hover { color: var(--accent); }
 /* The in-card copies of the buttons, used only on the one-column phone layout (see the narrow block). The corner
-   Sources button is placed beside "Show the data" by story-core.js. */
+   Sources button is placed beside "Data" by story-core.js. */
 .card-data-btn, .card-sources-btn, .sources-btn { display: none; }
 .sources-btn { position: absolute; z-index: 3; }
 .sources-dialog .sources-body p { color: var(--ink-2); max-width: 40rem; }
@@ -445,7 +445,7 @@ main { position: relative; }
   .card, .scene[data-overlay] .card { max-width: none; padding: 1em 1.1em; }
   .step:not(.is-active) .card { opacity: 0.5; }
   .chapters { display: none; }
-  /* A tall card would cover the graphic's corner button, so for those steps "Show the data" moves into the card
+  /* A tall card would cover the graphic's corner button, so for those steps "Data" moves into the card
      (story-core.js sets .has-card-data on the step and data-btn-in-card on the scene while it is active). The
      corner button keeps its box (visibility only), so scenes that keep their labels clear of it lay out as before. */
   .data-btn { right: 16px; bottom: 6px; }
@@ -540,11 +540,11 @@ main { position: relative; }
    right. The caption, in presenter mode on every screen and in reader mode on 3:2 and narrower, such as a 4:3 projector:
    the chart first, then the text under it, as on a slide. Both set the frame as a page of the dashboard: a running
    head (the part label over a rule, the illustrative flag at its right) and a running foot under a hairline (the
-   step's credit, then "Sources" and "Show the data"). story-core.js builds the frame (.frame-label, .frame-caption,
+   step's credit, then "Sources" and "Data"). story-core.js builds the frame (.frame-label, .frame-caption,
    .frame-credit) and fills it with the active step. */
 :root {
   --frame-row: max(28px, calc(var(--ui-font) * 1.9));   /* the height of the foot row */
-  --frame-foot: calc(2vh + var(--frame-row) + 1.4vh);    /* the foot row, level with "Show the data", and its rule */
+  --frame-foot: calc(2vh + var(--frame-row) + 1.4vh);    /* the foot row, level with "Data", and its rule */
   --label-fs: clamp(13px, 1.75vh, 18px);
 }
 .frame-label, .frame-caption, .frame-credit { display: none; }
