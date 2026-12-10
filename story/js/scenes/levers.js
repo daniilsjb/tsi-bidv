@@ -33,6 +33,7 @@
   const fmt = Story.fmt;
 
   const MIN_N = 2, MAX_N = 20;
+  const SCALE_N = [2, 5, 10, 15, 20];  // the slider's labeled ticks
   const TABLE_N = [2, 3, 4, 5, 6, 8, 10, 12, 15, 20];  // the rules in "Data"
   const STEP_N = [10, MAX_N];    // the resting rule for steps 6.1 and 6.2 (6.2 ends its sweep at the right end)
   const TICKET_W = 1.45;         // a ticket's width, in dot spacings (a short card, wider than a dot)
@@ -123,12 +124,15 @@
     const wrap = document.createElement('div');
     wrap.className = 'viz-controls lv-controls';
     const id = 'lv-range';
-    const scale = `<span class="lv-sc lv-sc-min" style="--f:0">${MIN_N}</span><span class="lv-sc lv-sc-max" style="--f:1">${MAX_N}</span>`;
+    // A tick at every setting; the labeled ones (the ends, and the 5s the story names) are longer.
+    const at = (n) => (n - MIN_N) / (MAX_N - MIN_N);
+    const scale = SCALE_N.map((n) => `<span class="lv-sc" style="--f:${at(n)}">${n}</span>`).join('');
+    const ticks = d3.range(MIN_N, MAX_N + 1).map((n) => `<span class="lv-tk${SCALE_N.includes(n) ? ' is-major' : ''}" style="--f:${at(n)}"></span>`).join('');
     wrap.innerHTML = `
       <div class="lv-grid">
         <div class="lv-input">
           <div class="lv-head"><label class="lv-label" for="${id}">People waiting per license</label><output class="lv-n" for="${id}" aria-hidden="true"></output></div>
-          <div class="lv-track"><div class="lv-rail" aria-hidden="true"></div>
+          <div class="lv-track"><div class="lv-rail" aria-hidden="true"></div><div class="lv-ticks" aria-hidden="true">${ticks}</div>
             <input type="range" class="lv-range" id="${id}" min="${MIN_N}" max="${MAX_N}" step="1" value="${STEP_N[0]}"></div>
           <div class="lv-scale" aria-hidden="true">${scale}</div>
         </div>
