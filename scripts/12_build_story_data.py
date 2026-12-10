@@ -1327,7 +1327,6 @@ def page_claims(d: dict, pub: Published) -> list[tuple[str, str]]:
         f"the last person waits up to about {wait[n]:.0f} weeks.",
     )
     claim("5.1 source", f"Waits assume SPL's {theo['loan_days']}-day loans")
-    claim("5.1 credit", f"Waits assume {theo['loan_days']}-day loans")
 
     q_range = pol["change"][9] - pol["change"][12]  # the spread across the peer range, 9 to 12
     half_word = true_or(pol["share"] == 0.5, "half", f"{pol['share']:.0%}")
@@ -1367,7 +1366,7 @@ def page_claims(d: dict, pub: Published) -> list[tuple[str, str]]:
     )
     claim("5.3 source", f"Theo of Golden: SPL Shelf Talk, {blog}.")
     claim("credits", f"SPL Shelf Talk, {blog}")
-    claim("credits", "Projection by the author, at 2023 costs")
+    claim("credits", "Projection by the author")
 
     # Who reads in print
     kids_100, adults_100 = kids["kids_100"], kids["adults_100"]
