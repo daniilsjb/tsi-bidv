@@ -54,7 +54,8 @@
  * Story.emit('step', { scene, step }) fires when a scene's active step changes.
  *
  * Resizes (window, F11, the F key's full screen, zoom, rotation) keep the current stop: the page is re-anchored
- * on every resize event and again after the debounced re-init of the scenes.
+ * on every resize event and again after the debounced re-init of the scenes. Until the resize event comes, the
+ * observers ignore a layout at the new size (Firefox lays the page out first).
  *
  * Mode and layout, two independent attributes on <html>, set before first paint by index.html's head script:
  *   data-mode    "reading" (the default: each step's full text) or "talk" (the P key, ?talk: a short headline in
@@ -129,6 +130,9 @@
   function setTalk(on) {
     if (talk === on) return;
     talk = on;
+    // The switch ends any scrolling by hand (a tap on the button is a touch too), so the full screen's resize that
+    // follows re-anchors the stop.
+    byTouch = false;
     Story.tooltip.hide();
     applyMode();
     applyLayout(); // presenter mode always takes the caption layout, so the charts' boxes may change
@@ -690,7 +694,7 @@
     navHeld = false;
     navTarget = -1;
     clearTimeout(holdTimer);
-    if (fromUser || Math.abs(scrollY - progY) > 4) setShown(nearestStop());
+    if ((fromUser || Math.abs(scrollY - progY) > 4) && sizeHandled()) setShown(nearestStop());
   }
 
   function markCurrent(stopEl) {
@@ -862,8 +866,10 @@
   /* ---------- User scrolling (wheel, touch, scrollbar) and the tooltip ---------- */
   let inputAt = -1e9;      // last wheel or touch input
   let userScrollAt = -1e9; // last scroll event that the engine did not cause
+  let byTouch = false;     // the last wheel or touch input was a touch
   function onUserInput(ev) {
     inputAt = now();
+    byTouch = ev.type !== 'wheel';
     if (ev.type !== 'touchmove') release(true);
   }
   function onScroll() {
@@ -873,7 +879,9 @@
   function onScrollEnd() {
     if (navHeld && now() - holdStart > 60) release(false);
   }
-  const userScrolling = () => now() - inputAt < 1200 || now() - userScrollAt < 400;
+  /** Scrolling by touch, which can resize the viewport (a phone's address bar). A resize after a wheel is the window's
+   *  own (full screen, F11), and must keep the stop. */
+  const userScrolling = () => byTouch && (now() - inputAt < 1200 || now() - userScrollAt < 400);
 
   /* ---------- Redraw on resize / theme change ---------- */
   /* A re-init rebuilds a graphic's controls, so a focused slider or switch would drop focus to <body> and the next
@@ -897,21 +905,37 @@
   }
   let resizeTimer;
   let anchor = -1;
-  let lastVW = innerWidth;
+  let lastVW = innerWidth, lastVH = innerHeight; // the viewport size onResize last handled
+  /** Has onResize seen the viewport's current size? A browser may lay the page out at a new size, and run the
+   *  observers on it, before it fires the resize event (Firefox does, entering and leaving full screen). The steps are
+   *  sized in vh, so that layout puts another stop at the midline; until onResize re-anchors, the observers and
+   *  release() ignore it, or the stop would move to the one the stale scroll position now shows. */
+  const sizeHandled = () => innerWidth === lastVW && innerHeight === lastVH;
   function reanchor(i) {
     if (i >= 0) Story.go(i, { instant: true, keepFocus: true, quiet: true });
+  }
+  /** What the observers would have done at the current layout (for when they ignored it): the step, and the stop,
+   *  whose box holds the midline. */
+  function followMidline() {
+    const mid = innerHeight / 2;
+    const holds = (el) => { const r = el.getBoundingClientRect(); return r.top <= mid && r.bottom > mid; };
+    contexts.forEach((ctx) => ctx.steps.forEach((s, k) => { if (holds(s)) activate(ctx, k); }));
+    const i = stops.findIndex(holds);
+    if (i >= 0 && !navHeld) setShown(i);
   }
   function onResize() {
     Story.tooltip.hide();
     applyLayout(); // before the re-init below measures the scenes' boxes
     const widthChanged = Math.abs(innerWidth - lastVW) > 1;
     lastVW = innerWidth;
+    lastVH = innerHeight;
     // Re-anchor at once, before the step observers see the new layout (steps are sized in vh/svh). Skip it for
-    // a height-only resize while someone scrolls by hand (a phone's address bar showing or hiding).
+    // a height-only resize while someone scrolls by touch (a phone's address bar showing or hiding), and follow the
+    // page instead.
     if (widthChanged || !userScrolling()) {
       if (anchor < 0) anchor = shownStop;
       reanchor(anchor);
-    }
+    } else followMidline();
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => {
       const f = rememberFocus();
@@ -985,6 +1009,7 @@
 
     // Activate the step whose box crosses the viewport's horizontal midline.
     const io = new IntersectionObserver((entries) => {
+      if (!sizeHandled()) return; // a new size whose resize event has not come yet (see sizeHandled)
       entries.forEach((e) => {
         if (!e.isIntersecting) return;
         const sceneEl = e.target.closest('.scene');
@@ -999,7 +1024,7 @@
 
     // The shown stop (and the current section) follow the midline while nobody is navigating with keys.
     const stopIO = new IntersectionObserver((entries) => {
-      if (navHeld) return;
+      if (navHeld || !sizeHandled()) return;
       entries.forEach((e) => { if (e.isIntersecting) setShown(stops.indexOf(e.target)); });
     }, { rootMargin: '-50% 0px -49.9% 0px', threshold: 0 });
     stops.forEach((s) => stopIO.observe(s));
