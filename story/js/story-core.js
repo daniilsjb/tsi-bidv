@@ -483,8 +483,8 @@
   }
   /** The badge's and the mark's tooltip. `below` puts it under the badge; the mark, at the screen's foot, gets it above. */
   function bindFlagTip(n, noteOf, below = true) {
-    // The mark has no word of its own, so its tooltip starts with the badge's.
-    const html = () => `<div class="flag-tt">${below ? '' : '<strong>Illustrative.</strong> '}${noteOf()}</div><div class="flag-tt-foot">The assumptions are under Sources.</div>`;
+    // The badge and the mark say the same: the note alone (the mark's screen-reader text keeps the word).
+    const html = () => `<div class="flag-tt">${noteOf()}</div><div class="flag-tt-foot">The assumptions are under Sources.</div>`;
     n.addEventListener('pointerenter', (ev) => { if (ev.pointerType === 'mouse' && !navHeld) Story.tooltip.show(n, html(), { below }); });
     n.addEventListener('pointerdown', (ev) => { Story.tooltip.show(n, html(), { below }); tapTip = ev.pointerType !== 'mouse'; });
     n.addEventListener('pointerleave', (ev) => { if (ev.pointerType === 'mouse') Story.tooltip.hide(); });
