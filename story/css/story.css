@@ -534,6 +534,16 @@ main { position: relative; }
   /* The close's larger type fills a 4:3 screen: less padding keeps its "About the data" link on it (1600x1200). */
   :root[data-mode="talk"] #close { padding-top: 7vh; padding-bottom: 7vh; }
   :root[data-mode="talk"] :is(.scroll-cue, .data-cue) { font-size: var(--ui-font); }
+  /* The dialogs read at the step text's size; their parts and their width follow it in em, so a line and a table
+     hold about what they do at the default size. */
+  :root[data-mode="talk"] dialog { font-size: var(--step-text); max-width: min(92vw, 45em); padding: 1.4em 1.6em; }
+  :root[data-mode="talk"] dialog h2 { font-size: 1.5em; padding-right: 1.6em; }
+  :root[data-mode="talk"] dialog .close { font-size: 1.15em; min-width: 2em; min-height: 2em; }
+  :root[data-mode="talk"] dialog .dialog-foot { font-size: 0.88em; }
+  :root[data-mode="talk"] .dialog-intro { margin-bottom: 0.8em; }
+  :root[data-mode="talk"] .keys { gap: 0.45em 1em; }
+  :root[data-mode="talk"] .sources-dialog .sources-body p { max-width: 38em; }
+  :root[data-mode="talk"] .table-dialog .data-table { font-size: 0.9em; }
   /* The presenter moves the story, so the audience needs no instruction under the title. */
   :root[data-mode="talk"] #title .scroll-cue { display: none; }
 }
