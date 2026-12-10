@@ -88,7 +88,7 @@
 #levers .viz .lv-loans-n { font-family: var(--display); font-size: calc(var(--chart-font-lg) * 1.25); font-weight: 600; fill: var(--ink); }
 #levers .viz .lv-paren { font-weight: 400; fill: var(--ink-2); }
 #levers .viz .lv-sep { stroke: var(--line); stroke-width: 1; }
-/* The chart: solid tickets (they hold up on a projector), the weeks axis, the end of the wait, and 6.2's outline. */
+/* The chart: solid tickets (they hold up on a projector), the weeks axis, and the end of the wait. */
 #levers .viz .lv-ticket-body { fill: var(--ink-2); }
 #levers .viz .lv-ticket-perf { stroke: var(--page); stroke-width: 1.2; stroke-dasharray: 1.5 1.5; }
 #levers .viz .lv-axis-line, #levers .viz .lv-tick { stroke: var(--axis); stroke-width: 1; }
@@ -96,7 +96,6 @@
 #levers .viz .lv-end-wait { fill: var(--ink-2); }
 #levers .viz .lv-stack-n { font-size: var(--chart-font-lg); font-weight: 600; fill: var(--ink); }  /* as .label-lg, like "no. 2,700" */
 #levers .viz .lv-stack-e { fill: var(--ink-2); }  /* as .lv-end-wait */
-#levers .viz .lv-ghost rect { fill: none; stroke: var(--axis); stroke-width: 1.5; stroke-dasharray: 5 4; }
 
 /* Hover layer (pointer-only): the ticket stack and the queue block, and each lane in 6.3. levers.js sets .is-hover on
    real pointer movement only, so a resting cursor never leaves a wash after a clicker step. */

@@ -35,7 +35,6 @@
   const MIN_N = 2, MAX_N = 20;
   const TABLE_N = [2, 3, 4, 5, 6, 8, 10, 12, 15, 20];  // the rules in "Data"
   const STEP_N = [10, MAX_N];    // the resting rule for steps 6.1 and 6.2 (6.2 ends its sweep at the right end)
-  const REF_N = 10;              // the rule 6.2 compares against (its dashed outline and "at 10" readout)
   const TICKET_W = 1.45;         // a ticket's width, in dot spacings (a short card, wider than a dot)
   const SWEEP = { glide: 450, pause: 200, run: 2200, hold: 450, morph: 900, beat: 250, widen: 800 };  // 6.2: back to 2, a beat, the eased run to 20, a beat, the morph, a beat, the widening
   const DESCRIBE_MS = 700;       // slider input: describe the chart once the reader stops (aria-valuetext speaks first)
@@ -350,10 +349,6 @@
 
     // Chart mode (6.1-6.2).
     const A = (st.areaG = svg.append('g').attr('class', 'lv-area'));
-    st.ghostG = A.append('g').attr('class', 'lv-ghost').attr('opacity', 0);
-    st.ghostBlock = st.ghostG.append('rect');
-    st.ghostStack = st.ghostG.append('rect');
-    st.ghostText = st.ghostG.append('text').attr('class', 'muted halo').attr('dy', '0.85em').text(`at ${REF_N} per license`);
     st.chartG = A.append('g').attr('class', 'lv-chart').attr('opacity', 0);  // 6.2's morph: gridlines, cost axis, area (filled below)
 
     // Key: "[ticket] = 10 licenses" and "(dot) = 10 people waiting", stacked in the plot's top-right (or under the controls).
@@ -555,16 +550,6 @@
     tr(st.endLine).attr('x1', lay.xe).attr('x2', lay.xe).attr('y1', yName - g.fl * 0.8).attr('y2', a.base + 8);
     tr(st.endTick).attr('x', lay.xe);
     st.tickLabels.attr('opacity', (w) => (Math.abs(a.xs + w * a.pxw - lay.xe) < g.fa * 2.2 ? 0 : 1));
-
-    // 6.2: a dashed outline keeps the reference rule's shape (taller and half as long at 5 per license).
-    const ghost = opts.ghost && N !== REF_N;
-    if (ghost) {
-      const ref = areaLayout(st, REF_N);
-      st.ghostBlock.attr('x', a.xs).attr('y', ref.top).attr('width', ref.xe - a.xs).attr('height', a.base - ref.top);
-      st.ghostStack.attr('x', ref.stackL).attr('y', ref.top).attr('width', a.stackR - ref.stackL).attr('height', a.base - ref.top);
-      st.ghostText.attr('x', ref.xe + 8).attr('y', ref.top + 2).attr('text-anchor', 'start');
-    }
-    st.ghostG.interrupt().transition().duration(dur ? dur * 0.6 : 0).delay(ghost && dur ? dur * 0.5 : 0).attr('opacity', ghost ? 1 : 0);
 
     // Hover (pointer-only): the stack and the block.
     const lastCol = lay.slots[st.nDots - 1].c;
