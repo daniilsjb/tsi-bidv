@@ -11,4 +11,4 @@
 /* Marks are pointer-only (Story.bindTip): a light hover cue, no keyboard focus ring. */
 #cost .viz .cost-row:hover .cost-bar, #cost .viz .cost-row:hover circle, #cost .viz .cost-seg:hover > rect:first-child { filter: brightness(1.06); }
 
-.tooltip .cost-tt-foot { margin-top: 4px; color: var(--ink-2); font-size: 0.82rem; line-height: 1.35; }
+.tooltip .cost-tt-foot { margin-top: 0.25em; color: var(--ink-2); font-size: 0.86em; line-height: 1.35; }

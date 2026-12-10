@@ -227,8 +227,8 @@ main { position: relative; }
 .card .label .flag { order: -1; }  /* reading mode: the flag above the part label, at the card's top */
 .frame-flag { display: none; }
 .flag, .frame-flag { cursor: help; }
-.tooltip .flag-tt { max-width: 280px; line-height: 1.35; }
-.tooltip .flag-tt-foot { margin-top: 4px; color: var(--ink-2); font-size: 0.82rem; line-height: 1.35; }
+.tooltip .flag-tt { max-width: 18.5em; line-height: 1.35; }
+.tooltip .flag-tt-foot { margin-top: 0.25em; color: var(--ink-2); font-size: 0.86em; line-height: 1.35; }
 .card .talk, .card .source { display: none; }
 .card .credit { font-size: 0.75em; color: var(--ink-2); margin-top: 1em; line-height: 1.4; font-style: italic; }
 .card .control-row { margin-top: 1em; }
@@ -377,11 +377,12 @@ main { position: relative; }
 
 /* Shared tooltip: enhances, never the only route to a value (every chart has a data table). */
 .tooltip { position: fixed; z-index: 60; pointer-events: none; background: var(--surface); color: var(--ink); border: 1px solid var(--axis);
-  border-radius: 0; padding: 8px 12px; font: 400 0.95rem/1.4 var(--serif); font-variant-numeric: lining-nums; max-width: 300px;
+  border-radius: 0; padding: 0.55em 0.8em; font: 400 0.95rem/1.4 var(--serif); font-variant-numeric: lining-nums; max-width: 20em;
   opacity: 0; transform: translateY(4px); transition: opacity 0.12s, transform 0.12s; }
 .tooltip.is-on { opacity: 1; transform: none; }
 .tooltip .tt-title { font-weight: 600; margin-bottom: 2px; }
-.tooltip .tt-row { display: flex; justify-content: space-between; gap: 16px; font-variant-numeric: tabular-nums; }
+.tooltip .icon-inline { width: 1.05em; height: 1.05em; }  /* icons follow the tooltip's type size */
+.tooltip .tt-row { display: flex; justify-content: space-between; gap: 1em; font-variant-numeric: tabular-nums; }
 
 /* Data-table button in each graphic's corner, and the table dialog. */
 /* Text buttons in small capitals, as the dashboard's disclosures: "Sources" with the dashboard's info mark (a note
@@ -513,6 +514,8 @@ main { position: relative; }
     --cap-talk: calc(var(--u) * 5.2);
     --frame-row: calc(var(--u) * 3.6);
   }
+  /* Tooltips read at the chart text's size, so a hover is legible from the back of the room. */
+  :root[data-mode="talk"] .tooltip { font-size: max(0.95rem, var(--chart-font)); }
   /* Measures in em follow the type, so a line holds about as many words as at the default size. */
   :root[data-mode="talk"] .statement .inner { max-width: 40em; }
   :root[data-mode="talk"] .statement .lede { max-width: 25em; }

@@ -57,7 +57,7 @@
 #rules .viz .rules-base { stroke: var(--axis); stroke-width: 1px; shape-rendering: crispEdges; }
 #rules .viz .rules-bracket { stroke: var(--ink-2); stroke-width: 1.5px; fill: none; }
 #rules .viz .rules-you-ring { fill: none; stroke: var(--ink); stroke-width: 2px; }
-.tooltip .rules-tt-foot { margin-top: 4px; color: var(--ink-2); font-size: 0.82rem; line-height: 1.35; }
+.tooltip .rules-tt-foot { margin-top: 0.25em; color: var(--ink-2); font-size: 0.86em; line-height: 1.35; }
 
 /* Phones: the ledger becomes a row of numerals over the stage, with the current rule's title beside its numeral. */
 #rules .rules-board.is-phone { --gap: 8px; bottom: calc(var(--ui-font) * 2.4); /* clear of "Data" */ grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); row-gap: var(--gap); }
