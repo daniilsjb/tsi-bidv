@@ -5,14 +5,14 @@
  *        points to the total in large type. Print joins the proposal's
  *        physical books ($2.2M) and Peak Picks ($2.5M); the tooltip and the table keep them apart.
  *   7.2  The rust segment shrinks onto the dollar scale used next (its end at $9.4M), lifts into the money lane,
- *        and collapses into a dashed ink line at $9.4M; only when rust has reached opacity 0 does the central
- *        need bar (e-audiobook oxblood + e-book ochre, hatched)
- *        grow past it: "$3.5M short".
+ *        and collapses into a dashed ink line at $9.4M; only then does the central need bar (one hatched rust
+ *        bar: all digital, no format split) grow past it. A curly brace under the part past the line points
+ *        to "$3.5M short". The bar is split only once, by the line: a format split as well read as the gap.
  *   7.3  A blue hatched "print savings" block (picture books kept at 2025) slides up and docks after $9.4M; a
  *        second dashed line at levy + savings. The verdict is worded from the margin: "About even, if print savings
  *        move to digital" within $0.25M, else "Covered ..." or "Short, even with print savings".
  *   7.4  Low appears quietly; High grows past both lines to the edge of the fixed $0-25M scale, labeled
- *        "About $11M short, even with print savings" (High need - levy digital money - High's own print savings).
+ *        "About $12M short, even with print savings" (High need - levy digital money - High's own print savings).
  *        "Covered if print savings move to digital" steps back to --muted (full opacity).
  *   7.5  Crossfade (new unit: per year) to annual columns 2027-2033: need (hatched rust) against the money
  *        available each year (ink step line), with a Central / High segmented control. Each path has its own
@@ -22,12 +22,13 @@
  *
  * Steps 7.2-7.4 share one fixed, zero-based scale, titled "Extra digital need, 2027-2033 total". render()
  * draws the full state of a step from the current DOM: transitions start where the marks are, so PageUp
- * reverses every morph and any jump works. Rust and ochre are never on screen together: inside the scene
- * the incoming color waits until the outgoing one has reached 0; at the scene boundary with rules, the
+ * reverses every morph and any jump works. Solid rust is money (7.1), hatched rust is projected need
+ * (7.2-7.5); the need marks wait until the 7.1 segment has collapsed. At the scene boundary with rules, the
  * annual layer sits in a gate (g.lv-gate) that CSS hides at once while #levy is not [data-current] and shows
  * again, after a short delay, when it is (levy.css).
  * Hatched (projected) marks carry a thin outline in their series color, inset so the 2px gaps stay 2px.
- * Marks are pointer-only (Story.bindTip): the card, the description, and "Data" carry every value.
+ * Marks are pointer-only (Story.bindTip): the card, the description, and "Data" carry every value; the need
+ * bars' tooltips and the table keep the e-audiobook / e-book split.
  */
 (function () {
   'use strict';
@@ -36,14 +37,16 @@
 
   const SCEN = ['Low', 'Central', 'High'];
   const BASIS = { Low: 'digital growth halved, an assumption', Central: '2023-2025 growth', High: 'January-August 2026 growth' };
-  const PARTS = ['E-audiobook', 'E-book']; // stacking order of each need bar
-  const PART_ICON = { 'E-audiobook': 'headphones', 'E-book': 'tablet' };
+  // The row headers' wording: Low's "an assumption" is in its tooltip, the table, and the 7.4 Sources.
+  const BASIS_SHORT = { ...BASIS, Low: 'growth halved' };
+  const PARTS = ['E-audiobook', 'E-book']; // the split the tooltips and the table give
+  const NEED_KEY = 'Digital'; // the need bars' one legend key, named as in 7.1
   const PATHS = ['Central', 'High']; // the annual view's control
-  const FINE = '2023 costs per checkout, at 2023 prices, no inflation added. E-audiobook licenses cost more, so the real need is likely higher.';
   const PRICES = 'at 2023 prices, no inflation added';
   const ROUNDED = 'Rounded; parts may not add up exactly.';
-  const TITLE_TOTALS = 'Extra digital need, 2027-2033 total';
-  const SUB_TOTALS = "against the levy’s digital money";
+  // 7.2-7.4 say what the bars measure once, in the title: no subtitle (the dashed line names the levy money)
+  // and no axis caption (the ticks are dollars; the title gives the period, "extra" the basis; 2025 is in Sources).
+  const TITLE_TOTALS = 'Extra digital spending needed over 2027-2033';
   const TITLE_ANNUAL = 'Each year, 2027-2033';
   const T = { out: 320, shrink: 520, lift: 400, collapse: 300, grow: 620, fade: 420, slide: 760, draw: 460 };
   const SW = 1.25; // outline of hatched (projected) marks, in their series color
@@ -91,6 +94,12 @@
     h = Math.max(0, h);
     const rr = Math.min(r, h, w / 2);
     return `M${x},${base}V${base - h + rr}A${rr},${rr} 0 0 1 ${x + rr},${base - h}H${x + w - rr}A${rr},${rr} 0 0 1 ${x + w},${base - h + rr}V${base}Z`;
+  }
+  /** Curly brace under the span [xa, xb], its arms at y, its tip pointing down at the middle, 2 * arm tall. */
+  function hbrace(xa, xb, y, arm) {
+    const mid = (xa + xb) / 2, q = Math.min(arm * 1.6, (xb - xa) / 4), yb = y + arm;
+    return `M${xa},${y}Q${xa},${yb} ${xa + q},${yb}H${mid - q}Q${mid},${yb} ${mid},${yb + arm}` +
+      `Q${mid},${yb} ${mid + q},${yb}H${xb - q}Q${xb},${yb} ${xb},${y}`;
   }
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   function tip(title, rows, foot) {
@@ -203,12 +212,15 @@
   }
 
   /* ---------- layout: steps 7.1-7.4 (one fixed dollar scale) ---------- */
-  function header(S, name, desc, value, xEnd, W) {
+  /** A path's header: "Name · growth basis" on one line, its value right-aligned above the bar's end, or a
+   *  little past a short bar's end where the line needs the room, up to `maxX` (the levy line); otherwise the
+   *  basis wraps under the name. */
+  function header(S, name, desc, value, xEnd, W, maxX) {
     const { svg } = S;
     const nameW = L.measure(svg, name, 'label-strong');
     const valW = L.measure(svg, value, 'label-strong');
     const one = nameW + L.measure(svg, ' · ' + desc, '');
-    if (one + 16 + valW <= xEnd) return { lines: 1, one: true, valX: xEnd };
+    if (one + 16 + valW <= Math.max(xEnd, maxX)) return { lines: 1, one: true, valX: Math.max(xEnd, one + 16 + valW) };
     const descLines = wrapLines(svg, desc, '', W);
     return { lines: 1 + descLines.length, one: false, descLines, valX: Math.min(W, Math.max(xEnd, nameW + 16 + valW)) };
   }
@@ -221,64 +233,48 @@
     const x = d3.scaleLinear().domain([0, P.xmax]).range([0, W - (narrow ? 4 : 10)]);
     const lay = { W, H, lh, x, narrow, icon: Math.round(fs * 1.06) };
 
+    // The money labels share one row above the lines, each a value over its name: the levy's left of the
+    // $9.4M line, the print savings' right of it, over its block. The levy + savings line has no label of its
+    // own (it is where the block ends; the verdict beside the central bar makes the comparison).
     lay.lab94 = wrapLines(svg, "levy’s new digital money", '', Math.max(64, x(P.digital) - 10));
-    lay.lab134 = wrapLines(svg, 'levy + print savings', '', Math.max(64, W - x(P.withSavings) - 10));
-    const topH = (1 + Math.max(lay.lab94.length, lay.lab134.length)) * lh;
+    const topH = (1 + lay.lab94.length) * lh;
     lay.bh = clamp(Math.round(H * 0.03), 14, 26);
     lay.laneH = Math.round(lay.bh * 0.8);
 
     lay.hdr = {};
-    SCEN.forEach((s) => { lay.hdr[s] = header(S, s, BASIS[s], fmtM(P.need[s].total), x(P.need[s].total), W); });
+    SCEN.forEach((s) => { lay.hdr[s] = header(S, s, BASIS_SHORT[s], fmtM(P.need[s].total), x(P.need[s].total), W, x(P.digital) - 8); });
 
-    // Title block for 7.2-7.4 (the cost scene's style: label-lg title, muted subtitle).
+    // Title block for 7.2-7.4 (the cost scene's label-lg style), wrapped where it does not fit on one line.
     lay.titleBase = S.titleBase;
-    const titleH = () => (lay.title ? Math.round(lay.titleBase + (lay.sub ? fs * 1.9 : S.fsL * 0.3)) : 0);
-    const annH = () => ({ Low: Math.round(lh * 0.4), Central: lay.fmtLabel ? 2 * lh + 10 : 12, High: lh + 12 });
-    const axisH = 8 + lh + Math.round(lh * 1.05);
-    // Bottom band: the legend (wraps on phones) and the fine print, kept clear of the "Data" button.
-    const safeW = Math.max(160, Math.min(W, S.btn.left - 14));
-    const fine = wrapLines(svg, FINE, 'muted', safeW);
-    // Legend pieces (two keys, 22px apart; the illustrative flag is on the label row). A row may use the full width when it ends
-    // above the button, otherwise only the width left of it; buildBars places them with the same rule.
-    const keyW = (t) => lay.icon + 2 + 3 + Math.round(lay.icon * 0.74) + 7 + L.measure(svg, t, '');
-    lay.legendW = PARTS.map(keyW);
-    lay.legendRowH = lh + 6;
-    lay.rowWidth = (r) => (S.btn.left >= W || lay.legendY + (r + 1) * lay.legendRowH <= S.btn.top - 2 ? W : safeW);
-    lay.legendRowsAt = () => {
-      let rows = 1, lx = 0;
-      lay.legendW.forEach((w) => { if (lx > 0 && lx + w > lay.rowWidth(rows - 1)) { rows += 1; lx = 0; } lx += w + 22; });
-      return rows;
-    };
+    lay.titleLh = Math.round(S.fsL * 1.25);
+    lay.titleLines = wrapLines(svg, TITLE_TOTALS, 'label-lg', W);
+    const titleH = () => Math.round(lay.titleBase + (lay.titleLines.length - 1) * lay.titleLh + S.fsL * 0.3);
+    // Under the central bar: the brace (a 4px gap, then two arms) and "$3.5M short" under its tip.
+    lay.braceArm = Math.round(fs * 0.55);
+    lay.braceH = 4 + 2 * lay.braceArm;
+    const annH = () => ({ Low: Math.round(lh * 0.4), Central: lay.braceH + lh + 4, High: lh + 12 });
+    const axisH = 8 + lh;
+    // Bottom band: the legend (one key: two icons, the hatched swatch, the name). The pricing caveat (2023 cost
+    // per checkout, no inflation) is in each step's Sources, not on the graphic.
+    lay.legendH = lh + 6;
     const rowsH = () => SCEN.reduce((sum, s) => sum + lay.hdr[s].lines * lh + 4 + lay.bh + annH()[s], 0);
     const hdr0 = {};
     SCEN.forEach((s) => { hdr0[s] = lay.hdr[s]; });
 
-    /** Budget and stack the chart for a given number of legend rows. */
-    const plan = (legendRows) => {
-      lay.title = true;
-      lay.sub = true;
-      lay.fmtLabel = true; // the direct "E-audiobook $11.5M" label under the central bar
-      lay.fine = fine;
+    /** Budget and stack the chart. */
+    const plan = () => {
       SCEN.forEach((s) => { lay.hdr[s] = hdr0[s]; });
-      const legendH = legendRows * lay.legendRowH;
-      let fineH = lay.fine.length * lh;
-      let mins = { gT: Math.round(lh * 0.6), gA: 6, gB: Math.round(lh * 0.9), row: Math.round(lh * 0.8), gAxis: Math.round(lh * 0.5), gLeg: Math.round(lh * 0.55), gFine: 4 };
-      const fixed = () => titleH() + topH + lay.laneH + rowsH() + axisH + legendH + fineH;
-      const minSum = () => (lay.title ? mins.gT : 0) + mins.gA + mins.gB + 2 * mins.row + mins.gAxis + mins.gLeg + mins.gFine;
+      let mins = { gT: Math.round(lh * 0.6), gA: 6, gB: Math.round(lh * 0.9), row: Math.round(lh * 0.8), gAxis: Math.round(lh * 0.5), gLeg: Math.round(lh * 0.55) };
+      const fixed = () => titleH() + topH + lay.laneH + rowsH() + axisH + lay.legendH;
+      const minSum = () => mins.gT + mins.gA + mins.gB + 2 * mins.row + mins.gAxis + mins.gLeg;
       let extra = H - fixed() - minSum();
-      // Short graphics give things up in this order: the fine print (also in the table), the subtitle, half
-      // of every gap, the title (the axis caption keeps the unit and the 2025 basis), the direct e-audiobook
-      // label (the legend keeps the identity; the card and the table keep the value), and last the
-      // growth-basis lines under each path name (the 7.4 card's source line, the tooltips, and the table
-      // repeat them), e.g., at 640x360 (1280x720 at 200% zoom).
-      if (extra < 0 && lay.fine.length) { lay.fine = []; fineH = 0; extra = H - fixed() - minSum(); }
-      if (extra < 0) { lay.sub = false; extra = H - fixed() - minSum(); }
+      // Short graphics give things up in this order: half of every gap, and last the growth-basis lines under each path name (the 7.4 card's source line, the tooltips, and
+      // the table repeat them), e.g., at 640x360 (1280x720 at 200% zoom). The title (the only place that
+      // says what the bars measure), the brace, and its label always stay.
       if (extra < 0) {
         mins = Object.fromEntries(Object.entries(mins).map(([k, v]) => [k, Math.round(v / 2)]));
         extra = H - fixed() - minSum();
       }
-      if (extra < 0) { lay.title = false; extra = H - fixed() - minSum(); }
-      if (extra < 0) { lay.fmtLabel = false; extra = H - fixed() - minSum(); }
       if (extra < 0) {
         SCEN.forEach((s) => { if (!lay.hdr[s].one) lay.hdr[s] = { ...lay.hdr[s], lines: 1, descLines: [] }; });
         extra = H - fixed() - minSum();
@@ -291,11 +287,11 @@
         add('gAxis', 0.1, lh * 0.8);
         add('gLeg', 0.08, lh * 0.6);
         add('gA', 0.05, lh * 0.35);
-        if (lay.title) add('gT', 0.05, lh * 0.5);
+        add('gT', 0.05, lh * 0.5);
       }
       // The title stays at the top (on 7.5's title baseline); spare height goes above the chart, as before.
       const stack = (spare) => {
-        let y = (lay.title ? titleH() + g.gT : 0) + spare;
+        let y = titleH() + g.gT + spare;
         lay.labTop = y;
         y += topH;
         lay.lineTop = y + 2;
@@ -316,30 +312,18 @@
         lay.axisY = y;
         y += axisH + g.gLeg;
         lay.legendY = y;
-        y += legendH + g.gFine;
-        lay.fineY = y;
       };
       const spare = Math.max(0, extra) * 0.45;
       stack(spare);
       // The tick labels span the full width, so they must end above the "Data" button (the legend
-      // and fine print already stay left of it): use the spare height above the chart first.
+      // already stays left of it): use the spare height above the chart first.
       const over = S.btn.left < W ? lay.tickBottom() - (S.btn.top - 4) : 0;
       if (over > 0 && spare > 0) stack(Math.max(0, spare - over));
     };
     lay.tickBottom = () => lay.axisY + 6 + lh * 1.05;
 
-    // Plan for the worst case (every row beside the button), then once more for the rows the legend really
-    // needs where it lands; keep the second plan only if its legend still fits.
-    let rows = 1;
-    lay.legendW.reduce((lx, w) => { if (lx > 0 && lx + w > safeW) { rows += 1; return w + 22; } return lx + w + 22; }, 0);
-    plan(rows);
-    const fewer = lay.legendRowsAt();
-    if (fewer < rows) {
-      plan(fewer);
-      if (lay.legendRowsAt() > fewer) plan(rows);
-    }
+    plan();
     lay.slideDy = Math.max(60, lay.axisY - lay.laneY + lh);
-    lay.safeW = safeW;
     return lay;
   }
 
@@ -353,12 +337,10 @@
     const yC = lay.barY.Central;
     const baseline = (top) => top + Math.round(lh * 0.76);
 
-    /* Title block (7.2-7.4), in the cost scene's style. */
+    /* Title block (7.2-7.4). */
     S.title72 = root.append('g').attr('class', 'lv-title');
-    if (lay.title) {
-      S.title72.append('text').attr('class', 'label-lg').attr('x', 0).attr('y', lay.titleBase).text(TITLE_TOTALS);
-      if (lay.sub) S.title72.append('text').attr('class', 'muted').attr('x', 0).attr('y', lay.titleBase + S.fs * 1.6).text(SUB_TOTALS);
-    }
+    lay.titleLines.forEach((t, i) => S.title72.append('text').attr('class', 'label-lg').attr('x', 0)
+      .attr('y', lay.titleBase + i * lay.titleLh).text(t));
 
     /* Axis and gridlines (7.2-7.4). */
     S.gAxis = root.append('g').attr('class', 'lv-axis');
@@ -379,10 +361,6 @@
       });
     }
     // The caption keeps the unit and the 2025 basis; a shorter wording where the full one would meet the button.
-    const capY = lay.axisY + 6 + lh * 1.86;
-    const capFits = (t) => S.btn.left >= lay.W || capY < S.btn.top - 2 || L.measure(svg, t, 'muted') <= S.btn.left - 10;
-    const capText = ['Total over 2027-2033, compared with 2025', 'Total 2027-2033, vs 2025'].find(capFits);
-    if (capText) S.gAxis.append('text').attr('class', 'muted').attr('x', x0).attr('y', capY).text(capText);
 
     /* Reference lines: dashed ink, direct labels at the top (levy left of its line, levy + savings right). */
     const mkLine = (cls, xv) => root.append('line').attr('class', 'lv-ref ' + cls)
@@ -392,7 +370,6 @@
     S.line94 = mkLine('lv-ref-levy', x(P.digital));
     S.lab94 = lab(lay.lab94, fmtM(P.digital), x(P.digital) - 8, 'end');
     S.line134 = mkLine('lv-ref-sum', x(P.withSavings));
-    S.lab134 = lab(lay.lab134, fmtM(P.withSavings), x(P.withSavings) + 8, 'start');
 
     /* The money lane: print savings dock after $9.4M (7.3-7.4). */
     S.lane = root.append('g').attr('class', 'lv-lane');
@@ -407,11 +384,12 @@
       ['Print borrowing per year (central path)', pct1(P.rates.Central.Print)],
       ['Levy digital money + savings', fmtM(P.withSavings, 2)],
     ], "The levy’s own print money stays as promised."));
-    S.laneLab = keyLabel(root, {
-      icons: ['book'], swatch: fill(S, 'hatch', 'Print'), outline: blue, size: icon,
-      runs: [{ t: 'Print savings ' }, { t: fmtM(P.savings.Central), cls: 'label-strong' }],
-      x: x(P.withSavings) + 8, y: lay.laneY + lay.laneH / 2 + S.fs * 0.36,
-    }).g;
+    // Its label, in the money row like the levy's: the value over the key, right of the $9.4M line.
+    S.laneLab = root.append('g').attr('class', 'lv-reflab');
+    S.laneLab.append('text').attr('class', 'label-strong').attr('x', x(P.digital) + 8).attr('y', baseline(lay.labTop))
+      .text(fmtM(P.savings.Central));
+    keyLabel(S.laneLab, { icons: ['book'], swatch: fill(S, 'hatch', 'Print'), outline: blue, size: icon,
+      runs: [{ t: 'print savings' }], x: x(P.digital) + 8, y: baseline(lay.labTop) + lh });
 
     /* Scenario rows. */
     S.rows = {};
@@ -423,49 +401,44 @@
       const by = lay.barY[s];
       row.hdr = root.append('g').attr('class', 'lv-hdr');
       if (hd.one) {
-        textBlock(row.hdr, [[{ t: s, cls: 'label-strong' }, { t: ' · ' + BASIS[s] }]], { y: baseline(top), lh });
+        textBlock(row.hdr, [[{ t: s, cls: 'label-strong' }, { t: ' · ' + BASIS_SHORT[s] }]], { y: baseline(top), lh });
       } else {
         textBlock(row.hdr, [[{ t: s, cls: 'label-strong' }]].concat(hd.descLines.map((t) => [{ t }])), { y: baseline(top), lh });
       }
       row.hdr.append('text').attr('class', 'label-strong lv-val').attr('x', hd.valX).attr('y', baseline(top))
         .attr('text-anchor', 'end').text(fmtM(n.total));
 
+      // One hatched rust bar per path: all digital need, with no format split on screen (the tooltip and the
+      // table give it). The outline is inset by half its width, so the drawn mark spans [x0, x(total)].
       row.bar = root.append('g').attr('class', 'lv-bar');
-      row.geo = {};
-      let acc = 0;
-      PARTS.forEach((part, i) => {
-        const a = acc, b = acc + n[part];
-        acc = b;
-        const last = i === PARTS.length - 1;
-        const gx = x(a) + (i ? 1 : 0);
-        const gw = x(b) - x(a) - (i ? 1 : 0) - (last ? 0 : 1);
-        // The outline is inset by half its width, so the drawn mark still spans [gx, gx + gw] with 2px gaps.
-        row.geo[part] = {
-          on: hbar(gx + IN, by + IN, gw - SW, bh - SW, last ? 4 - IN : 0),
-          off: hbar(x0 + (i ? 1 : 0) + IN, by + IN, 0, bh - SW, 0),
-        };
-        const m = row.bar.append('g').attr('class', 'lv-mark');
-        m.append('rect').attr('class', 'hit').attr('x', gx).attr('y', by - Math.max(0, (24 - bh) / 2) - 3)
-          .attr('width', Math.max(gw, 6)).attr('height', Math.max(24, bh) + 6).attr('rx', 4);
-        row[part] = m.append('path').attr('class', 'lv-seg lv-out').attr('fill', fill(S, 'hatch', part))
-          .attr('stroke', ctx.color(part)).attr('d', row.geo[part].off);
-        const sh = shares(Object.fromEntries(PARTS.map((q) => [q, n[q]])));
-        Story.bindTip(m, () => tip(`${s} path · ${part === 'E-book' ? 'E-books' : 'E-audiobooks'}`, [
-          ['Extra need, 2027-2033', fmtM(n[part], 2)],
-          ['Share of this path’s need', pct(sh[part])],
-          ['Growth a year', pct1(P.rates[s][part])],
-        ], `Illustrative projection: ${BASIS[s]}, 2023 cost per checkout.`));
-      });
+      const gw = x(n.total) - x0;
+      row.geo = { on: hbar(x0 + IN, by + IN, gw - SW, bh - SW, 4 - IN), off: hbar(x0 + IN, by + IN, 0, bh - SW, 0) };
+      const m = row.bar.append('g').attr('class', 'lv-mark');
+      m.append('rect').attr('class', 'hit').attr('x', x0).attr('y', by - Math.max(0, (24 - bh) / 2) - 3)
+        .attr('width', Math.max(gw, 6)).attr('height', Math.max(24, bh) + 6).attr('rx', 4);
+      row.seg = m.append('path').attr('class', 'lv-seg lv-out').attr('fill', fill(S, 'hatch', 'Digital'))
+        .attr('stroke', ctx.color('Digital')).attr('d', row.geo.off);
+      Story.bindTip(m, () => tip(`${s} path · extra digital need, 2027-2033`, [
+        ['E-audiobooks', fmtM(n['E-audiobook'], 2)],
+        ['E-books', fmtM(n['E-book'], 2)],
+        ['Total', fmtM(n.total, 2)],
+        ['Growth a year (e-audiobooks / e-books)', `${pct1(P.rates[s]['E-audiobook'])} / ${pct1(P.rates[s]['E-book'])}`],
+      ], `Illustrative projection: ${BASIS[s]}, 2023 cost per checkout.`));
     });
 
     /* Annotations on the central row and the high row. */
     const C = S.rows.Central;
     const cEnd = x(P.need.Central.total);
-    const bb = lay.annY.Central + 5;
+    // 7.2: a curly brace under the part of the bar past the $9.4M line (as 7.1's brace points to its total),
+    // and the gap under its tip, kept inside the chart's width.
+    const bTop = lay.annY.Central + 4;
     C.short = root.append('g').attr('class', 'lv-ann');
-    C.short.append('path').attr('class', 'lv-bracket').attr('d', `M${x(P.digital)},${bb - 4}V${bb}H${cEnd}V${bb - 4}`);
-    C.short.append('text').attr('class', 'label-strong halo').attr('x', cEnd + 10).attr('y', yC + bh / 2).attr('dy', '0.35em')
-      .text(fmtM(P.short) + ' short');
+    C.short.append('path').attr('class', 'lv-brace').attr('d', hbrace(x(P.digital), cEnd, bTop, lay.braceArm));
+    const shortText = fmtM(P.short) + ' short';
+    const shortW = L.measure(S.svg, shortText, 'label-strong');
+    C.short.append('text').attr('class', 'label-strong').attr('text-anchor', 'middle')
+      .attr('x', clamp((x(P.digital) + cEnd) / 2, shortW / 2, lay.W - shortW / 2))
+      .attr('y', bTop + 2 * lay.braceArm + Math.round(lh * 0.8)).text(shortText);
 
     // The central verdict, right of the levy + savings line (or of the bar's end, if that is further), on the bar
     // row; wraps on phones. Worded from the data: with picture books protected the margin is about zero.
@@ -476,32 +449,17 @@
       { x: covX, y: yC + bh / 2 + S.fs * 0.35 - ((covLines.length - 1) * lh) / 2, lh, cls: 'halo-all' });
     lay.covBottom = yC + bh / 2 + ((covLines.length) * lh) / 2;
 
-    // Direct label for the part the story is about (the e-audiobook); the legend names both parts and the
-    // tooltip and table carry the e-book value.
-    C.fmt = root.append('g').attr('class', 'lv-ann');
-    if (lay.fmtLabel) keyLabel(C.fmt, { icons: ['headphones'], swatch: fill(S, 'hatch', 'E-audiobook'), outline: ctx.color('E-audiobook'), size: icon,
-      runs: [{ t: 'E-audiobook ' }, { t: fmtM(P.need.Central['E-audiobook']), cls: 'label-strong' }],
-      x: x0, y: baseline(lay.annY.Central + 8) });
-
     // The high row keeps 7.3's test: need against the levy plus the high path's own print savings. No
-    // bracket: the dashed line on screen is the central path's $13.4M, a bracket from it would measure more.
+    // brace: the dashed line on screen is the central path's levy + savings, a brace from it would measure more.
     const Hr = S.rows.High;
     Hr.times = root.append('g').attr('class', 'lv-ann');
     Hr.times.append('text').attr('class', 'label-strong halo').attr('x', lay.x(P.xmax)).attr('y', baseline(lay.annY.High + 6))
       .attr('text-anchor', 'end').text(`About $${Math.round(P.highShort / 1e6)}M short, even with print savings`); // whole millions: true on either savings basis
 
-    /* Legend and the fine print. */
+    /* Legend. */
     S.legend = root.append('g').attr('class', 'lv-legend');
-    const items = PARTS.map((part) => keyLabel(S.legend, { icons: [PART_ICON[part]], swatch: fill(S, 'hatch', part),
-      outline: ctx.color(part), size: icon, runs: [{ t: part }] }));
-    const pieces = items.map((it) => ({ g: it.g, w: it.w, h: lh }));
-    let lx = 0, ly = lay.legendY, row = 0;
-    pieces.forEach((p) => {
-      if (lx > 0 && lx + p.w > lay.rowWidth(row)) { lx = 0; ly += lay.legendRowH; row += 1; }
-      p.g.attr('transform', `translate(${lx},${ly + lh * 0.78})`);
-      lx += p.w + 22;
-    });
-    S.fine = textBlock(root, lay.fine.map((t) => [{ t, cls: 'muted' }]), { y: baseline(lay.fineY), lh });
+    keyLabel(S.legend, { icons: ['tablet', 'headphones'], swatch: fill(S, 'hatch', 'Digital'), outline: ctx.color('Digital'),
+      size: icon, runs: [{ t: NEED_KEY }], y: lay.legendY + lh * 0.78 });
 
     /* 7.1: the levy's added materials money as one full-width 100% bar of two segments, digital and print, each
        with its value, then its name, above it; a curly brace under the whole bar points to the total, in large type,
@@ -538,10 +496,8 @@
     g71.append('path').attr('d', hbar(xd + 1.5, y71, xm - xd - 1.5, b71, 4)).attr('fill', blue);
 
     // The curly brace under the whole bar, its tip at the middle, and the total under the tip.
-    const br0 = yB + Math.round(fs * 0.5), bh2 = Math.round(fs * 0.7), q = Math.min(bh2 * 1.6, W / 8), mid = W / 2;
-    g71.append('path').attr('class', 'lv-brace').attr('d',
-      `M1,${br0}Q1,${br0 + bh2} ${1 + q},${br0 + bh2}H${mid - q}Q${mid},${br0 + bh2} ${mid},${br0 + 2 * bh2}` +
-      `Q${mid},${br0 + bh2} ${mid + q},${br0 + bh2}H${W - 1 - q}Q${W - 1},${br0 + bh2} ${W - 1},${br0}`);
+    const br0 = yB + Math.round(fs * 0.5), bh2 = Math.round(fs * 0.7), mid = W / 2;
+    g71.append('path').attr('class', 'lv-brace').attr('d', hbrace(1, W - 1, br0, bh2));
     const tY = br0 + 2 * bh2 + Math.round(fsX * 0.95);
     g71.append('text').attr('class', 'label-xl').attr('x', mid).attr('y', tY).attr('text-anchor', 'middle').text(fmtM(P.materials));
     const capLines = wrapLines(S.svg, 'What the levy adds for materials, 2027-2033', '', W);
@@ -921,7 +877,7 @@
     const P = S.P;
     const t = [
       `One 100% bar of the ${fmtM(P.materials)} the levy adds for materials over 2027-2033: ${fmtM(P.digital)} (${pct(P.share.digital)}) for digital, e-books and e-audiobooks, in rust, and ${fmtM(P.physical + P.peak)} (${pct(1 - P.share.digital)}) for print in blue: ${fmtM(P.physical)} for physical books and ${fmtM(P.peak)} for Peak Picks, no-holds print copies. A further ${fmtM(P.staff)} is for collections staff.`,
-      `${TITLE_TOTALS}, on a fixed $0 to ${fmtM(P.xmax, 0)} scale: the central path (2023-2025 growth) needs ${fmtM(P.need.Central.total)} more for digital over 2027-2033 than in 2025, ${fmtM(P.need.Central['E-audiobook'])} of it for e-audiobooks and ${fmtM(P.need.Central['E-book'])} for e-books. It runs past the dashed line at the levy’s ${fmtM(P.digital)} of new digital money: ${fmtM(P.short)} short.`,
+      `${TITLE_TOTALS}, on a fixed $0 to ${fmtM(P.xmax, 0)} scale: the central path (2023-2025 growth) needs ${fmtM(P.need.Central.total)} more for digital over 2027-2033 than in 2025, one hatched bar (${fmtM(P.need.Central['E-audiobook'])} for e-audiobooks and ${fmtM(P.need.Central['E-book'])} for e-books). It runs past the dashed line at the levy’s ${fmtM(P.digital)} of new digital money, and a brace under the part past the line marks the gap: ${fmtM(P.short)} short.`,
       `A print savings block of ${fmtM(P.savings.Central)}, with picture books kept at their 2025 level, docks after the ${fmtM(P.digital)} line, and a second dashed line marks ${fmtM(P.withSavings)}, levy plus print savings. The central need of ${fmtM(P.need.Central.total)} ` +
         (Math.abs(P.spare) < EVEN ? `ends about level with it (${fmtSigned(P.spare)}): about even, if print savings move to digital.`
           : P.spare > 0 ? `now fits, ${fmtM(P.spare)} inside it: covered if print savings move to digital.`
@@ -979,17 +935,18 @@
       S.svg.selectAll('*').interrupt();
       const C = S.rows.Central, Lo = S.rows.Low, Hi = S.rows.High;
 
-      // Which colors are on screen now, from the DOM (a transition may have been cut short).
+      // Which layers are on screen now, from the DOM (a transition may have been cut short): the 7.1 segment
+      // or the annual columns (rustNow), and the 7.2-7.4 need bars (barsNow).
       const rustNow = isOn(S.mag) || isOn(S.gAnn);
-      const ochreNow = isOn(S.legend) || SCEN.some((s) => isOn(S.rows[s].bar));
+      const barsNow = isOn(S.legend) || SCEN.some((s) => isOn(S.rows[s].bar));
       const liftNow = prev === 0 && isOn(S.mag);
       // tIn: when the incoming colored marks may start; tInk: when incoming ink (text, axes) may start.
       let tIn = 0, tInk = 0;
       if (anim) {
-        // A color swap waits for the outgoing color; a change of unit (annual <-> totals) is a sequential crossfade.
+        // The need bars wait for the 7.1 segment; a change of unit (annual <-> totals) is a sequential crossfade.
         if (bars(step) && rustNow) tIn = liftNow ? T.shrink + T.lift + T.collapse + 40 : T.out + 40;
-        if (step === 0 && (ochreNow || isOn(S.gAnn))) tIn = T.out + 40;
-        if (step === 4 && (ochreNow || isOn(S.g71))) tIn = T.out + 40;
+        if (step === 0 && (barsNow || isOn(S.gAnn))) tIn = T.out + 40;
+        if (step === 4 && (barsNow || isOn(S.g71))) tIn = T.out + 40;
         tInk = tIn ? Math.min(tIn, T.out) : 0;
       }
 
@@ -1066,7 +1023,6 @@
       const docked = savFirst && anim && prev <= 1 ? dLane + T.slide - 120 : dLane;
       layer(S.laneLab, savOn, anim, docked);
       drawLine(S.line134, savOn, docked + 60, step <= 1);
-      layer(S.lab134, savOn, anim, docked + 160);
 
       /* ---- scenario rows ---- */
       // A zero-width segment would still paint its outline (a colored hairline at $0), so the outline is 0px
@@ -1078,23 +1034,22 @@
           row.bar.style('visibility', null);
           if (quiet) {
             tr(row.bar, anim, T.fade, delay).style('opacity', 1);
-            PARTS.forEach((p) => row[p].attr('d', row.geo[p].on).style('stroke-width', ON_W));
+            row.seg.attr('d', row.geo.on).style('stroke-width', ON_W);
           } else {
-            if (!wasOn) PARTS.forEach((p) => row[p].attr('d', row.geo[p].off).style('stroke-width', OFF_W));
+            if (!wasOn) row.seg.attr('d', row.geo.off).style('stroke-width', OFF_W);
             row.bar.style('opacity', 1);
-            PARTS.forEach((p) => tr(row[p], anim, dur, delay).attr('d', row.geo[p].on).style('stroke-width', ON_W));
+            tr(row.seg, anim, dur, delay).attr('d', row.geo.on).style('stroke-width', ON_W);
           }
         } else if (anim && wasOn) {
           const shrink = step === 0 || (step >= 1 && step <= 3);
           if (shrink) {
-            PARTS.forEach((p) => row[p].transition().duration(T.out).ease(d3.easeCubicIn).attr('d', row.geo[p].off)
-              .style('stroke-width', OFF_W));
+            row.seg.transition().duration(T.out).ease(d3.easeCubicIn).attr('d', row.geo.off).style('stroke-width', OFF_W);
           }
           row.bar.transition().duration(T.out).ease(d3.easeCubicIn).style('opacity', 0)
             .on('end', function () { d3.select(this).style('visibility', 'hidden'); });
         } else {
           row.bar.style('opacity', 0).style('visibility', 'hidden');
-          PARTS.forEach((p) => row[p].attr('d', row.geo[p].off).style('stroke-width', OFF_W));
+          row.seg.attr('d', row.geo.off).style('stroke-width', OFF_W);
         }
       };
       const cOn = bars(step), loOn = step === 3, hiOn = step === 3;
@@ -1120,10 +1075,8 @@
         tr(covText, true, T.fade, tInk).style('fill', ctx.css(step === 3 ? '--muted' : '--ink'))
           .on('end', function () { d3.select(this).style('fill', covVar); });
       } else covText.style('fill', covVar);
-      layer(C.fmt, cOn, anim, isOn(C.fmt) ? 0 : Math.max(tIn, grown - 160));
       layer(Hi.times, step === 3, anim, hiDelay + Math.round(T.grow * 1.45) - 100);
       layer(S.legend, cOn, anim, tIn);
-      layer(S.fine, step === 3, anim, tInk + 300);
 
       /* ---- 7.5: annual view ---- */
       if (step === 4) {
