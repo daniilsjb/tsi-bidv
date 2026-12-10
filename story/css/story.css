@@ -217,13 +217,14 @@ main { position: relative; }
 .card .label { font: 500 0.85em/1.25 var(--serif); color: var(--ink-2); margin-bottom: 0.8em; padding-bottom: 0.45em;
   border-bottom: 1px solid var(--rule-strong); }
 /* The illustrative flag: an amber pill with a flask, in sentence case, on the part label's row of every step whose numbers are
-   modeled rather than measured. In the card (rail and phone) it follows the label; in the caption layout the frame's
+   modeled rather than measured. In the card (rail and phone) it sits above the label; in the caption layout the frame's
    copy (.frame-flag) sits at the top right, level with the label. */
 .flag, .frame-flag { display: inline-flex; align-items: center; gap: 0.4em; padding: 0.2em 0.95em 0.2em 0.7em;
   border: 1.5px solid var(--flag-line); border-radius: 999px; background: var(--flag-tint);
   color: var(--flag); font: italic 600 1.08em/1.25 var(--serif); letter-spacing: 0.01em; font-variant-caps: normal; white-space: nowrap; }
 .flag svg, .frame-flag svg { width: 1.3em; height: 1.3em; flex: none; margin: -0.1em 0; }
-.card .label:has(.flag) { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5em 0.8em; }
+.card .label:has(.flag) { display: flex; flex-direction: column; align-items: flex-start; gap: 0.6em; }
+.card .label .flag { order: -1; }  /* reading mode: the flag above the part label, at the card's top */
 .frame-flag { display: none; }
 .flag, .frame-flag { cursor: help; }
 .tooltip .flag-tt { max-width: 280px; line-height: 1.35; }
