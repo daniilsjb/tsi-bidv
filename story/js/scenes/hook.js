@@ -244,7 +244,6 @@
     const total = BLOCKS.reduce((a, f) => a + T.holds[f], 0);
     return `<div class="tt-title">${L.iconHTML(L.ICON_OF[k], 15)} ${k}</div>` +
       `<div class="tt-row"><span>People waiting</span><strong>${fmt.int(T.holds[k])}</strong></div>` +
-      `<div class="tt-row"><span>Dots (1 = 10 people)</span><strong>${fmt.int(T.holds[k] / Q.PER_DOT)}</strong></div>` +
       `<div class="tt-row"><span>Share of all holds</span><strong>${fmt.pct(T.holds[k] / total)}</strong></div>`;
   }
 
@@ -364,17 +363,16 @@
         ctx.describe(`${T.title}, ${fmt.int(g.total)} holds. Three blocks of dots, 10 people each: ${aud} holds for the e-audiobook, ${fmt.int(T.holds['E-book'])} for the e-book, and ${fmt.int(T.holds.Print)} for print, on ${holdsDate(T.holds_date)}. A bracket marks the ${g.pct} of holds that are for a digital copy.`);
       }
       const rows = BLOCKS.filter((k, i) => enabled(i)).map((k) => ({
-        format: k, holds: T.holds[k], dots: T.holds[k] / Q.PER_DOT, share: T.holds[k] / g.total,
+        format: k, holds: T.holds[k], share: T.holds[k] / g.total,
       }));
-      if (step >= 1) rows.push({ format: 'All formats', holds: g.total, dots: g.total / Q.PER_DOT, share: 1 },
-        { format: 'Digital (e-book + e-audiobook)', holds: T.holds['E-book'] + T.holds['E-audiobook'], dots: (T.holds['E-book'] + T.holds['E-audiobook']) / Q.PER_DOT, share: g.digital });
+      if (step >= 1) rows.push({ format: 'All formats', holds: g.total, share: 1 },
+        { format: 'Digital (e-book + e-audiobook)', holds: T.holds['E-book'] + T.holds['E-audiobook'], share: g.digital });
       ctx.table({
         title: `Holds for ${T.title} at The Seattle Public Library, ${holdsDate(T.holds_date)}`,
-        caption: 'People waiting (holds) by format. In the chart, 1 dot = 10 people waiting.',
+        caption: 'People waiting (holds) by format.',
         columns: [
           { key: 'format', label: 'Format' },
           { key: 'holds', label: 'People waiting', format: (v) => fmt.int(v) },
-          { key: 'dots', label: 'Dots', format: (v) => fmt.int(v) },
           { key: 'share', label: 'Share of holds', format: (v) => fmt.pct(v) },
         ],
         rows,
