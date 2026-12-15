@@ -554,7 +554,7 @@
       sourcesDialog.setAttribute('aria-labelledby', 'sources-dialog-title');
       sourcesDialog.innerHTML = '<button class="close" type="button" aria-label="Close">✕</button>' +
         '<h2 id="sources-dialog-title">Sources and notes</h2><div class="sources-body"></div>' +
-        '<p class="dialog-foot">Every source and definition is in <a href="#about">About the data</a>.</p>';
+        '<p class="dialog-foot">Every source is in <a href="#about">About the data</a>.</p>';
       sourcesDialog.querySelector('.close').addEventListener('click', () => sourcesDialog.close());
       sourcesDialog.querySelector('.dialog-foot a').addEventListener('click', (e) => {
         if (appendixIdx < 0) return;
