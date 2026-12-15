@@ -2,11 +2,11 @@
  *
  * Three layers, one question each, in plain dollars. A change of layer is a crossfade:
  *   copy  (step 0)  the price of one copy of Theo of Golden: one bar per format, the price at the bar's end
- *   loan  (step 1)  two panels per format row: loans per copy in a year as dots, and the average cost of one
- *                   loan on a shared dollar scale; print counts renewals, as SPL does, and one row stands for
- *                   both digital formats
+ *   loan  (step 1)  the average cost of one loan, print and digital, as two dots on one dollar scale;
+ *                   print counts renewals, as SPL does, and one dot stands for both digital formats
  *   share (step 2)  one 100% bar of 2023 digital book spending: high-demand titles (rust) and everything else
- * No axes: every bar carries its value, and each layer has its own zero-based scale (different units).
+ * Every mark carries its value, and each layer has its own zero-based scale (different units); only the
+ * loan layer draws its scale.
  * Rust (loan, share) and ochre (copy) are never on screen together: the incoming layer waits until
  * the outgoing one has reached opacity 0.
  * Reduced motion shows each step's end state.
@@ -79,7 +79,7 @@
     return bottom;
   }
 
-  /* ======================= bar rows (steps 0-1) ======================= */
+  /* ======================= bar rows (step 0) ======================= */
   /** A row label: a format's icon, swatch and name, or, for both digital formats together, both icons. */
   function rowLabel(ctx, g, row, y, size, cls) {
     if (row.f !== 'Digital') return L.formatLabel(g, row.f, row.f, { x: 0, y, size, cls });
@@ -161,82 +161,72 @@
     return buildRows(ctx, ctx.state.iCopy, 'copy', 'Price of one copy', [[theo.title, true], [' (June 2026)', false]], rows);
   }
 
-  /* ======================= layer 2: loans per copy, and the cost of one loan (step 1) ======================= */
+  /** The loan layer's two rows: cost per loan, loans per copy in a year (rounded), and the tooltip. */
+  function loanFacts(ctx) {
+    const C = ctx.data.cost, pc = C.per_checkout, l23 = C.loans_per_copy_2023;
+    const tipP = tipRows(`Print (${C.year})`, [['Cost per loan', usd2(pc.print_renewals)], ['Without renewals', usd2(pc.print_first)],
+      ['Loans per copy', d3.format('.1f')(l23.print)]], 'Counting renewals, as SPL does.');
+    const tipD = tipRows(`Digital (${C.year})`, [['Cost per loan', usd2(pc.digital)], ['Loans per license', d3.format('.1f')(l23.digital)]],
+      'SPL does not split digital spending by format, so the two formats share one cost.');
+    return {
+      C,
+      print: { f: 'Print', name: 'Print', cost: pc.print_renewals, tip: tipP,
+        note: `Lent about ${Math.round(l23.print)} times a year` },
+      digital: { f: 'Digital', name: 'Digital', cost: pc.digital, tip: tipD,
+        note: `Lent about ${Math.round(l23.digital)} times a year` },
+    };
+  }
+
+  /* ======================= layer 2: the cost of one loan (step 1) ======================= */
   /**
-   * Two panels, one row per format (print first, as on the price slide). Left: loans per copy in a year, one dot
-   * per loan, rounded to whole dots (the label gives the exact figure). Right: the average cost of one loan on a
-   * shared zero-based dollar scale. Print counts renewals, as SPL does: of the two print counts it is the one less
-   * favorable to digital (the other, first loans only, is in the tooltip, the table and the Sources note).
-   * Phones stack the two panels in each row.
+   * Both costs on one zero-based dollar scale: print's label block above the track, digital's below, each ending at
+   * its dot, so the small gap reads at a glance. Each block gives the format, the cost, and loans per copy in a year
+   * (rounded; the tooltip gives the exact figure). Print counts renewals, as SPL does: of the two print counts it is
+   * the one less favorable to digital (the other, first loans only, is in the tooltip, the table, and the Sources note).
    */
   function buildLoan(ctx) {
     const st = ctx.state, F = st.F, W = ctx.width, narrow = st.narrow, k = st.k, svg = st.svg;
-    const C = ctx.data.cost, pc = C.per_checkout;
-    const g = st.iLoan;
-    const l23 = C.loans_per_copy_2023;
-    // The title names the change of scope (the price slide was one title) and the one year every figure is from.
-    const headBottom = header(ctx, g, `All titles, on average (${C.year})`);
-    const loanHead = 'Loans per copy in a year', costHead = 'Cost per loan';
-    // Names in regular weight (the title is bold and the values carry the emphasis).
+    const g = st.iLoan, L2 = loanFacts(ctx);
+    const headBottom = header(ctx, g, `Cost per loan (${L2.C.year})`, [['All titles, on average', false]]);
     const nameCls = narrow ? 'cost-name' : 'cost-name cost-lg';
     const valCls = narrow ? 'label-strong' : 'label-lg';
-    const iconS = Math.round(narrow ? F.f * 1.15 : F.lg * 0.82);
-    // Secondary text (panel heads, loan counts, the dollar scale) at the large chart size, but for phones.
     const small = narrow ? 'muted' : 'muted cost-lg', fs = narrow ? F.f : F.lg;
-    const rows = [
-      { f: 'Print', name: 'Print', dots: Math.round(l23.print), loans: `about ${Math.round(l23.print)} loans`,
-        cost: pc.print_renewals,
-        tip: tipRows(`Print (${C.year})`, [['Loans per copy', d3.format('.1f')(l23.print)], ['Cost per loan', usd2(pc.print_renewals)],
-          ['Without renewals', usd2(pc.print_first)]], 'Counting renewals, as SPL does.') },
-      { f: 'Digital', name: 'Digital', dots: Math.round(l23.digital), loans: `about ${Math.round(l23.digital)} loans`,
-        cost: pc.digital,
-        tip: tipRows(`Digital (${C.year})`, [['Loans per license', d3.format('.1f')(l23.digital)], ['Cost per loan', usd2(pc.digital)]],
-          'SPL does not split digital spending by format, so the two formats share one cost.') },
-    ];
-    const maxDots = d3.max(rows, (r) => r.dots);
-    const panelGap = F.lg * 2.5;
-    const leftNeed = Math.max(maxDots * 56, d3.max(rows, (r) => L.measure(svg, r.loans, small)), L.measure(svg, loanHead, small));
-    const leftW = narrow ? W : Math.min(W * 0.45, leftNeed);
-    const s = Math.min(narrow ? 30 : 56, (leftW - 4) / maxDots);
-    const rad = s * 0.38;
-    const rx0 = narrow ? 0 : leftW + panelGap;
-    const labW = L.measure(svg, '$0.00', valCls) + 10;
-    const xc = d3.scaleLinear().domain([0, 1]).range([rx0, W - labW * 0.5]);
-
-    let y = headBottom + (narrow ? 18 : F.lg * 2 * k);
-    // Panel heads
-    const heads = g.append('g');
-    heads.append('text').attr('class', small).attr('x', 0).attr('y', y).text(loanHead);
-    if (!narrow) heads.append('text').attr('class', small).attr('x', rx0).attr('y', y).text(costHead);
-    y += fs * 1.2;
-    const rowGap = narrow ? F.f * 1.4 : F.lg * 1.4 * k;
-    rows.forEach((r) => {
-      const rg = g.append('g').attr('class', 'cost-row').attr('transform', `translate(0,${y})`).datum(r);
-      const yLabel = F.lg * 0.4 + iconS * 0.86;
-      rowLabel(ctx, rg, r, yLabel, iconS, nameCls);
-      const fill = ctx.color(r.f);
-      const dy = yLabel + F.f * 0.9 + rad + 2;
-      for (let i = 0; i < r.dots; i++) rg.append('circle').attr('cx', i * s + rad).attr('cy', dy).attr('r', rad).attr('fill', fill);
-      const loansY = dy + rad + fs * 1.45;
-      rg.append('text').attr('class', small).attr('x', 0).attr('y', loansY).text(r.loans);
-      // Cost panel: dots on the shared dollar scale, beside the loan dots (below them on phones, under its own head).
-      const cy = narrow ? loansY + F.f * 4.4 + rad : dy;
-      if (narrow) rg.append('text').attr('class', 'muted').attr('x', 0).attr('y', loansY + F.f * 1.7).text(costHead);
-      rg.append('line').attr('class', 'cost-track').attr('x1', xc(0)).attr('x2', xc(1)).attr('y1', cy).attr('y2', cy);
-      rg.append('circle').attr('cx', xc(r.cost)).attr('cy', cy).attr('r', rad * 0.75).attr('fill', fill);
-      rg.append('text').attr('class', valCls).attr('x', xc(r.cost)).attr('y', cy - rad * 0.75 - 8).attr('text-anchor', 'middle').text(usd2(r.cost));
-      const h = Math.max(dy + rad + fs * 1.8, cy + rad);
-      rg.append('rect').attr('class', 'hit').attr('x', 0).attr('y', 0).attr('width', W).attr('height', h).attr('fill', 'transparent');
+    const iconS = Math.round(narrow ? F.f * 1.15 : F.lg * 0.82);
+    const pad = L.measure(svg, '$1.00', small) / 2 + 2;
+    const x = d3.scaleLinear().domain([0, 1]).range([0, W - pad]);
+    const rad = narrow ? 9 : 14;
+    // Print's label block above the track, digital's below. In both, the value and the name sit valGap apart.
+    const valGap = fs * 1.4 + iconS * 0.9;
+    const blockH = 22 + valGap + fs * 1.3 + iconS;
+    const trackY = headBottom + (narrow ? 22 : F.lg * 2 * k) + blockH + rad;
+    g.append('line').attr('class', 'cost-track').attr('x1', x(0)).attr('x2', x(1)).attr('y1', trackY).attr('y2', trackY);
+    [L2.print, L2.digital].forEach((r, i) => {
+      const up = i === 0, cx = x(r.cost);
+      const rg = g.append('g').attr('class', 'cost-row').datum(r);
+      // Digital's block sits below the dollar scale's labels.
+      const drop = up ? 0 : fs * 1.8;
+      rg.append('line').attr('class', 'cost-track').attr('x1', cx).attr('x2', cx)
+        .attr('y1', trackY + (up ? -1 : 1) * (rad + 4)).attr('y2', trackY + (up ? -1 : 1) * (rad + 14 + drop));
+      rg.append('circle').attr('cx', cx).attr('cy', trackY).attr('r', rad).attr('fill', ctx.color(r.f));
+      // Both blocks end at their dot (digital's dot is near the right edge).
+      const vy = up ? trackY - rad - 22 : trackY + rad + 22 + F.lg + drop;
+      rg.append('text').attr('class', valCls).attr('x', cx).attr('y', vy).attr('text-anchor', 'end').text(usd2(r.cost));
+      const ny = up ? vy - valGap : vy + fs * 1.4;
+      const lab = rowLabel(ctx, rg, r, 0, iconS, nameCls);
+      const bw = lab.node().getBBox().width;
+      lab.attr('transform', `translate(${cx - bw},${up ? ny - fs * 1.3 : ny + iconS * 0.9})`);
+      rg.append('text').attr('class', small).attr('x', cx).attr('y', up ? ny : ny + iconS * 0.9 + fs * 1.4).attr('text-anchor', 'end').text(r.note);
+      const bb = rg.node().getBBox();
+      rg.append('rect').attr('class', 'hit').attr('x', bb.x).attr('y', bb.y).attr('width', bb.width).attr('height', bb.height).attr('fill', 'transparent');
       bindTip(rg, (d) => d.tip);
-      y += h + rowGap;
     });
-    // The cost scale under the right panel (under each row's track on phones, once at the bottom).
-    const axY = y - rowGap + F.f * 0.4;
-    const ax = g.append('g').attr('class', 'axis').attr('transform', `translate(0,${axY})`);
+    // The scale under the track.
+    const ax = g.append('g').attr('class', 'axis');
     [0, 0.25, 0.5, 0.75, 1].forEach((t) => {
-      ax.append('text').attr('class', narrow ? null : 'cost-lg').attr('x', xc(t)).attr('y', fs).attr('text-anchor', t === 0 ? 'start' : 'middle').text(t === 0 ? '$0' : usd2(t));
+      ax.append('text').attr('class', narrow ? null : 'cost-lg').attr('x', x(t)).attr('y', trackY + fs * 1.4)
+        .attr('text-anchor', t === 0 ? 'start' : 'middle').text(t === 0 ? '$0' : usd2(t));
     });
-    return axY + fs * 1.4;
+    return g.node().getBBox().y + g.node().getBBox().height + F.f * 0.5;
   }
 
   /* ======================= layer 3: where the digital money goes (step 2) ======================= */
@@ -378,7 +368,7 @@
       } else if (step === 1) {
         const pc = C.per_checkout;
         const l23 = C.loans_per_copy_2023;
-        ctx.describe(`All titles, ${C.year}. Loans per copy in a year: a print copy ${d3.format('.1f')(l23.print)}, counting ` +
+        ctx.describe(`Two dots on one dollar scale: the average cost of one loan, all titles, ${C.year}. Loans per copy in a year: a print copy ${d3.format('.1f')(l23.print)}, counting ` +
           `renewals, and a digital license ${d3.format('.1f')(l23.digital)}. Cost per loan: print ${usd2(pc.print_renewals)}, ` +
           `counting renewals; e-books and e-audiobooks together ${usd2(pc.digital)}.`);
         ctx.table({
