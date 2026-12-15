@@ -254,7 +254,6 @@
     const nameCls = narrow ? 'cost-name' : 'cost-name cost-lg';
     const subCls = narrow ? 'muted' : 'muted cost-lg';
     const fs = narrow ? F.f : F.lg;
-    const barH = narrow ? 72 : Math.round(F.lg * 4.6 * k);
     const gap = 4;
     const x = d3.scaleLinear().domain([0, 1]).range([0, W]);
     const segs = [
@@ -266,6 +265,10 @@
     ];
     const labTop = headBottom + (narrow ? 22 : F.lg * 2.2 * k);
     const barTop = labTop + fs * 1.2 + 10;
+    // On wide screens the bar grows until the layer is as tall as the tallest other layer (built first), so the
+    // slide is as full as its neighbors; capped so the bar stays a bar.
+    const fillH = Math.max(st.h.copy || 0, st.h.loan || 0) - barTop - fs * 1.8;
+    const barH = narrow ? 72 : Math.round(Math.min(F.lg * 8, Math.max(F.lg * 4.6 * k, fillH)));
     segs.forEach((s) => {
       const x0 = x(s.v0) + (s.v0 > 0 ? gap / 2 : 0);
       const x1 = x(s.v1) - (s.v1 < 1 ? gap / 2 : 0);
@@ -309,6 +312,7 @@
       st.narrow = ctx.width / Story.typeScale() < 600; // larger type narrows sooner
       st.k = st.narrow ? 0.7 : Math.max(0.85, Math.min(1.12, (ctx.height - 150) / 600));
       st.sq = {};
+      st.h = {};
       const mk = (cls) => svg.append('g').attr('class', 'cost-layer ' + cls).style('opacity', 0).style('visibility', 'hidden');
       st.gCopy = mk('cost-layer-copy');
       st.gLoan = mk('cost-layer-loan');
@@ -324,7 +328,7 @@
       const bottomPad = Math.max(st.narrow ? 4 : 36, reserve);
       const topMin = st.narrow ? 2 : 8;
       const builders = { copy: [st.iCopy, buildCopy], loan: [st.iLoan, buildLoan], share: [st.iShare, buildShare] };
-      const build = () => Object.keys(builders).map((key) => builders[key][1](ctx));
+      const build = () => Object.keys(builders).map((key) => (st.h[key] = builders[key][1](ctx)));
       let h = build();
       const room = ctx.height - bottomPad - topMin;
       if (st.narrow && h.some((v) => v > room)) {
