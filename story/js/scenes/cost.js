@@ -407,10 +407,11 @@
             { key: 'year', label: 'Year' },
             { key: 'money', label: 'Spent' },
             { key: 'share', label: 'Share of OverDrive spending', format: (v) => d3.format('.0%')(v) },
-            { key: 'quote', label: 'SPL’s words' },
           ],
           rows: r,
           csv: 'data/cost.csv',
+          // The quotes are prose, so they read below the table rather than in a column.
+          note: r.map((x) => `${x.year}: “${x.quote}.”`).join(' '),
         });
       }
     },

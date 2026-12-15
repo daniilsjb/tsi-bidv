@@ -418,6 +418,8 @@ main { position: relative; }
 .sources-dialog .sources-body p + p { margin-top: 0.7em; }
 .sources-dialog .sources-credit { color: var(--ink); font-weight: 600; font-variant-numeric: lining-nums; }
 .table-dialog .dialog-foot a { white-space: nowrap; }
+/* Wider than the other dialogs, so a row of the widest table (the levy's totals) fits on one line. */
+.table-dialog { max-width: min(92vw, 960px); }
 /* Set as the dashboard's book tables: a rule above and below, a thin one under the head, no row lines. */
 .data-table { border-collapse: collapse; width: 100%; font-size: 0.95rem; font-variant-numeric: lining-nums tabular-nums;
   border-top: 1.5px solid var(--rule-strong); border-bottom: 1.5px solid var(--rule-strong); }

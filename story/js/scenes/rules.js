@@ -533,16 +533,18 @@
             { key: 'library', label: 'Library' },
             { key: 'range', label: 'People per license' },
             { key: 'scope', label: 'Scope' },
-            { key: 'note', label: 'Note' },
           ],
           rows: D.peers.map((p) => ({ ...p, range: p.low === p.high ? String(p.low) : `${p.low}-${p.high}` })),
-          note: `SPL publishes no holds-per-license rule. At ${lo} to ${hi} people per license and ${D.theo.loan_days}-day loans, ` +
+          // The libraries' notes are prose, so they read below the table rather than in a column.
+          note: D.peers.map((p) => `${p.library}: ${p.note.charAt(0).toLowerCase()}${p.note.slice(1)}`).join(' ') +
+            ` SPL publishes no holds-per-license rule. At ${lo} to ${hi} people per license and ${D.theo.loan_days}-day loans, ` +
             `the last person in line waits about ${st.wait[0]}-${st.wait[1]} weeks.`,
         });
       } else if (step === 2) {
         const lic = D.licenses;
         ctx.table({
           title: 'Rule 3: the license decides who waits',
+          caption: 'E-audiobooks at The Seattle Public Library.',
           columns: [
             { key: 't', label: 'Title' },
             { key: 'm', label: 'License' },
@@ -550,10 +552,12 @@
             { key: 'c', label: 'Loans' },
           ],
           rows: [
-            { t: `${D.theo.title} (e-audiobook)`, m: `${D.theo.license_months}-month license, one reader at a time`,
-              w: `${reader} (${d3.timeFormat('%B %-d, %Y')(d3.timeParse('%Y-%m-%d')(D.theo.holds_date))})`, c: '' },
-            { t: 'Braiding Sweetgrass (e-audiobook)', m: lic.braiding_sweetgrass.model, w: '0', c: `${int(lic.braiding_sweetgrass.checkouts)} (${lic.braiding_sweetgrass.period})` },
+            { t: D.theo.title, m: 'One reader at a time', w: reader, c: '-' },
+            { t: 'Braiding Sweetgrass', m: 'Unlimited readers', w: '0', c: int(lic.braiding_sweetgrass.checkouts) },
           ],
+          note: `${D.theo.title}: a ${D.theo.license_months}-month license; people waiting on ` +
+            `${d3.timeFormat('%B %-d, %Y')(d3.timeParse('%Y-%m-%d')(D.theo.holds_date))}. Braiding Sweetgrass: an ` +
+            `${lic.braiding_sweetgrass.model} license; loans ${lic.braiding_sweetgrass.period}.`,
         });
       } else {
         ctx.table({

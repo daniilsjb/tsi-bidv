@@ -24,8 +24,6 @@
   // all (so every change is visible). Glide, then hold, in ms. With reduced motion the bar rests at even thirds.
   const SHARE = [0.18, 0.55], MOVE = 0.22, GLIDE = 1200, HOLD = 1800;
   const EVEN = [1 / 3, 2 / 3];
-  const SOURCES = { collections: 'spl_levy_factsheet_2026', vote: 'kc_elections_2026_08', budget: 'spl_summary_2025' };
-
   const million = (v) => '$' + d3.format('.1f')(v / 1e6) + ' million';
   const longDate = (iso) => d3.timeFormat('%B %-d, %Y')(d3.timeParse('%Y-%m-%d')(iso));
 
@@ -199,7 +197,6 @@
       setCuts(S, S.split.at);
 
       const lv = ctx.data.levy;
-      const src = (id) => (ctx.data.sources[id] ? ctx.data.sources[id].title : id);
       ctx.table({
         title: 'The problem: the levy money',
         caption: 'The levy money for collections, the vote, and the 2025 books-and-materials budget.',
@@ -209,9 +206,9 @@
           { key: 'source', label: 'Source' },
         ],
         rows: [
-          { item: `Levy money for collections, ${lv.years}`, value: million(lv.collections), source: src(SOURCES.collections) },
-          { item: `Levy vote, ${longDate(lv.vote_date)}`, value: ctx.fmt.pct(lv.vote_yes, 1) + ' yes', source: src(SOURCES.vote) },
-          { item: 'Books-and-materials budget, 2025', value: million(lv.materials_budget_2025) + ' a year', source: src(SOURCES.budget) },
+          { item: `Levy money for collections, ${lv.years}`, value: million(lv.collections), source: 'SPL, 2026 levy fact sheet' },
+          { item: `Levy vote, ${longDate(lv.vote_date)}`, value: ctx.fmt.pct(lv.vote_yes, 1) + ' yes', source: 'King County Elections' },
+          { item: 'Books-and-materials budget, 2025', value: million(lv.materials_budget_2025), source: 'SPL, 2025 financial summary' },
         ],
         csv: 'data/levy.csv',
       });

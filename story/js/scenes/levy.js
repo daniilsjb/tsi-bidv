@@ -855,20 +855,22 @@
       title: 'Extra digital need against the levy, 2027-2033 totals',
       caption: `Illustrative projection compared with 2025 spending: growth rates held constant from 2025, 2023 cost per checkout, ${PRICES}. A plus sign means money to spare; a minus sign, a gap.`,
       columns: [
-        { key: 's', label: 'Path' }, { key: 'basis', label: 'Growth' },
+        { key: 's', label: 'Path' },
         { key: 'ea', label: 'E-audiobooks', format: (v) => fmtM(v, 2) },
         { key: 'eb', label: 'E-books', format: (v) => fmtM(v, 2) },
         { key: 'total', label: 'Total need', format: (v) => fmtM(v, 2) },
         { key: 'sav', label: 'Print savings', format: (v) => fmtM(v, 2) },
-        { key: 'vsLevy', label: `Levy ${fmtM(P.digital)} minus need`, format: (v) => fmtSigned(v) },
-        { key: 'vsBoth', label: 'Levy + savings minus need', format: (v) => fmtSigned(v) },
+        { key: 'vsLevy', label: 'Levy − need', format: (v) => fmtSigned(v) },
+        { key: 'vsBoth', label: 'Levy + savings − need', format: (v) => fmtSigned(v) },
       ],
       rows: SCEN.map((s) => ({
-        s, basis: BASIS[s], ea: P.need[s]['E-audiobook'], eb: P.need[s]['E-book'], total: P.need[s].total,
+        s, ea: P.need[s]['E-audiobook'], eb: P.need[s]['E-book'], total: P.need[s].total,
         sav: P.savings[s], vsLevy: P.digital - P.need[s].total, vsBoth: P.digital + P.savings[s] - P.need[s].total,
       })),
       csv: 'data/scenarios_annual.csv',
-      note: `Levy digital money: ${fmtM(P.digital)} added for e-books and e-audiobooks over 2027-2033.`,
+      // Each path's growth is prose, so it reads below the table rather than in a column.
+      note: `Growth by path: Low, digital growth halved (an assumption); Central, ${BASIS.Central}; High, ${BASIS.High}. ` +
+        `Levy digital money: ${fmtM(P.digital)} added for e-books and e-audiobooks over 2027-2033.`,
     };
   }
 

@@ -861,10 +861,13 @@
         { key: 'loans', label: 'Loans' },
       ],
       rows: [
-        { title: T.title, license: `Standard: one reader only, ${T.license_months} months, ${fmt.usd(T.price['E-audiobook'])}`, waiting: `${fmt.int(T.holds['E-audiobook'])} (${d3.timeFormat('%B %-d, %Y')(new Date(T.holds_date + 'T12:00:00'))})`, loans: '-' },
-        { title: 'Braiding Sweetgrass', license: `${BS.model}: unlimited readers`, waiting: '0', loans: `${fmt.int(BS.checkouts)} (${BS.period}, renewals excluded)` },
+        { title: T.title, license: 'One reader at a time', waiting: fmt.int(T.holds['E-audiobook']), loans: '-' },
+        { title: 'Braiding Sweetgrass', license: 'Unlimited readers', waiting: '0', loans: fmt.int(BS.checkouts) },
       ],
-      note: 'Sources: SPL’s Shelf Talk blog (June 30, 2026, and December 23, 2025); SPL Q1 2026 Levy Report. SPL does not publish what these licenses cost.',
+      note: `${T.title}: a Standard license, ${T.license_months} months, ${fmt.usd(T.price['E-audiobook'])}; people waiting on ` +
+        `${d3.timeFormat('%B %-d, %Y')(new Date(T.holds_date + 'T12:00:00'))}. Braiding Sweetgrass: an ${BS.model} license; loans ` +
+        `${BS.period}, renewals excluded. Sources: SPL’s Shelf Talk blog (June 30, 2026, and December 23, 2025); SPL Q1 2026 Levy Report. ` +
+        'SPL does not publish what these licenses cost.',
     });
   }
 
