@@ -17,7 +17,7 @@
 /* 2.2: the book budget as one bar that splits into the three formats, the split cycling. Placed by decision.js. */
 #decision .dc-split { position: absolute; inset: 0; }
 #decision :is(.dc-split-title, .dc-bar, .dc-lab, .dc-cut) { position: absolute; will-change: transform, opacity; }
-#decision .dc-split-title { font: 400 1em/1.25 var(--serif); color: var(--ink); white-space: nowrap; }
+#decision .dc-split-title { font: 400 1.3em/1.25 var(--serif); color: var(--ink); white-space: nowrap; }
 #decision .dc-seg { position: absolute; top: 0; bottom: 0; border-radius: 4px; overflow: hidden;
   display: flex; align-items: center; justify-content: center; }
 /* Each share is unknown: a "?" in the page's color on the format's fill (large, so it holds on a washed-out projector). */
