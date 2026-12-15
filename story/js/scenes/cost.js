@@ -161,7 +161,7 @@
     return buildRows(ctx, ctx.state.iCopy, 'copy', 'Price of one copy', [[theo.title, true], [' (June 2026)', false]], rows);
   }
 
-  /** The loan layer's two rows: cost per loan, loans per copy in a year (rounded), and the tooltip. */
+  /** The loan layer's two rows: cost per loan and the tooltip. */
   function loanFacts(ctx) {
     const C = ctx.data.cost, pc = C.per_checkout, l23 = C.loans_per_copy_2023;
     const tipP = tipRows(`Print (${C.year})`, [['Cost per loan', usd2(pc.print_renewals)], ['Without renewals', usd2(pc.print_first)],
@@ -170,24 +170,23 @@
       'SPL does not split digital spending by format, so the two formats share one cost.');
     return {
       C,
-      print: { f: 'Print', name: 'Print', cost: pc.print_renewals, tip: tipP,
-        note: `Lent about ${Math.round(l23.print)} times a year` },
-      digital: { f: 'Digital', name: 'Digital', cost: pc.digital, tip: tipD,
-        note: `Lent about ${Math.round(l23.digital)} times a year` },
+      print: { f: 'Print', name: 'Print', cost: pc.print_renewals, tip: tipP },
+      digital: { f: 'Digital', name: 'Digital', cost: pc.digital, tip: tipD },
     };
   }
 
   /* ======================= layer 2: the cost of one loan (step 1) ======================= */
   /**
    * Both costs on one zero-based dollar scale: print's label block above the track, digital's below, each ending at
-   * its dot, so the small gap reads at a glance. Each block gives the format, the cost, and loans per copy in a year
-   * (rounded; the tooltip gives the exact figure). Print counts renewals, as SPL does: of the two print counts it is
+   * its dot, so the small gap reads at a glance. Each block gives the format and the cost
+   * (loans per copy in a year are in the tooltip). Print counts renewals, as SPL does: of the two print counts it is
    * the one less favorable to digital (the other, first loans only, is in the tooltip, the table, and the Sources note).
    */
   function buildLoan(ctx) {
     const st = ctx.state, F = st.F, W = ctx.width, narrow = st.narrow, k = st.k, svg = st.svg;
     const g = st.iLoan, L2 = loanFacts(ctx);
     const headBottom = header(ctx, g, `Cost per loan (${L2.C.year})`, [['All titles, on average', false]]);
+    // The prices are bold, the book types regular (as on the copy layer).
     const nameCls = narrow ? 'cost-name' : 'cost-name cost-lg';
     const valCls = narrow ? 'label-strong' : 'label-lg';
     const small = narrow ? 'muted' : 'muted cost-lg', fs = narrow ? F.f : F.lg;
@@ -195,27 +194,25 @@
     const pad = L.measure(svg, '$1.00', small) / 2 + 2;
     const x = d3.scaleLinear().domain([0, 1]).range([0, W - pad]);
     const rad = narrow ? 9 : 14;
-    // Print's label block above the track, digital's below. In both, the value and the name sit valGap apart.
-    const valGap = fs * 1.4 + iconS * 0.9;
-    const blockH = 22 + valGap + fs * 1.3 + iconS;
+    // Print's label block above the track, digital's below. In both, the name sits one line (valGap) from the value.
+    const valGap = fs * 1.35;
+    // Both connecting lines are equally long: digital's has to clear the dollar scale's labels, and print's matches it.
+    const drop = fs * 1.8;
+    const blockH = 22 + drop + valGap + iconS;
     const trackY = headBottom + (narrow ? 22 : F.lg * 2 * k) + blockH + rad;
     g.append('line').attr('class', 'cost-track').attr('x1', x(0)).attr('x2', x(1)).attr('y1', trackY).attr('y2', trackY);
     [L2.print, L2.digital].forEach((r, i) => {
       const up = i === 0, cx = x(r.cost);
       const rg = g.append('g').attr('class', 'cost-row').datum(r);
-      // Digital's block sits below the dollar scale's labels.
-      const drop = up ? 0 : fs * 1.8;
       rg.append('line').attr('class', 'cost-track').attr('x1', cx).attr('x2', cx)
         .attr('y1', trackY + (up ? -1 : 1) * (rad + 4)).attr('y2', trackY + (up ? -1 : 1) * (rad + 14 + drop));
       rg.append('circle').attr('cx', cx).attr('cy', trackY).attr('r', rad).attr('fill', ctx.color(r.f));
       // Both blocks end at their dot (digital's dot is near the right edge).
-      const vy = up ? trackY - rad - 22 : trackY + rad + 22 + F.lg + drop;
+      const vy = up ? trackY - rad - 22 - drop : trackY + rad + 22 + F.lg + drop;
       rg.append('text').attr('class', valCls).attr('x', cx).attr('y', vy).attr('text-anchor', 'end').text(usd2(r.cost));
-      const ny = up ? vy - valGap : vy + fs * 1.4;
       const lab = rowLabel(ctx, rg, r, 0, iconS, nameCls);
       const bw = lab.node().getBBox().width;
-      lab.attr('transform', `translate(${cx - bw},${up ? ny - fs * 1.3 : ny + iconS * 0.9})`);
-      rg.append('text').attr('class', small).attr('x', cx).attr('y', up ? ny : ny + iconS * 0.9 + fs * 1.4).attr('text-anchor', 'end').text(r.note);
+      lab.attr('transform', `translate(${cx - bw},${vy + (up ? -1 : 1) * valGap})`);
       const bb = rg.node().getBBox();
       rg.append('rect').attr('class', 'hit').attr('x', bb.x).attr('y', bb.y).attr('width', bb.width).attr('height', bb.height).attr('fill', 'transparent');
       bindTip(rg, (d) => d.tip);
