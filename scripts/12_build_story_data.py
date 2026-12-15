@@ -1211,7 +1211,7 @@ def page_claims(d: dict, pub: Published) -> list[tuple[str, str]]:
     claim("1.2 card", f"Altogether, this one book had {holds_total} holds, and {most} of them were for a digital copy.")
     claim("1.2 source", f"Holds at The Seattle Public Library on {held}, from SPL's Shelf Talk blog ({blog}).")
 
-    # The question
+    # The problem
     claim(
         "2.1 card",
         f"In {lv['vote_date']:%B}, voters renewed the library levy: {millions(lv['collections'])} for collections "

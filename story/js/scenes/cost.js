@@ -241,7 +241,7 @@
 
   /* ======================= layer 3: where the digital money goes (step 2) ======================= */
   /**
-   * One 100% bar for 2023 (the year of the loan slide), in the form of the question slide's budget bar: two rounded
+   * One 100% bar for 2023 (the year of the loan slide), in the form of the problem slide's budget bar: two rounded
    * segments with a gap, each share inside in the display serif, the names above, the amount below. High-demand titles in the digital
    * color, the rest faded. SPL's rounded wording stays as SPL wrote it ("almost $3 million"). No axis: the shares
    * are written on the bar. 2024 (worded differently by SPL) is in the card and the data table.

@@ -1,4 +1,4 @@
-/* decision.js - scene 2, "The question" (side layout, 2 steps).
+/* decision.js - scene 2, "The problem" (side layout, 2 steps).
  *
  * One point per step, the same in every mode and layout (presenter mode leads; reader mode adds only its prose under the
  * headline). The graphic makes its point alone, read top-down, since the room reads it before the caption.
@@ -206,7 +206,7 @@
       const lv = ctx.data.levy;
       const src = (id) => (ctx.data.sources[id] ? ctx.data.sources[id].title : id);
       ctx.table({
-        title: 'The question: the levy money',
+        title: 'The problem: the levy money',
         caption: 'The levy money for collections, its new money for e-books and e-audiobooks, the vote, and the 2025 books-and-materials budget.',
         columns: [
           { key: 'item', label: 'Item' },

@@ -16,7 +16,7 @@
 @media (max-width: 899px) and (orientation: portrait) {
   #readers .viz .rd-small { font-size: max(11px, calc(var(--chart-font) * 0.92)); } /* phones: 11px, room is tight */
 }
-/* Each share inside its segment, as the "?" sits in the question's bar (2.2): display serif in the page's color. */
+/* Each share inside its segment, as the "?" sits in the problem slide's bar (2.2): display serif in the page's color. */
 #readers .viz .rd-seg-num { font-family: var(--display); font-weight: 600; fill: var(--page); pointer-events: none;
   font-variant-numeric: lining-nums tabular-nums; }
 #readers .viz .rd-seg-num.is-faded { fill: var(--ink-2); }

@@ -1,4 +1,4 @@
-/* Scene-specific styles for the "decision" scene, "The question" (js/scenes/decision.js). The same in every mode and
+/* Scene-specific styles for the "decision" scene, "The problem" (js/scenes/decision.js). The same in every mode and
    layout: presenter mode leads, and reader mode adds only its prose under the headline. */
 
 #decision .dc-stage { position: absolute; inset: 0; font-family: var(--serif); color: var(--ink); }
