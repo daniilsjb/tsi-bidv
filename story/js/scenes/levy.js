@@ -14,9 +14,10 @@
  *   7.4  Low appears quietly; High grows past both lines to the edge of the fixed $0-25M scale, labeled
  *        "About $12M short, even with print savings" (High need - levy digital money - High's own print savings).
  *        "Covered if print savings move to digital" steps back to --muted (full opacity).
- *   7.5  Crossfade (new unit: per year) to annual columns 2027-2033: need (hatched rust) against the money
- *        available each year (ink step line), with a Central / High segmented control. Each path has its own
- *        y domain (Central $0-4M, High $0-7M); a toggle morphs the axis, gridlines, columns, and line together.
+ *   7.5  Crossfade (new unit: per year) to one column per year, 2027-2033: the money available minus the need, above the
+ *        zero line when money is left over (hatched neutral) and below it when it is short (hatched rust). Each run of
+ *        years carries a brace on its own side with the run's total, the slide's two emphasized figures. A Central /
+ *        High segmented control morphs the columns and the zero line together.
  *        Every visit to 7.5 from another step or scene opens on Central; a resize or theme redraw keeps the
  *        viewer's choice (ctx.keep.levyPath is the one state).
  *
@@ -47,7 +48,7 @@
   // 7.2-7.4 say what the bars measure once, in the title: no subtitle (the dashed line names the levy money)
   // and no axis caption (the ticks are dollars; the title gives the period, "extra" the basis; 2025 is in Sources).
   const TITLE_TOTALS = 'Extra digital spending needed over 2027-2033';
-  const TITLE_ANNUAL = 'Each year, 2027-2033';
+  const TITLE_ANNUAL = 'Digital money left over or short each year';
   const T = { out: 320, shrink: 520, lift: 400, collapse: 300, grow: 620, fade: 420, slide: 760, draw: 460 };
   const SW = 1.25; // outline of hatched (projected) marks, in their series color
   const IN = SW / 2; // inset that keeps the outline inside the mark's box
@@ -89,15 +90,15 @@
     const rr = Math.min(r, w, h / 2);
     return `M${x},${y}H${x + w - rr}A${rr},${rr} 0 0 1 ${x + w},${y + rr}V${y + h - rr}A${rr},${rr} 0 0 1 ${x + w - rr},${y + h}H${x}Z`;
   }
-  /** Column from a baseline, rounded top. */
+  /** Column from a baseline, rounded at its data end: up for h > 0, down for h < 0. */
   function vbar(x, base, w, h, r) {
-    h = Math.max(0, h);
-    const rr = Math.min(r, h, w / 2);
-    return `M${x},${base}V${base - h + rr}A${rr},${rr} 0 0 1 ${x + rr},${base - h}H${x + w - rr}A${rr},${rr} 0 0 1 ${x + w},${base - h + rr}V${base}Z`;
+    const rr = Math.min(r, Math.abs(h), w / 2), d = h < 0 ? -1 : 1, sweep = h < 0 ? 0 : 1;
+    return `M${x},${base}V${base - h + d * rr}A${rr},${rr} 0 0 ${sweep} ${x + rr},${base - h}H${x + w - rr}A${rr},${rr} 0 0 ${sweep} ${x + w},${base - h + d * rr}V${base}Z`;
   }
-  /** Curly brace under the span [xa, xb], its arms at y, its tip pointing down at the middle, 2 * arm tall. */
+  /** Curly brace under the span [xa, xb], its arms at y, its tip pointing down at the middle, 2 * arm tall.
+   *  A negative arm turns it over: a brace above the span, its tip pointing up. */
   function hbrace(xa, xb, y, arm) {
-    const mid = (xa + xb) / 2, q = Math.min(arm * 1.6, (xb - xa) / 4), yb = y + arm;
+    const mid = (xa + xb) / 2, q = Math.min(Math.abs(arm) * 1.6, (xb - xa) / 4), yb = y + arm;
     return `M${xa},${y}Q${xa},${yb} ${xa + q},${yb}H${mid - q}Q${mid},${yb} ${mid},${yb + arm}` +
       `Q${mid},${yb} ${mid + q},${yb}H${xb - q}Q${xb},${yb} ${xb},${y}`;
   }
@@ -126,7 +127,7 @@
 
   /** Icons + swatch + text runs on one baseline. Returns { g, w }.
    *  `outline` (a color) marks a hatched swatch: a small square with the same thin outline as the marks. */
-  function keyLabel(parent, { icons = [], swatch, outline, line, runs, size, x = 0, y = 0, anchor = 'start' }) {
+  function keyLabel(parent, { icons = [], swatch, outline, runs, size, x = 0, y = 0, anchor = 'start' }) {
     const g = parent.append('g').attr('class', 'lv-key');
     let cx = 0;
     icons.forEach((name) => { L.icon(g, name, { x: cx, y: -size * 0.84, size }); cx += size + 2; });
@@ -140,11 +141,6 @@
           .attr('rx', 1).attr('stroke', outline);
       } else r.attr('x', cx).attr('y', top).attr('width', s).attr('height', s).attr('rx', 2);
       cx += s + 7;
-    }
-    if (line) {
-      g.append('line').attr('x1', cx).attr('x2', cx + size * 1.1).attr('y1', -size * 0.34).attr('y2', -size * 0.34)
-        .attr('stroke', 'var(--ink)').attr('stroke-width', 2).attr('stroke-linecap', 'round');
-      cx += size * 1.1 + 7;
     }
     const t = g.append('text').attr('x', cx).attr('y', 0);
     runs.forEach((r) => t.append('tspan').attr('class', r.cls || null).text(r.t));
@@ -205,9 +201,6 @@
     P.xmax = Math.max(25e6, Math.ceil(P.need.High.total / 5e6) * 5e6);
     SCEN.forEach((s) => { P.annual[s] = sc.annual.filter((r) => r.scenario === s).sort((a, b) => a.year - b.year); });
     P.years = P.annual.Central.map((r) => r.year);
-    // Each path gets its own y domain, topped at the next whole $1M above its tallest column or step.
-    P.ymax = {};
-    PATHS.forEach((s) => { P.ymax[s] = Math.ceil(d3.max(P.annual[s].flatMap((r) => [r.need, r.available])) / 1e6) * 1e6; });
     return P;
   }
 
@@ -543,229 +536,149 @@
 
   /* ---------- layout + build: step 7.5 (annual columns) ---------- */
   function buildAnnual(ctx, S) {
-    const { svg, P, fs } = S;
+    const { svg, P } = S;
     const W = ctx.width, H = ctx.height;
-    const lh = Math.round(fs * 1.38);
-    const icon = Math.round(fs * 1.06);
-    const narrow = W / Story.typeScale() < 560; // larger type narrows sooner
-    const A = (S.ann = { lh });
+    const A = (S.ann = {});
     // The gate is CSS-only (levy.css: hidden at once while #levy is not [data-current]); d3 animates the layer.
     S.gate = svg.append('g').attr('class', 'lv-gate');
     const g = (S.gAnn = S.gate.append('g').attr('class', 'lv-annual'));
 
-    // Top band: the title, left of the segmented control (HTML, top right), then the legend below it.
-    const tr0 = S.tRow;
-    g.append('text').attr('class', 'chart-title lv-title').attr('x', 0).attr('y', tr0.base).text(tr0.text);
-    const legend = g.append('g').attr('class', 'lv-legend');
-    const it1 = keyLabel(legend, { icons: ['tablet', 'headphones'], swatch: fill(S, 'hatch', 'Digital'),
-      outline: ctx.color('Digital'), size: icon, runs: [{ t: 'Extra digital need that year (vs 2025)' }] });
-    const it2 = keyLabel(legend, { line: true, size: icon, runs: [{ t: 'Money available that year' }] });
-    const sub = `levy’s ${fmtM(P.digital)} ÷ 7 + that year’s print savings`;
-    const legTop = tr0.bottom + Math.round(lh * 0.35);
-    it1.g.attr('transform', `translate(0,${legTop + lh * 0.78})`);
-    it2.g.attr('transform', `translate(0,${legTop + lh * 1.78})`);
-    legend.append('text').attr('class', 'muted').attr('x', icon * 1.1 + 7).attr('y', legTop + lh * 2.72).text(sub);
-    const bandBottom = legTop + lh * 3;
+    // The title, left of the segmented control (HTML, top right), after the two digital formats' icons.
+    const tRow = S.tRow;
+    ['tablet', 'headphones'].forEach((name, i) => L.icon(g, name, { x: i * (S.fsL + 2), y: tRow.base - S.fsL * 0.84, size: S.fsL }));
+    tRow.lines.forEach((t, i) => g.append('text').attr('class', 'chart-title lv-title')
+      .attr('x', i ? 0 : titleIndent(S)).attr('y', tRow.base + i * S.fsL * 1.25).text(t));
 
-    A.zoneSpace = Math.round(lh * 2.9);
-    A.yAxisW = Math.ceil(L.measure(svg, fmtM(7e6, 0), 'axis') + 10);
-    A.plotTop = bandBottom + Math.round(lh * 0.6) + A.zoneSpace;
-    const yearsH = lh + 8;
-    const btnTop = S.btn.top; // keep the year labels clear of the "Data" button
-    A.plotBottom = Math.min(H - yearsH - 4, (S.btn.left < W ? btnTop : H) - yearsH - 2);
-    A.x = d3.scaleBand().domain(P.years).range([A.yAxisW, W]).paddingInner(0.32).paddingOuter(0.12);
-    A.colW = Math.min(A.x.bandwidth() * 0.58, narrow ? 26 : 34);
-    // The y domain belongs to the path on screen (drawYAxis); it starts on the stored path.
-    A.y = d3.scaleLinear().domain([0, P.ymax[ctx.keep.levyPath || 'Central']]).range([A.plotBottom, A.plotTop]);
+    A.x = d3.scaleBand().domain(P.years).range([0, W]).paddingInner(0.24).paddingOuter(0.04);
+    // Values and years take the large size where seven of them fit side by side, else (phones) the base size.
+    A.cls = L.measure(svg, '−$0.0M', 'label-lg') <= A.x.step() - 4 ? 'lv-lg' : null;
+    A.fs = A.cls ? S.fsL : S.fs;
+    A.top = tRow.bottom + Math.round(S.fsL * 0.5);
+    A.bottom = (S.btn.left < W ? Math.min(H, S.btn.top) : H) - Math.round(S.fsL * 0.5);
 
-    A.grid = g.append('g').attr('class', 'grid');
-    g.append('line').attr('class', 'lv-baseline').attr('x1', A.yAxisW).attr('x2', W).attr('y1', A.plotBottom).attr('y2', A.plotBottom);
-    const ax = g.append('g').attr('class', 'axis');
-    A.yLabels = ax.append('g');
-    ax.selectAll('text.xt').data(P.years).join('text').attr('class', 'xt')
-      .attr('x', (d) => A.x(d) + A.x.bandwidth() / 2).attr('y', A.plotBottom + 6 + lh * 0.78).attr('text-anchor', 'middle')
-      .text((d) => d);
-    drawYAxis(ctx, S, A.y.domain()[1], false, 0);
-
-    // Columns (hatched rust: digital need combined) with hover targets.
+    // Columns with full-height hover targets.
     A.cols = g.append('g').attr('class', 'lv-cols').selectAll('g').data(P.years).join('g').attr('class', 'lv-mark');
     A.cols.append('rect').attr('class', 'hit').attr('rx', 4)
-      .attr('x', (d) => A.x(d) - (A.x.step() - A.x.bandwidth()) / 2 + 2).attr('width', A.x.step() - 4);
-    A.cols.append('path').attr('class', 'lv-col lv-out').attr('fill', fill(S, 'hatch', 'Digital')).attr('stroke', ctx.color('Digital'))
-      .attr('d', (d) => colPath(A, d, 0)).style('stroke-width', '0px');
+      .attr('x', (d) => A.x(d) - (A.x.step() - A.x.bandwidth()) / 2 + 2).attr('width', A.x.step() - 4)
+      .attr('y', A.top).attr('height', Math.max(0, A.bottom - A.top));
+    A.cols.append('path').attr('class', 'lv-col lv-out');
     Story.bindTip(A.cols, (yr) => {
       const path = ctx.keep.levyPath || 'Central';
       const r = P.annual[path].find((q) => q.year === yr);
       return tip(`${yr} · ${path} path`, [
         ['Extra digital need', fmtM(r.need, 2)],
         ['Money available', fmtM(r.available, 2)],
-        [r.gap >= 0 ? 'Spare' : 'Short by', fmtM(Math.abs(r.gap), 2)],
+        [r.gap >= 0 ? 'Left over' : 'Short by', fmtM(Math.abs(r.gap), 2)],
         ['Running total since 2027', fmtSigned(r.cumulative)],
       ], `Available = levy ${fmtM(r.levy_digital, 2)} + print savings ${fmtM(r.print_savings, 2)}. ${ROUNDED}`);
     });
-
-    // Ink step line: money available each year.
-    A.line = g.append('path').attr('class', 'lv-step').attr('d', stepPath(A, P.annual[ctx.keep.levyPath || 'Central']));
-    A.zones = g.append('g').attr('class', 'lv-zones');
+    A.zero = g.append('line').attr('class', 'lv-zero').attr('x1', 0).attr('x2', W);
+    A.labels = g.append('g').attr('class', 'lv-labels').attr('pointer-events', 'none');
+    A.now = null; // the geometry on screen (see annualGeo), so a path toggle morphs from where the columns are
   }
-  const colX = (A, yr) => A.x(yr) + A.x.bandwidth() / 2 - A.colW / 2;
-  /** A column of height h px from the baseline, outline inset (see SW). */
-  const colPath = (A, yr, h) => vbar(colX(A, yr) + IN, A.plotBottom - IN, A.colW - SW, Math.max(0, h - SW), 4 - IN);
+  const titleIndent = (S) => 2 * (S.fsL + 2) + 6;
 
-  /** The 7.5 title row: "Each year, 2027-2033" left of the Growth path control ("Each year" where only that
-   *  fits beside it; below the control where neither does). Also sets the title baseline 7.2-7.4 share. */
+  /** The 7.5 title: beside the Growth path control where it fits, else below it, wrapped where it must.
+   *  Also sets the title baseline 7.2-7.4 share. */
   function titleRow(ctx, S) {
-    const W = ctx.width, fsL = S.fsL;
-    const room = W - S.ctl.w - 24;
-    const full = L.measure(S.svg, TITLE_ANNUAL, 'chart-title');
-    const short = L.measure(S.svg, 'Each year', 'chart-title');
-    const text = full <= room || short > room ? TITLE_ANNUAL : 'Each year';
-    const beside = (text === TITLE_ANNUAL ? full : short) <= room;
-    if (beside) {
-      const base = Math.round(Math.max(fsL * 0.92, S.ctl.mid + fsL * 0.36));
-      S.tRow = { text, beside, base, bottom: Math.max(S.ctl.h, base + Math.round(fsL * 0.3)) };
-      S.titleBase = base;
-    } else {
-      const base = Math.round(S.ctl.h + 8 + fsL * 0.92);
-      S.tRow = { text, beside, base, bottom: base + Math.round(fsL * 0.3) };
-      S.titleBase = Math.round(fsL * 0.92);
-    }
+    const fsL = S.fsL, indent = titleIndent(S);
+    const beside = indent + L.measure(S.svg, TITLE_ANNUAL, 'chart-title') <= ctx.width - S.ctl.w - 24;
+    const lines = beside ? [TITLE_ANNUAL] : wrapLines(S.svg, TITLE_ANNUAL, 'chart-title', ctx.width - indent);
+    const base = Math.round(beside ? Math.max(fsL * 0.92, S.ctl.mid + fsL * 0.36) : S.ctl.h + 8 + fsL * 0.92);
+    const bottom = base + Math.round(fsL * (0.3 + 1.25 * (lines.length - 1)));
+    S.tRow = { lines, base, bottom: beside ? Math.max(S.ctl.h, bottom) : bottom };
+    S.titleBase = beside ? base : Math.round(fsL * 0.92);
   }
 
-  /** Gridlines and $ labels for the y domain [0, ymax], keyed by value, so a path toggle morphs them. */
-  function drawYAxis(ctx, S, ymax, anim, delay) {
-    const A = S.ann, W = ctx.width;
-    const from = A.y.copy();
-    A.y.domain([0, ymax]);
-    const px = (A.plotBottom - A.plotTop) / (ymax / 1e6);
-    const ticks = d3.range(0, ymax + 1, px >= A.lh * 1.6 ? 1e6 : 2e6);
-    const lines = A.grid.selectAll('line').data(ticks, (d) => d);
-    const labels = A.yLabels.selectAll('text.yt').data(ticks, (d) => d);
-    // Ticks entering or leaving the domain move with the scale but stop at the top of the zone band, so they
-    // never sweep through the legend and title while they fade.
-    const top = A.plotTop - A.zoneSpace * 0.5;
-    const yOf = (sc) => (d) => Math.max(top, sc(d));
-    const ent = (sel, pos) => sel.style('opacity', anim ? 0 : 1).call(pos, from);
-    const posLine = (sel, sc) => sel.attr('y1', yOf(sc)).attr('y2', yOf(sc));
-    const posText = (sel, sc) => sel.attr('y', yOf(sc));
-    const lIn = lines.enter().append('line').attr('x1', A.yAxisW).attr('x2', W).call((s) => ent(s, posLine));
-    const tIn = labels.enter().append('text').attr('class', 'yt').attr('x', A.yAxisW - 8).attr('dy', '0.35em')
-      .attr('text-anchor', 'end').text((d) => (d === 0 ? '$0' : fmtM(d, 0))).call((s) => ent(s, posText));
-    if (anim) {
-      [[lines.exit(), posLine], [labels.exit(), posText]].forEach(([s, pos]) => {
-        s.transition().duration(T.grow).delay(delay).ease(d3.easeCubicInOut).style('opacity', 0).call(pos, A.y).remove();
-      });
-    } else { lines.exit().remove(); labels.exit().remove(); }
-    tr(lIn.merge(lines), anim, T.grow, delay).style('opacity', 1).call(posLine, A.y);
-    tr(tIn.merge(labels), anim, T.grow, delay).style('opacity', 1).call(posText, A.y);
-  }
-
-  function stepPath(A, rows) {
-    const half = (A.x.step() - A.x.bandwidth()) / 2;
-    const [r0, r1] = A.x.range();
-    const pts = rows.map((r) => [Math.max(r0 + 2, A.x(r.year) - half), A.y(r.available)]);
-    const last = rows[rows.length - 1];
-    pts.push([Math.min(r1 - 1, A.x(last.year) + A.x.bandwidth() + half), A.y(last.available)]);
-    return d3.line().curve(d3.curveStepAfter)(pts);
-  }
-
-  /** Group the years into covered / about even / short runs. */
-  function zonesOf(rows) {
-    const cls = (r) => (Math.abs(r.gap) <= 0.03 * r.available ? 'even' : r.gap > 0 ? 'covered' : 'short');
-    const zones = [];
+  /** Group the years into runs of money left over and money short, each with its total. */
+  function runsOf(rows) {
+    const runs = [];
     rows.forEach((r) => {
-      const c = cls(r);
-      const z = zones[zones.length - 1];
-      if (z && z.cls === c) z.rows.push(r); else zones.push({ cls: c, rows: [r] });
+      const short = r.gap < 0, last = runs[runs.length - 1];
+      if (last && last.short === short) last.rows.push(r); else runs.push({ short, rows: [r] });
     });
-    zones.forEach((z) => {
-      const first = z.rows[0].year, last = z.rows[z.rows.length - 1].year;
-      const sum = d3.sum(z.rows, (r) => r.gap);
-      if (z.cls === 'covered') { z.title = z.rows.length > 1 ? `Covered to ${last}` : `Covered in ${first}`; z.sub = `${fmtM(sum)} to spare`; }
-      else if (z.cls === 'even') { z.title = `About even in ${first}`; z.sub = null; }
-      else { z.title = `Short from ${first}`; z.sub = `${fmtM(-sum)} in all`; }
-    });
-    return zones;
+    runs.forEach((u) => { u.total = `${fmtM(Math.abs(d3.sum(u.rows, (r) => r.gap)))} ${u.short ? 'short' : 'left over'}`; });
+    return runs;
   }
 
-  function drawZones(ctx, S, rows, anim, delay) {
-    const { svg } = S;
+  /** Where the zero line and the column ends go: the columns fill the height that the labels on each side leave. */
+  function annualGeo(S, rows, runs) {
     const A = S.ann;
-    const lh = A.lh;
-    const old = A.zones.selectAll('g.lv-zone');
-    if (anim) old.transition().duration(T.out * 0.7).style('opacity', 0).remove(); else old.remove();
-    const zones = zonesOf(rows);
-    const half = (A.x.step() - A.x.bandwidth()) / 2;
-    const placed = [];
-    zones.forEach((z) => {
-      const x0 = A.x(z.rows[0].year) - half + 6;
-      const x1 = A.x(z.rows[z.rows.length - 1].year) + A.x.bandwidth() + half - 6;
-      const tw = Math.max(L.measure(svg, z.title, 'label-strong'), z.sub ? L.measure(svg, z.sub, '') : 0);
-      const cx = clamp((x0 + x1) / 2, A.yAxisW + tw / 2, ctx.width - tw / 2);
-      const lines = z.sub ? 2 : 1;
-      // Clear every column and step the label's width spans.
-      const span = rows.filter((r) => {
-        const a = A.x(r.year) - half, b = A.x(r.year) + A.x.bandwidth() + half;
-        return b > Math.min(x0, cx - tw / 2) && a < Math.max(x1, cx + tw / 2);
-      });
-      // The step line rises at the zone's edges, 6px from the bracket's ends, so the neighbors' money level
-      // counts too (otherwise a bracket can run into the next year's step).
-      const i0 = rows.indexOf(z.rows[0]), i1 = rows.indexOf(z.rows[z.rows.length - 1]);
-      const edge = [rows[i0 - 1], rows[i1 + 1]].filter(Boolean).map((r) => r.available);
-      let base = A.y(Math.max(d3.max(span, (r) => Math.max(r.need, r.available)), ...edge)) - Math.round(lh * 0.8);
-      let box = { l: cx - tw / 2 - 6, r: cx + tw / 2 + 6, t: base - 6 - lines * lh, b: base };
-      placed.forEach((p) => {
-        if (box.l < p.r && box.r > p.l && box.t < p.b && box.b > p.t) {
-          const dy = box.b - p.t + 4;
-          base -= dy; box = { ...box, t: box.t - dy, b: box.b - dy };
-        }
-      });
-      placed.push(box);
-      const zg = A.zones.append('g').attr('class', 'lv-zone lv-zone-' + z.cls).style('opacity', 0);
-      zg.append('path').attr('class', 'lv-bracket').attr('d', `M${x0},${base + 5}V${base}H${x1}V${base + 5}`);
-      const t1 = base - 6 - (lines - 1) * lh;
-      zg.append('text').attr('class', 'label-strong halo').attr('x', cx).attr('y', t1).attr('text-anchor', 'middle').text(z.title);
-      if (z.sub) zg.append('text').attr('class', 'halo').attr('x', cx).attr('y', t1 + lh).attr('text-anchor', 'middle').text(z.sub);
-      tr(zg, anim, T.fade, delay).style('opacity', 1);
-    });
-    return zones;
+    const braced = (short) => runs.some((u) => u.short === short && u.rows.length > 1);
+    const room = (short) => A.fs * 1.5 + (braced(short) ? A.fs * 0.8 + S.fsL * 1.3 : 0);
+    const hi = Math.max(0, d3.max(rows, (r) => r.gap)), lo = Math.min(0, d3.min(rows, (r) => r.gap));
+    const y = d3.scaleLinear().domain([lo, hi]).range([A.bottom - room(true), A.top + room(false)]);
+    return { zero: y(0), h: rows.map((r) => y(0) - y(r.gap)) };
   }
 
-  /** Draw the annual view for a path: morph the y axis, columns, and step line together (one duration, no
-   *  stagger, so relative heights are right in every frame), then rebuild the zone labels. `grow` starts the
-   *  columns from 0 (a fresh crossfade in), with the axis placed at once. */
+  function placeColumns(ctx, S, geo) {
+    const A = S.ann;
+    A.now = geo;
+    A.zero.attr('y1', geo.zero).attr('y2', geo.zero);
+    A.cols.select('path.lv-col').each(function (yr, i) {
+      const h = geo.h[i], d = h < 0 ? -1 : 1;
+      // The outline is inset (see SW); a collapsed column has none, or it would paint a hairline on the zero line.
+      d3.select(this).attr('d', vbar(A.x(yr) + IN, geo.zero - d * IN, A.x.bandwidth() - SW, d * Math.max(0, Math.abs(h) - SW), 4 - IN))
+        .attr('fill', fill(S, 'hatch', h < 0 ? 'Digital' : '--muted')).attr('stroke', h < 0 ? ctx.color('Digital') : 'var(--muted)')
+        .style('stroke-width', Math.abs(h) < 0.5 ? '0px' : SW + 'px');
+    });
+  }
+
+  /** Each column's value at its end and its year across the zero line from it; each run's total on a brace beyond
+   *  the values, on the run's own side. */
+  function drawLabels(ctx, S, rows, runs, geo, anim, delay) {
+    const A = S.ann;
+    A.labels.interrupt().selectAll('*').remove();
+    const put = (x, y, t, cls, anchor = 'middle') => A.labels.append('text').attr('class', cls)
+      .attr('x', x).attr('y', y).attr('text-anchor', anchor).text(t);
+    const asc = A.fs * 0.72; // the figures' height
+    const gap = A.fs * 0.4;
+    rows.forEach((r, i) => {
+      const cx = A.x(r.year) + A.x.bandwidth() / 2, end = geo.zero - geo.h[i], short = r.gap < 0;
+      put(cx, short ? geo.zero - gap : geo.zero + gap + asc, r.year, A.cls);
+      const run = runs.find((u) => u.rows.includes(r));
+      const y = short ? end + gap + asc : end - gap;
+      if (run.rows.length > 1) { put(cx, y, (short ? '−' : '') + fmtM(Math.abs(r.gap)), A.cls); return; }
+      // A run of one year needs no brace: its total is the column's value.
+      const half = L.measure(S.svg, run.total, 'label-lg') / 2;
+      put(clamp(cx, half, ctx.width - half), y, run.total, 'label-lg');
+    });
+    runs.filter((u) => u.rows.length > 1).forEach((u) => {
+      const ends = u.rows.map((r) => geo.zero - geo.h[rows.indexOf(r)]);
+      const xa = A.x(u.rows[0].year), xb = A.x(u.rows[u.rows.length - 1].year) + A.x.bandwidth();
+      const d = u.short ? 1 : -1, arm = A.fs * 0.3;
+      const y = (u.short ? d3.max(ends) : d3.min(ends)) + d * (gap + asc + A.fs * 0.35);
+      A.labels.append('path').attr('class', 'lv-brace').attr('d', hbrace(xa, xb, y, d * arm));
+      const tipY = y + d * 2 * arm, half = L.measure(S.svg, u.total, 'label-lg') / 2;
+      put(clamp((xa + xb) / 2, half, ctx.width - half), u.short ? tipY + S.fsL * 0.95 : tipY - S.fsL * 0.3, u.total, 'label-lg');
+    });
+    A.labels.style('opacity', anim ? 0 : 1);
+    tr(A.labels, anim, T.fade, delay).style('opacity', 1);
+  }
+
+  /** Draw the annual view for a path: the columns and the zero line morph together, then the labels come in at
+   *  their new places. `grow` starts the columns from the zero line (a fresh crossfade in). */
   function drawAnnual(ctx, S, path, anim, delay, grow) {
     const A = S.ann;
-    const rows = S.P.annual[path];
-    const by = new Map(rows.map((r) => [r.year, r]));
-    drawYAxis(ctx, S, S.P.ymax[path], anim && !grow, delay);
-    // A collapsed column has no outline (it would paint a hairline on the baseline); it grows with the column.
-    if (grow) A.cols.select('path.lv-col').attr('d', (yr) => colPath(A, yr, 0)).style('stroke-width', '0px');
-    A.cols.each(function (yr) {
-      const r = by.get(yr);
-      const top = A.y(Math.max(r.need, r.available));
-      d3.select(this).select('rect.hit').attr('y', top - 8).attr('height', A.plotBottom - top + 8);
-      tr(d3.select(this).select('path.lv-col'), anim, T.grow, delay).attr('d', colPath(A, yr, A.plotBottom - A.y(r.need)))
-        .style('stroke-width', SW + 'px');
-    });
-    tr(A.line, anim, T.grow, delay).attr('d', stepPath(A, rows));
-    const zones = drawZones(ctx, S, rows, anim, delay + (anim ? T.grow * 0.7 : 0));
-    S.zones = zones;
-    return zones;
+    const rows = S.P.annual[path], runs = runsOf(rows);
+    const to = annualGeo(S, rows, runs);
+    if (anim) {
+      if (grow || !A.now) placeColumns(ctx, S, { zero: to.zero, h: rows.map(() => 0) });
+      const mix = d3.interpolate(A.now, to);
+      // d3 reuses the interpolated object, so each frame keeps its own copy.
+      S.gAnn.select('.lv-cols').transition('morph').duration(T.grow).delay(delay).ease(d3.easeCubicInOut)
+        .tween('columns', () => (t) => { const m = mix(t); placeColumns(ctx, S, { zero: m.zero, h: m.h.slice() }); });
+    } else placeColumns(ctx, S, to);
+    drawLabels(ctx, S, rows, runs, to, anim, delay + T.grow * 0.8);
   }
 
   function describeAnnual(ctx, S, path) {
-    const zones = S.zones || zonesOf(S.P.annual[path]);
-    const parts = zones.map((z) => {
-      const ys = z.rows.map((r) => r.year);
-      const span = ys.length > 1 ? `${ys[0]}-${ys[ys.length - 1]}` : `${ys[0]}`;
-      if (z.cls === 'covered') return `covered ${span} (${z.sub})`;
-      if (z.cls === 'even') return `about even in ${span}`;
-      return `short ${span} (${z.sub})`;
+    const parts = runsOf(S.P.annual[path]).map((u) => {
+      const a = u.rows[0].year, b = u.rows[u.rows.length - 1].year;
+      return `${a === b ? a : `${a}-${b}`}: ${u.total} (${u.rows.map((r) => `${r.year} ${fmtM(Math.abs(r.gap))}`).join(', ')})`;
     });
-    if (parts.length) parts[0] = parts[0][0].toUpperCase() + parts[0].slice(1);
     const end = S.P.annual[path][S.P.annual[path].length - 1].cumulative;
-    ctx.describe(`Annual columns, 2027-2033, ${path} path, on a $0 to ${fmtM(S.P.ymax[path], 0)} scale: extra digital need each year, compared with 2025, against the money available that year (an ink step line: the levy’s ${fmtM(S.P.digital)} over seven years plus that year’s print savings). ${parts.join('; ')}. If every surplus is banked, the running total by 2033 is ${fmtSigned(end, 1)}.`);
+    ctx.describe(`${TITLE_ANNUAL}, ${path} path: one column per year, 2027-2033, above the zero line for money left over and below it for money short, once the extra digital need, compared with 2025, is paid from the levy’s ${fmtM(S.P.digital)}, spread evenly over seven years, plus that year’s print savings. ${parts.join('; ')}. If every surplus is saved, the running total by 2033 is ${fmtSigned(end, 1)}.`);
   }
 
   /* ---------- the Central / High control ---------- */
@@ -789,7 +702,7 @@
         if ((ctx.keep.levyPath || 'Central') === p) return;
         ctx.keep.levyPath = p;
         syncControls(S, p);
-        S.svg.selectAll('.lv-annual *').interrupt();
+        S.svg.selectAll('.lv-annual *').interrupt().interrupt('morph');
         drawAnnual(ctx, S, p, !ctx.reduced, 0, false);
         describeAnnual(ctx, S, p);
       });
@@ -924,7 +837,7 @@
           const St = ctx.state;
           if (!St.ctlButtons || ctx.step !== 4) return; // another step: render() resets it on the way back
           syncControls(St, 'Central');
-          St.svg.selectAll('.lv-annual *').interrupt();
+          St.svg.selectAll('.lv-annual *').interrupt().interrupt('morph');
           drawAnnual(ctx, St, 'Central', false, 0, false);
           describeAnnual(ctx, St, 'Central');
         });
@@ -934,7 +847,7 @@
     render(ctx, step, prev) {
       const S = ctx.state, P = S.P, lay = S.lay;
       const anim = prev !== -1 && prev !== step && !ctx.reduced;
-      S.svg.selectAll('*').interrupt();
+      S.svg.selectAll('*').interrupt().interrupt('morph');
       const C = S.rows.Central, Lo = S.rows.Low, Hi = S.rows.High;
 
       // Which layers are on screen now, from the DOM (a transition may have been cut short): the 7.1 segment

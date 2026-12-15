@@ -4,9 +4,11 @@
 /* Reference lines: dashed ink (the one place dashes are used: thresholds, not grids). */
 #levy .viz .lv-ref { stroke: var(--ink); stroke-width: 1.6px; stroke-dasharray: 6 5; fill: none; }
 #levy .viz .lv-baseline { stroke: var(--axis); stroke-width: 1px; shape-rendering: crispEdges; }
-#levy .viz .lv-bracket { stroke: var(--ink-2); stroke-width: 1.3px; fill: none; stroke-linejoin: round; }
 #levy .viz .lv-brace { stroke: var(--ink-2); stroke-width: 1.6px; fill: none; stroke-linecap: round; stroke-linejoin: round; }
-#levy .viz .lv-step { stroke: var(--ink); stroke-width: 2.25px; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+/* 7.5: the zero line between money left over and money short, and the values and years in the large size. */
+#levy .viz .lv-zero { stroke: var(--ink); stroke-width: 2px; }
+#levy .viz .lv-labels text { fill: var(--ink); }
+#levy .viz .lv-lg { font-size: var(--chart-font-lg); }
 
 /* Hatched (projected) marks and their legend squares: a thin outline in the series color (set in levy.js),
    inset by half its width so the marks keep their size and their 2px gaps. */
@@ -46,13 +48,11 @@
   #levy .lv-controls .seg button { min-height: 32px; padding: 0.3em 0.9em; }
 }
 
-/* Scene boundary with rules (8.1 opens on the e-book ochre): only the rust marks of 7.5 (the columns and
-   their legend swatch) are gated on the engine's data-current. They vanish at once when levy stops being the
+/* Scene boundary with rules (8.1 opens on the e-book ochre): only the columns of 7.5 are gated on the engine's data-current. They vanish at once when levy stops being the
    current section and come back after a short delay when it is current again, so rust and ochre never share
-   the screen, while the rest of the 7.5 chart (title, axis, step line, brackets, control) stays with its card.
-   d3 animates the enclosing layers, never these two elements' opacity, so CSS and d3 never fight. */
-#levy .viz .lv-annual .lv-cols, #levy .viz .lv-annual .lv-legend .lv-out { transition: opacity 0.2s ease 0.3s; }
-#levy:not([data-current]) .viz .lv-annual .lv-cols,
-#levy:not([data-current]) .viz .lv-annual .lv-legend .lv-out { opacity: 0; transition: none; }
-:root[data-motion="off"] #levy .viz .lv-annual .lv-cols, :root[data-motion="off"] #levy .viz .lv-annual .lv-legend .lv-out { transition: none; }
-@media (prefers-reduced-motion: reduce) { #levy .viz .lv-annual .lv-cols, #levy .viz .lv-annual .lv-legend .lv-out { transition: none; } }
+   the screen, while the rest of the 7.5 chart (title, zero line, labels, control) stays with its card.
+   d3 animates the enclosing layers, never that element's opacity, so CSS and d3 never fight. */
+#levy .viz .lv-annual .lv-cols { transition: opacity 0.2s ease 0.3s; }
+#levy:not([data-current]) .viz .lv-annual .lv-cols { opacity: 0; transition: none; }
+:root[data-motion="off"] #levy .viz .lv-annual .lv-cols { transition: none; }
+@media (prefers-reduced-motion: reduce) { #levy .viz .lv-annual .lv-cols { transition: none; } }
