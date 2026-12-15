@@ -4,7 +4,7 @@
 #decision .dc-stage { position: absolute; inset: 0; font-family: var(--serif); color: var(--ink); }
 #decision .dc-stage p { margin: 0; }
 
-/* 2.1: one large number, read top-down as a sentence; the words around it quiet, the formats in full ink.
+/* 2.1: one large number, read top-down as a sentence; the words around it quiet.
    Positioned and scaled by transform (decision.js). */
 #decision .dc-big { position: absolute; left: 0; top: 0; transform-origin: 0 0; text-align: center; will-change: transform, opacity; }
 #decision .dc-big-value { font: 500 calc(var(--chart-font-xl) * 2.5)/1 var(--display); letter-spacing: -0.01em;
@@ -12,7 +12,6 @@
 #decision :is(.dc-big-lead, .dc-big-for) { font: 400 calc(var(--chart-font-lg) * 1.5)/1.3 var(--serif); color: var(--ink-2); white-space: nowrap; }
 #decision .dc-big-lead { margin-bottom: 0.5em; }
 #decision .dc-big-for { margin-top: 0.55em; }
-#decision .dc-big-for .dc-fmt { color: var(--ink); }
 
 /* 2.2: the book budget as one bar that splits into the three formats, the split cycling. Placed by decision.js. */
 #decision .dc-split { position: absolute; inset: 0; }
@@ -43,3 +42,4 @@
 @media (forced-colors: active) {
   #decision :is(.dc-fmt-sw, .dc-seg, .dc-whole) { forced-color-adjust: none; }
 }
+

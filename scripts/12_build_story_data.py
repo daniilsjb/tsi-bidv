@@ -1212,21 +1212,20 @@ def page_claims(d: dict, pub: Published) -> list[tuple[str, str]]:
     claim("1.2 source", f"Holds at The Seattle Public Library on {held}, from SPL's Shelf Talk blog ({blog}).")
 
     # The problem
-    claim(
-        "2.1 card",
-        f"In {lv['vote_date']:%B}, voters renewed the library levy: {millions(lv['collections'])} for collections "
-        f"through {LEVY_YEARS[-1]}.",
-    )
     three_in_four = true_or(round(lv["vote_yes"] * 4) == 3, "three in four voters", "voters")
+    claim("2.1 card", f"In {lv['vote_date']:%B}, {three_in_four} renewed the library levy.")
     claim(
         "2.1 card",
-        f"The levy is the {word(len(LEVY_YEARS))}-year measure that pays for part of the library, and {three_in_four} "
-        f"({lv['vote_yes']:.0%}) said yes.",
+        f"The levy is the {word(len(LEVY_YEARS))}-year measure that pays for part of the library, and "
+        f"{lv['vote_yes']:.0%} of voters said yes.",
     )
+    continued = lv["collections"] - sum(lv["added"].values())
+    most = true_or(continued > lv["collections"] / 2, "Most", f"only {millions(continued)} of collections money continues")
+    claim("2.1 card", f"{most} of its money for collections keeps paying for what the expiring 2019 levy paid for.")
     claim(
         "2.1 card",
-        f"The new money for e-books and e-audiobooks is about {millions(lv['digital_year'])} a year, next to a "
-        f"books-and-materials budget of {millions(lv['materials_budget_2025'])}.",
+        f"In 2025, levy money paid for about {lv['levies_share']:.0%} of the books-and-materials budget of "
+        f"{millions(lv['materials_budget_2025'])}.",
     )
     claim("2.1 source", f"King County Elections, certified {long_date(lv['kc_date'], '%b')}")
 

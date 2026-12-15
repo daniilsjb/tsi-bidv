@@ -2,9 +2,9 @@
  *
  * One point per step, the same in every mode and layout (presenter mode leads; reader mode adds only its prose under the
  * headline). The graphic makes its point alone, read top-down, since the room reads it before the caption.
- *   2.1  one number, read as a sentence: "The book budget gets an extra / $9.4 million / for [tablet] e-books and
- *        [headphones] e-audiobooks", each format with its icon and swatch. It is the number Part 4 comes back to;
- *        the headline carries the $69.4 million and the years, and the presenter says the vote and the budget.
+ *   2.1  one number, read as a sentence: "From 2027 to 2033, the levy pays / $69.4 million / for the library's
+ *        collections". No format: the levy funds them all, and 2.2 asks how to split them. The headline carries
+ *        the vote; the presenter says the budget.
  *   2.2  the number leaves and one bar arrives under its title, "The book budget, 2027-2033" (the levy's years),
  *        split into [book] print, [tablet] e-books, and [headphones] e-audiobooks, each share a "?". No data: the cuts keep moving to a new random split every few seconds, as
  *        long as the step is on screen. The headline asks the question; the four parts it depends on are the next
@@ -28,8 +28,6 @@
 
   const million = (v) => '$' + d3.format('.1f')(v / 1e6) + ' million';
   const longDate = (iso) => d3.timeFormat('%B %-d, %Y')(d3.timeParse('%Y-%m-%d')(iso));
-  /** The levy's new money for e-books and e-audiobooks. */
-  const newDigital = (lv) => (lv.added.find((a) => /e-books/i.test(a.item)) || {}).usd;
 
   /** Apply transform/opacity to an element, animated (dur > 0) or at once. */
   function setState(el, st, dur, delay) {
@@ -63,15 +61,12 @@
 
   /* ---------- 2.1: the one number, read as a sentence ---------- */
   function buildNumber(ctx, stage) {
+    const lv = ctx.data.levy;
+    const [y0, y1] = lv.years.split(/[-–—]/);
     const big = stage.append('div').attr('class', 'dc-big');
-    // Generic, not "the levy": the room reads this before the headline, which says where the money comes from.
-    big.append('div').attr('class', 'dc-big-lead').text('The book budget gets an extra');
-    big.append('div').attr('class', 'dc-big-value').text(million(newDigital(ctx.data.levy)));
-    const forRow = big.append('div').attr('class', 'dc-big-for');
-    forRow.append('span').text('for ');
-    fmtMark(ctx, forRow.append('span').attr('class', 'dc-fmt'), 'E-book', 'e-books');
-    forRow.append('span').text(' and ');
-    fmtMark(ctx, forRow.append('span').attr('class', 'dc-fmt'), 'E-audiobook', 'e-audiobooks');
+    big.append('div').attr('class', 'dc-big-lead').text(`From ${y0} to ${y1}, the levy pays`);
+    big.append('div').attr('class', 'dc-big-value').text(million(lv.collections));
+    big.append('div').attr('class', 'dc-big-for').text('for the library’s collections');
     return big.node();
   }
 
@@ -207,7 +202,7 @@
       const src = (id) => (ctx.data.sources[id] ? ctx.data.sources[id].title : id);
       ctx.table({
         title: 'The problem: the levy money',
-        caption: 'The levy money for collections, its new money for e-books and e-audiobooks, the vote, and the 2025 books-and-materials budget.',
+        caption: 'The levy money for collections, the vote, and the 2025 books-and-materials budget.',
         columns: [
           { key: 'item', label: 'Item' },
           { key: 'value', label: 'Value' },
@@ -215,7 +210,6 @@
         ],
         rows: [
           { item: `Levy money for collections, ${lv.years}`, value: million(lv.collections), source: src(SOURCES.collections) },
-          { item: `New levy money for e-books and e-audiobooks, ${lv.years}`, value: million(newDigital(lv)), source: src(SOURCES.collections) },
           { item: `Levy vote, ${longDate(lv.vote_date)}`, value: ctx.fmt.pct(lv.vote_yes, 1) + ' yes', source: src(SOURCES.vote) },
           { item: 'Books-and-materials budget, 2025', value: million(lv.materials_budget_2025) + ' a year', source: src(SOURCES.budget) },
         ],
@@ -255,7 +249,7 @@
 
       ctx.describe(asked
         ? `One bar for the book budget, ${ctx.data.levy.years}, split into print, e-books, and e-audiobooks, with a question mark for each share. The cuts between them keep moving to new splits.`
-        : `The book budget gets an extra ${million(newDigital(ctx.data.levy))} for e-books and e-audiobooks.`);
+        : `From ${ctx.data.levy.years}, the levy pays ${million(ctx.data.levy.collections)} for the library’s collections.`);
     },
   });
 })();
