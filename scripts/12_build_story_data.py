@@ -1209,21 +1209,20 @@ def page_claims(d: dict, pub: Published) -> list[tuple[str, str]]:
     holds_total = f"{theo['total']:,}"
     most = true_or(theo["digital_share"] > 0.5, "most", f"digital share {share} is not most")
     claim("1.2 card", f"Altogether, this one book had {holds_total} holds, and {most} of them were for a digital copy.")
+    claim("1.1 card", f"So {holds['E-audiobook'] - 1:,} people will get to hear this book before you do.")
     claim("1.2 source", f"Holds at The Seattle Public Library on {held}, from SPL's Shelf Talk blog ({blog}).")
 
     # The problem
     three_in_four = true_or(round(lv["vote_yes"] * 4) == 3, "three in four voters", "voters")
     claim("2.1 card", f"In {lv['vote_date']:%B}, {three_in_four} renewed the library levy.")
+    levy_half = true_or(lv["levies_share"] > 0.5, "more than half", f"{lv['levies_share']:.0%}")
     claim(
         "2.1 card",
-        f"The levy is the {word(len(LEVY_YEARS))}-year measure that pays for part of the library, and "
-        f"{lv['vote_yes']:.0%} of voters said yes.",
+        f"The levy is the {word(len(LEVY_YEARS))}-year measure that pays for part of the library, including "
+        f"{levy_half} of its budget for books and materials.",
     )
-    continued = lv["collections"] - sum(lv["added"].values())
-    most = true_or(continued > lv["collections"] / 2, "Most", f"only {millions(continued)} of collections money continues")
-    claim("2.1 card", f"{most} of its money for collections keeps paying for what the expiring 2019 levy paid for.")
     claim(
-        "2.1 card",
+        "2.1 source",
         f"In 2025, levy money paid for about {lv['levies_share']:.0%} of the books-and-materials budget of "
         f"{millions(lv['materials_budget_2025'])}.",
     )
@@ -1232,10 +1231,13 @@ def page_claims(d: dict, pub: Published) -> list[tuple[str, str]]:
     # Where readers went
     most_print = "In 2016, most of the books Seattle borrowed were print."
     claim("3.1 card", true_or(h16["Print"] > 50, most_print, "print was not most of 2016's borrowing"))
-    claim("3.1 card", f"That year, Seattle borrowed {totals[2016] / 1e6:.1f} million books.")
+    one_in_ten = true_or(h16["E-audiobook"] == 10, "one loan in ten", f"{h16['E-audiobook']}%")
+    typical = true_or(h16["Print"] > 50, "the typical loan was still a printed book.", "print was not most")
+    claim("3.1 card", f"Seattle borrowed {totals[2016] / 1e6:.1f} million books in 2016, and {typical}")
+    claim("3.1 card", f"was only {one_in_ten}.")
     most = f"the most of any year since {min(totals)}."
     most = true_or(totals[2025] == max(totals.values()), most, "not the highest year")
-    claim("3.4 card", f"In all, Seattle borrowed {totals[2025] / 1e6:.2f} million books in 2025, {most}")
+    claim("3.4 card", f"The {totals[2025] / 1e6:.2f} million borrowed in 2025 were {most}")
     claim("3.4 source", f"print checkouts in June 2024 were {-rc['print_june_2024_vs_2023']:.0%} below June 2023")
 
     spread = rc["print_max_2016_2019"] / rc["print_min_2016_2019"]
@@ -1244,17 +1246,22 @@ def page_claims(d: dict, pub: Published) -> list[tuple[str, str]]:
     about_39 = true_or(in_range, "about 3.9 million", f"{rc['print_min_2016_2019']:,}-{rc['print_max_2016_2019']:,}")
     share_fell = f"By 2019, print's share fell, though print borrowing {steady}"
     claim("3.2 card", true_or(h19["Print"] < h16["Print"], share_fell, "print's share did not fall from 2016 to 2019"))
-    claim("3.2 card", f"Print stayed at {about_39} checkouts a year from 2016 to 2019.")
     grew = f"{rc['digital_growth_2016_2019']:.0%}"
-    claim("3.2 card", f"The change came from digital borrowing, which grew {grew} over those three years.")
+    claim(
+        "3.2 card",
+        f"Seattle kept borrowing {about_39} printed books a year, while digital borrowing grew by {grew} on top of "
+        "that.",
+    )
 
     curbside = pd.Timestamp(rc["curbside_start"] + "-01")
     closed = pd.Timestamp(pub.event("covid_closure")["start"])
     peak = rc["print_max_month_apr_jul_2020"]
-    below_100 = true_or(peak < 100, "fell below 100 a month", f"peaked at {peak}")
+    almost_none = true_or(peak < 100, "almost no printed books went out", f"peaked at {peak} a month")
     claim("3.3 card", f"In 2020, the pandemic pushed e-book borrowing up {rc['ebook_growth_2019_2020']:.0%}.")
-    claim("3.3 card", f"The branches closed in {closed:%B}, and from April to July print checkouts {below_100}.")
-    claim("3.3 card", f"Print restarted in {curbside:%B} with curbside pickup.")
+    digital_2020 = h20["E-book"] + h20["E-audiobook"]
+    digital_lead = true_or(digital_2020 > 50, "much of the city's reading", "digital was not most")
+    claim("3.3 card", f"Then, in {closed:%B}, the branches closed. From April to July, {almost_none},")
+    claim("3.3 card", f"Curbside pickup brought print back in {curbside:%B}, but by then {digital_lead} had moved")
     claim("3.3 source", f"SPL closed its buildings on {long_date(closed)}")
     claim("3.3 source", f"No-contact curbside pickup began in {curbside:%B %Y}.")
 
@@ -1262,16 +1269,23 @@ def page_claims(d: dict, pub: Published) -> list[tuple[str, str]]:
     two_thirds = abs(rc["print_2025_vs_2019"] - 2 / 3) < 0.03
     recovered = "By 2025, print borrowing was only two thirds of its 2019 level."
     claim("3.4 card", true_or(partial and two_thirds, recovered, f"print in 2025 is {rc['print_2025_vs_2019']:.0%} of 2019"))
-    claim("3.4 card", f"Digital checkouts, meanwhile, were {rc['digital_2025_vs_2019']:.0%} higher than in 2019.")
+    claim("3.4 card", f"its checkouts were {rc['digital_2025_vs_2019']:.0%} higher than in 2019.")
 
     momentum = dem["momentum"]
     fastest = max(momentum, key=momentum.get) == "E-audiobook" and momentum["Print"] < 0
     growing = f"In 2026, e-audiobooks grew fastest, up {momentum['E-audiobook']:.1%}, while print fell {-momentum['Print']:.1%}."
     claim("3.5 card", true_or(fastest, growing, "e-audiobooks are not the fastest-growing format"))
-    largest = f"On first checkouts, the e-audiobook became the largest format, at {h26['E-audiobook']}%."
+    largest = f"The e-audiobook, {one_in_ten} back in 2016, is now the format Seattle borrows most."
     claim("3.5 card", true_or(max(h26, key=h26.get) == "E-audiobook", largest, "not the largest format"))
-    leads = f"Counting renewals, as SPL does, print still leads, at an estimated {r26['Print']}%."
-    claim("3.5 card", true_or(max(r26, key=r26.get) == "Print", leads, "print does not lead with renewals"))
+    r25 = hundred[("2025", "renewals")]
+    losing = r26["Print"] < r25["Print"] and h26["Print"] < h25["Print"]
+    leads = "print still comes first, but it is losing ground on either count."
+    claim("3.5 card", true_or(max(r26, key=r26.get) == "Print" and losing, leads, "print does not lead with renewals"))
+    claim(
+        "3.5 source",
+        f"By first checkouts, the e-audiobook leads with {h26['E-audiobook']}%; with renewals, print leads with an "
+        f"estimated {r26['Print']}%.",
+    )
     claim("3.5 source", f"Growth: January-{last_month:%B} 2026 against January-{last_month:%B} 2025, first checkouts.")
     claim("3.5 credit", f"Jan-{last_month:%b} 2026 vs 2025")
 
@@ -1279,11 +1293,11 @@ def page_claims(d: dict, pub: Published) -> list[tuple[str, str]]:
     multiple = theo["multiple"]
     far_more = true_or(min(multiple.values()) >= 3, "Per copy, digital is far more expensive than print.", "under 3x")
     claim("4.1 card", far_more)
+    claim("4.1 card", f"A printed copy of Theo of Golden costs {cents(price['Print'])} and stays in the collection.")
     claim(
         "4.1 card",
-        f"For Theo of Golden, a print copy costs {cents(price['Print'])} and the library keeps it, while an e-book "
-        f"license costs {cents(price['E-book'])} and an audiobook license {cents(price['E-audiobook'])}, each for one "
-        f"reader at a time for {word(theo['license_months'] / 12)} years.",
+        f"An audiobook license costs {cents(price['E-audiobook'])}, serves one listener at a time, and expires after "
+        f"{word(theo['license_months'] / 12)} years.",
     )
     claim("4.1 source", f"Prices for Theo of Golden from SPL's Shelf Talk blog ({blog}).")
 
@@ -1295,11 +1309,10 @@ def page_claims(d: dict, pub: Published) -> list[tuple[str, str]]:
     claim("4.2 card", true_or(almost_closes, "Per loan, the gap almost closes.", why))
     more_often = round(l23["digital"]) > round(l23["print"])
     lent = (
-        f"A license goes straight to the next person in line: in 2023 it was lent about {round(l23['digital'])} times, "
-        f"against about {round(l23['print'])} for a print copy, counting renewals as SPL does."
+        f"If we consider all of the library's books in 2023, a digital copy was lent about {round(l23['digital'])} "
+        f"times and a print copy about {round(l23['print'])},"
     )
     claim("4.2 card", true_or(more_often, lent, "a license is not lent more often"))
-    claim("4.2 card", f"Without renewals, a print loan costs {cents(pc['print_first'])}.")
     claim(
         "4.2 source",
         f"2023: digital books {cents(pc['digital'])} per checkout; print {cents(pc['print_renewals'])} per checkout "
@@ -1311,35 +1324,33 @@ def page_claims(d: dict, pub: Published) -> list[tuple[str, str]]:
     claim("4.3 card", true_or(most, "Most of the digital budget goes to the queues.", "under half of OverDrive spending"))
     claim(
         "4.3 card",
-        f"In 2023, the library spent almost ${hs23['usd'] / 1e6:.0f} million, {hs23['share']:.0%} of its OverDrive "
-        f"spending, on high-demand titles. In 2024, {about_half_24} went to filling holds on popular titles.",
+        f"In 2023, the library spent almost ${hs23['usd'] / 1e6:.0f} million on titles in high demand, and a year "
+        f"later {about_half_24} of its digital money went to filling holds.",
     )
     page = pub.row("2023", "overdrive_holds_share")["location"][1:]
     claim("4.3 source and credit", f"SPL 2024 Annual Levy Report, p. {page}")
 
     # What controls the wait
-    licenses_10, licenses_5 = copies[n]["E-audiobook"], copies[n2]["E-audiobook"]
+    licenses_10 = copies[n]["E-audiobook"]
     cost_10 = queue_cost[n]["E-audiobook"]
+    claim("5.1 card", f"Let's go back to number {you} and suppose that the library buys one license for every {n}")
     claim(
         "5.1 card",
-        f"At {n} people per license, the audiobook needs {licenses_10} licenses, which cost {dollars(cost_10)}, and "
-        f"the last person waits up to about {wait[n]:.0f} weeks.",
+        f"that means {licenses_10} licenses at a cost of {dollars(cost_10)}. Even then, the last person waits up to "
+        f"about {wait[n]:.0f} weeks.",
     )
     claim("5.1 source", f"Waits assume SPL's {theo['loan_days']}-day loans")
 
-    q_range = pol["change"][9] - pol["change"][12]  # the spread across the peer range, 9 to 12
     half_word = true_or(pol["share"] == 0.5, "half", f"{pol['share']:.0%}")
-    # 6.2 sweeps the rule from 2 to 20 per license and rests at 20; the card reads three points off its curve.
+    # 6.2 sweeps the rule from 2 to 20 per license and rests at 20; the card compares two points on its curve.
     sweep = (20, 10, 5)
     sweep_cost = {r: math.ceil(holds["E-audiobook"] / r) * price["E-audiobook"] for r in sweep}
     doubles = all(sweep_cost[r] == 2 * sweep_cost[2 * r] for r in (10, 5))
-    claim("5.2 card", true_or(doubles, "Each halving of the wait doubles the bill.", "license counts do not double exactly"))
-    r20, r10, r5 = (f"{r * theo['loan_days'] / 7:.0f}" for r in sweep)
-    claim(
-        "5.2 card",
-        f"For the Theo of Golden audiobook, a wait of up to {r20} weeks costs {dollars(sweep_cost[20])} in licenses, "
-        f"{r10} weeks {dollars(sweep_cost[10])}, and {r5} weeks {dollars(sweep_cost[5])}.",
-    )
+    twice = "twice as much, and each halving of the wait doubles the bill again."
+    twice = true_or(doubles, twice, "license counts do not double exactly")
+    r10, r5 = (f"{r * theo['loan_days'] / 7:.0f}" for r in (10, 5))
+    claim("5.2 card", true_or(r10 == "30", "Thirty weeks is a long time", f"{r10} weeks at 10 per license"))
+    claim("5.2 card", f"Cutting the wait to {r5} weeks would cost {dollars(sweep_cost[5])}, {twice}")
     claim("5.2 source", f"Waits assume SPL's {theo['loan_days']}-day loans")
 
     # What a hold rule costs the library (opens Part 4): queue buying at the reference rule and at its halving.
@@ -1348,11 +1359,12 @@ def page_claims(d: dict, pub: Published) -> list[tuple[str, str]]:
     claim("7a card", true_or(n == 2 * n2, f"Library-wide, halving the wait costs about ${q_half / 1e6:.0f} million more.", "5 per license is not half of 10"))
     claim(
         "7a card",
-        f"About {half_word} of the library's digital spending goes to filling holds. If that {half_word} grows with "
-        f"licenses per hold, a rule of {n} people per license, so a longest wait of about {wait[n]:.0f} weeks for any "
-        f"title, comes to about ${q_ref / 1e6:.1f} million over {years}. At {n2} per license, about {wait[n2]:.0f} "
-        f"weeks, it doubles to ${q_at_half / 1e6:.1f} million.",
+        f"If no one were to wait longer than about {wait[n]:.0f} weeks, filling the queues would cost about "
+        f"${q_ref / 1e6:.1f} million over the {word(len(LEVY_YEARS))} years of the levy.",
     )
+    twice = true_or(round(q_at_half / q_ref, 6) == 2, "twice that", f"{q_at_half / q_ref:.2f} times that")
+    claim("7a card", f"A limit of {wait[n2]:.0f} weeks would cost {twice}.")
+    claim("7a source", f"The two limits are rules of {n} and {n2} people per license.")
     claim("7a source", f"Assumes about {half_word} of digital spending goes to queues (SPL, 2024)")
     claim("7a source", f"Waits assume SPL's {theo['loan_days']}-day loans")
     peers = pl["peers"]
@@ -1360,8 +1372,8 @@ def page_claims(d: dict, pub: Published) -> list[tuple[str, str]]:
     sweetgrass = pl["licenses"]["braiding_sweetgrass"]
     claim(
         "5.3 card",
-        f"Braiding Sweetgrass, Seattle's most-borrowed book {word(pl['sweetgrass_years'])} years running, has one: "
-        f"{sweetgrass['checkouts']:,} loans in eleven months, and nobody waited.",
+        f"Braiding Sweetgrass, Seattle's most-borrowed book {word(pl['sweetgrass_years'])} years running, has one. "
+        f"It was lent {sweetgrass['checkouts']:,} times in eleven months, and nobody had to wait.",
     )
     claim("5.3 source", f"Theo of Golden: SPL Shelf Talk, {blog}.")
     claim("credits", f"SPL Shelf Talk, {blog}")
@@ -1372,45 +1384,47 @@ def page_claims(d: dict, pub: Published) -> list[tuple[str, str]]:
     picture_100 = round(kids["picture_share"] * 100)
     most_print = "Most children's and teen books are still borrowed in print."
     claim("6.1 card", true_or(kids_100["Print"] > 50, most_print, "not most"))
-    claim(
-        "6.1 card",
-        f"Print accounts for {kids_100['Print']} of every 100 children's and teen books borrowed, against "
-        f"{adults_100['Print']} of every 100 adult books.",
-    )
-    claim("6.1 card", f"Picture books alone are {picture_100} of every 100 print loans.")
+    moved = adults_100["Print"] < 50 and kids_100["Print"] > 50
+    adults = "Adults now borrow mostly digital books, while children and teens still borrow print more often than not."
+    claim("6.1 card", true_or(moved, adults, f"print is {adults_100['Print']}% of adults' borrowing"))
+    claim("6.1 card", f"Picture books alone make up {picture_100} of every 100 print loans")
     claim("6.1 source", "October 2025 title-level first checkouts")
 
     # What the levy can pay for
     digital_part = levy_digital / lv["added_materials"]
     claim("7.1 card", true_or(digital_part > 0.5, "The levy bets its new book money on digital.", "digital is not most of it"))
     inside = sum(lv["added"].values()) <= lv["collections"]
-    materials = (
-        f"Of the {millions(lv['added_materials'])} the levy adds for materials, {millions(levy_digital)} is for "
-        f"digital: e-books and e-audiobooks. The other {millions(lv['added_materials'] - levy_digital)} is for print."
-    )
+    two_thirds = true_or(round(digital_part, 2) == 0.67, "two thirds", f"{digital_part:.0%}")
+    materials = f"The new part comes to {millions(lv['added_materials'])}, and {two_thirds} of it is for digital books."
     claim("7.1 card", true_or(inside, materials, "the added items exceed the collections total"))
+    continued = lv["collections"] - sum(lv["added"].values())
+    most = true_or(continued > lv["collections"] / 2, "Most", f"only {millions(continued)} continues")
+    claim("7.1 card", f"{most} of the levy's money for collections keeps paying for what the last levy already")
     claim("7.1 source", f"it also adds {millions(lv['added']['Collections staffing'])} for collections staff")
 
     central, high = scen["extra"]["Central"], scen["extra"]["High"]
     savings = scen["print_savings"]
     central_money = levy_digital + savings["Central"]
     claim("7.2 card", f"At recent growth, digital needs {millions(central['total'])} more over {years}.")
-    claim(
-        "7.2 card",
-        f"Of that, {millions(central['E-audiobook'])} is for e-audiobooks. The total is "
-        f"{millions(central['total'] - levy_digital)} more than the levy's digital money.",
-    )
+    short = central["total"] - levy_digital
+    claim("7.2 card", f"The levy's new digital money would then fall {millions(short)} short.")
+    most = true_or(central["E-audiobook"] > central["total"] / 2, "Most", "under half")
+    claim("7.2 card", f"{most} of the need comes from e-audiobooks, the same format that put {you} people in line")
+    claim("7.2 source", f"Of the {millions(central['total'])}, {millions(central['E-audiobook'])} is for e-audiobooks.")
 
     margin = central_money - central["total"]
     about_level = abs(margin) < 250_000 and margin < 100_000  # within a quarter of a million over seven years
     price_short = -pol["margin"]["rise"]
-    level = "Print savings bring the money about level with recent growth, with nothing to spare."
+    level = "Savings on print would just about close the gap."
     claim("7.3 card", true_or(about_level, level, f"margin {margin / 1e6:+.2f}M"))
     claim(
         "7.3 card",
-        f"With picture books kept at their {BASE_YEAR} level, print spending falls by about "
-        f"{millions(savings['Central'])} as print borrowing falls. Added to the levy's {millions(levy_digital)}, that "
-        f"makes {millions(central_money)} against the {millions(central['total'])} needed.",
+        f"about {millions(savings['Central'])} less over the same {word(len(LEVY_YEARS))} years, even with picture "
+        f"books kept at their {BASE_YEAR} level.",
+    )
+    claim(
+        "7.3 source",
+        f"Together, the two make {millions(central_money)} against the {millions(central['total'])} needed.",
     )
     short = (
         f"With book prices rising {PRICE_RISE:.0%} a year, an assumption, digital would be about "
@@ -1419,57 +1433,57 @@ def page_claims(d: dict, pub: Published) -> list[tuple[str, str]]:
     claim("7.3 source", true_or(price_short > 0, short, "not short"))
 
     high_short = round(pol["shortfall"] / 1e6)
-    needs = millions(high["total"])
-    pace = f"At 2026's pace, digital needs {needs}, and the money falls about ${high_short} million short."
-    claim("7.4 card", pace)
-    claim(
-        "7.4 card",
-        f"If that shortfall came out of queue buying, the library could afford one license per about {pol['target']} "
-        f"holds instead of {n}. Number {you} would wait up to about {pol['wait']:.0f} weeks.",
-    )
+    faster = "This year, though, digital borrowing has been growing faster than that."
+    claim("7.4 card", true_or(high["total"] > central["total"], faster, "2026 is not faster than 2023-2025"))
+    far_short = true_or(high_short >= 10, "If growth continues at 2026's pace, the money falls far short.", "not far")
+    claim("7.4 card", far_short)
+    claim("7.4 card", f"the library would come up about ${high_short} million short, even with the savings on print.")
+    claim("7.4 card", f"number {you} would wait up to about {pol['wait']:.0f} weeks instead of {wait[n]:.0f}.")
+    claim("7.4 source", f"the remaining money buys one license per about {pol['target']} holds instead of {n}.")
 
     gaps, cumulative = scen["gaps"], scen["cumulative"]
     covered, short_years = scen["covered_years"]["Central"], scen["short_years"]["Central"]
     central_split = covered + short_years == LEVY_YEARS and covered == LEVY_YEARS[: len(covered)]
-    runs_ahead = f"On the central path, money runs ahead through {max(covered)} and falls short from {short_years[0]}."
+    last = "Even at the slower pace, the early surplus doesn't last."
+    claim("7.5 card", true_or(central_split, last, "years do not split cleanly"))
+    runs_ahead = f"Through {max(covered)}, the library has more than it needs, and from {short_years[0]}, it has less."
     claim("7.5 card", true_or(central_split, runs_ahead, "years do not split cleanly"))
     late_gap = -sum(g for g in gaps["Central"] if g < 0)  # the central path's 2031-2033 shortfall
     early_surplus = cumulative["Central"][max(covered)]
     covers = true_or(0.85 <= early_surplus / late_gap < 1, "almost covers", f"is {early_surplus / late_gap:.0%} of")
     claim(
-        "7.5 card",
-        f"The early surplus, about {millions(early_surplus)}, {covers} the late gap of about {millions(late_gap)} if "
-        "it is kept for those years.",
+        "7.5 source",
+        f"The early surplus, about {millions(early_surplus)}, {covers} the late gap of about {millions(late_gap)}.",
     )
     first_short = scen["high_short"]
     one_run = first_short is not None
     one_run = one_run and all(gaps["High"][y] < 0 for y in LEVY_YEARS if y >= first_short)
     one_run = one_run and all(gaps["High"][y] > 0 for y in LEVY_YEARS if y < first_short)
     high_path = f"On the high path, the money falls short from {first_short}"
-    claim("7.5 card", true_or(one_run, high_path, "short years are not one run"))
+    claim("7.5 source", true_or(one_run, high_path, "short years are not one run"))
     claim("7.5 source", f"the levy's {millions(levy_digital)} spread evenly over {word(len(LEVY_YEARS))} years")
-    claim("close", f"Today, number {you} waits for whatever the remaining budget buys.")
+    claim("close", f"You are still number {you}.")
 
     # Four rules
     split = scen["split"]
     split_2025, split_2027, split_2033 = split[BASE_YEAR], split[LEVY_YEARS[0]], split[LEVY_YEARS[-1]]
     reaches_half = round(scen["share_of"]["Central", LEVY_YEARS[-1]]["E-audiobook"] * 100) == 50
     half_2033 = true_or(reaches_half, "half", f"{split_2033['E-audiobook']}%")
+    claim("8.1 card", f"By {LEVY_YEARS[-1]}, e-audiobooks would take up {half_2033} of book spending")
+    claim("8.1 card", f"picture books would keep their {BASE_YEAR} level")
     claim(
-        "8.1 card",
+        "8.1 source",
         f"Print goes from {split_2025['Print']}% of book spending in {BASE_YEAR} to {split_2027['Print']}% in "
-        f"{LEVY_YEARS[0]}, and e-audiobooks reach {half_2033} by {LEVY_YEARS[-1]}.",
+        f"{LEVY_YEARS[0]}.",
     )
     low_peer, high_peer = min(p["low"] for p in peers), max(p["high"] for p in peers)
     weeks_low, weeks_high = round(low_peer * theo["loan_days"] / 7), round(high_peer * theo["loan_days"] / 7)
-    claim(
-        "8.2 card",
-        f"in the peer range of {low_peer} to {high_peer}, so the longest wait for a hit is known in advance, about "
-        f"{weeks_low} to {weeks_high} weeks. Within that range, the target moves digital spending by about "
-        f"${q_range / 1e6:.0f} million over {years}.",
-    )
+    claim("8.2 card", f"Other libraries already aim for {low_peer} to {high_peer} people per license.")
+    claim("8.2 card", f"the longest wait for a popular book would then be about {weeks_low} to {weeks_high} weeks.")
+    claim("8.2 source", f"aims for {peers[0]['low']} holds per license for adult audiobooks")
+    claim("8.2 source", f"for {peers[1]['low']} to {peers[1]['high']} for digital materials")
     claim("8.2 presenter", f"a target of {low_peer} to {high_peer} holds per license")
-    claim("8.3 card", f"For Theo of Golden, a year of unlimited access pays if it costs less than {dollars(cost_10)}.")
+    claim("8.3 card", f"For Theo of Golden, one license for every {n} people costs {dollars(cost_10)}.")
     bank = f"{covered[0]}-{covered[-1]} doesn't need for {short_years[0]}-{short_years[-1]}"
     claim("8.4 card", f"Keep what {bank}")
     claim("8.4 presenter", f"keep what {bank}")
