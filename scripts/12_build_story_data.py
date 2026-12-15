@@ -1194,7 +1194,7 @@ def page_claims(d: dict, pub: Published) -> list[tuple[str, str]]:
     h16, h19, h20 = hundred[("2016", "first")], hundred[("2019", "first")], hundred[("2020", "first")]
     h25, h26 = hundred[("2025", "first")], hundred[("2026 Jan-Aug", "first")]
     r26 = hundred[("2026 Jan-Aug", "renewals")]
-    n, n2 = QUEUE_RULES
+    n = QUEUE_RULES[0]
     copies, queue_cost, wait = theo["copies"], theo["cost"], theo["wait_weeks"]
     pc, mult = cst["per_checkout"], cst["per_checkout_multiple"]
     hs23, hs24 = cst["holds_spend"]
@@ -1341,7 +1341,6 @@ def page_claims(d: dict, pub: Published) -> list[tuple[str, str]]:
     )
     claim("5.1 source", f"Waits assume SPL's {theo['loan_days']}-day loans")
 
-    half_word = true_or(pol["share"] == 0.5, "half", f"{pol['share']:.0%}")
     # 6.2 sweeps the rule from 2 to 20 per license and rests at 20; the card compares two points on its curve.
     sweep = (20, 10, 5)
     sweep_cost = {r: math.ceil(holds["E-audiobook"] / r) * price["E-audiobook"] for r in sweep}
@@ -1353,20 +1352,6 @@ def page_claims(d: dict, pub: Published) -> list[tuple[str, str]]:
     claim("5.2 card", f"Cutting the wait to {r5} weeks would cost {dollars(sweep_cost[5])}, {twice}")
     claim("5.2 source", f"Waits assume SPL's {theo['loan_days']}-day loans")
 
-    # What a hold rule costs the library (opens Part 4): queue buying at the reference rule and at its halving.
-    q_ref, q_half = pol["queue_spend"]["Central"], pol["change"][n2]
-    q_at_half = q_ref * pol["base"] / n2
-    claim("7a card", true_or(n == 2 * n2, f"Library-wide, halving the wait costs about ${q_half / 1e6:.0f} million more.", "5 per license is not half of 10"))
-    claim(
-        "7a card",
-        f"If no one were to wait longer than about {wait[n]:.0f} weeks, filling the queues would cost about "
-        f"${q_ref / 1e6:.1f} million over the {word(len(LEVY_YEARS))} years of the levy.",
-    )
-    twice = true_or(round(q_at_half / q_ref, 6) == 2, "twice that", f"{q_at_half / q_ref:.2f} times that")
-    claim("7a card", f"A limit of {wait[n2]:.0f} weeks would cost {twice}.")
-    claim("7a source", f"The two limits are rules of {n} and {n2} people per license.")
-    claim("7a source", f"Assumes about {half_word} of digital spending goes to queues (SPL, 2024)")
-    claim("7a source", f"Waits assume SPL's {theo['loan_days']}-day loans")
     peers = pl["peers"]
 
     sweetgrass = pl["licenses"]["braiding_sweetgrass"]
@@ -1439,6 +1424,8 @@ def page_claims(d: dict, pub: Published) -> list[tuple[str, str]]:
     claim("7.4 card", far_short)
     claim("7.4 card", f"the library would come up about ${high_short} million short, even with the savings on print.")
     claim("7.4 card", f"number {you} would wait up to about {pol['wait']:.0f} weeks instead of {wait[n]:.0f}.")
+    half_word = true_or(pol["share"] == 0.5, "half", f"{pol['share']:.0%}")
+    claim("7.4 source", f"Assumes about {half_word} of digital spending goes to queues (SPL, 2024)")
     claim("7.4 source", f"the remaining money buys one license per about {pol['target']} holds instead of {n}.")
 
     gaps, cumulative = scen["gaps"], scen["cumulative"]
@@ -1508,7 +1495,6 @@ CONTEXT = [
     "100 books",
     "August 21, 2026",  # publication dates in source lines
     "December 23, 2025",
-    "Queue buying modeled as at the start of Part 4",  # a cross-reference to the hold-rule slide
     *[f"Part {n} of 4" for n in range(1, 5)],  # part labels and divider kickers
 ]
 
