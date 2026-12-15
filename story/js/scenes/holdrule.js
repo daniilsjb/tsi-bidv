@@ -52,7 +52,7 @@
     st.x = x; st.y = y;
 
     // Title: the scope, in the graphic itself.
-    const head = svg.append('text').attr('class', 'label-lg').attr('x', 0).attr('y', fl);
+    const head = svg.append('text').attr('class', 'chart-title').attr('x', 0).attr('y', fl);
     head.text(`Queue buying, every digital title with holds, ${years}`);
     svg.append('text').attr('class', 'muted').attr('x', 0).attr('y', fl * 1.4 + f * 1.1)
       .text('If about half of digital spending fills holds and grows with licenses per hold');

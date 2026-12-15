@@ -244,10 +244,10 @@
     lay.hdr = {};
     SCEN.forEach((s) => { lay.hdr[s] = header(S, s, BASIS_SHORT[s], fmtM(P.need[s].total), x(P.need[s].total), W, x(P.digital) - 8); });
 
-    // Title block for 7.2-7.4 (the cost scene's label-lg style), wrapped where it does not fit on one line.
+    // Title block for 7.2-7.4 (the shared chart-title style), wrapped where it does not fit on one line.
     lay.titleBase = S.titleBase;
     lay.titleLh = Math.round(S.fsL * 1.25);
-    lay.titleLines = wrapLines(svg, TITLE_TOTALS, 'label-lg', W);
+    lay.titleLines = wrapLines(svg, TITLE_TOTALS, 'chart-title', W);
     const titleH = () => Math.round(lay.titleBase + (lay.titleLines.length - 1) * lay.titleLh + S.fsL * 0.3);
     // Under the central bar: the brace (a 4px gap, then two arms) and "$3.5M short" under its tip.
     lay.braceArm = Math.round(fs * 0.55);
@@ -339,7 +339,7 @@
 
     /* Title block (7.2-7.4). */
     S.title72 = root.append('g').attr('class', 'lv-title');
-    lay.titleLines.forEach((t, i) => S.title72.append('text').attr('class', 'label-lg').attr('x', 0)
+    lay.titleLines.forEach((t, i) => S.title72.append('text').attr('class', 'chart-title').attr('x', 0)
       .attr('y', lay.titleBase + i * lay.titleLh).text(t));
 
     /* Axis and gridlines (7.2-7.4). */
@@ -555,7 +555,7 @@
 
     // Top band: the title, left of the segmented control (HTML, top right), then the legend below it.
     const tr0 = S.tRow;
-    g.append('text').attr('class', 'label-lg lv-title').attr('x', 0).attr('y', tr0.base).text(tr0.text);
+    g.append('text').attr('class', 'chart-title lv-title').attr('x', 0).attr('y', tr0.base).text(tr0.text);
     const legend = g.append('g').attr('class', 'lv-legend');
     const it1 = keyLabel(legend, { icons: ['tablet', 'headphones'], swatch: fill(S, 'hatch', 'Digital'),
       outline: ctx.color('Digital'), size: icon, runs: [{ t: 'Extra digital need that year (vs 2025)' }] });
@@ -617,8 +617,8 @@
   function titleRow(ctx, S) {
     const W = ctx.width, fsL = S.fsL;
     const room = W - S.ctl.w - 24;
-    const full = L.measure(S.svg, TITLE_ANNUAL, 'label-lg');
-    const short = L.measure(S.svg, 'Each year', 'label-lg');
+    const full = L.measure(S.svg, TITLE_ANNUAL, 'chart-title');
+    const short = L.measure(S.svg, 'Each year', 'chart-title');
     const text = full <= room || short > room ? TITLE_ANNUAL : 'Each year';
     const beside = (text === TITLE_ANNUAL ? full : short) <= room;
     if (beside) {

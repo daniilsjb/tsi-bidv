@@ -66,7 +66,7 @@
     const st = ctx.state, F = st.F;
     const hg = g.append('g').attr('class', 'cost-head');
     let y = F.lg * 0.92;
-    hg.append('text').attr('class', 'label-lg').attr('x', 0).attr('y', y).text(title);
+    hg.append('text').attr('class', 'chart-title').attr('x', 0).attr('y', y).text(title);
     let bottom = y + F.lg * 0.25;
     if (subParts) {
       // The subtitle at the large chart size, but for phones.
@@ -107,7 +107,7 @@
     const barH = narrow ? 20 : 30;
     const barGap = narrow ? 6 : 8;
     const valCls = narrow ? 'label-strong' : 'label-lg';
-    // Names in regular weight (the title is bold and the values carry the emphasis).
+    // Names in regular weight (as the title is; the values carry the emphasis).
     const nameCls = narrow ? 'cost-name' : 'cost-name cost-lg';
     const iconS = Math.round(narrow ? F.f * 1.15 : F.lg * 0.82);
     const endW = (b) => L.measure(svg, b.value, valCls) + (b.what ? 8 + L.measure(svg, b.what, 'muted') : 0);
@@ -250,7 +250,7 @@
     const r = rows.find((x) => x.year === ctx.data.cost.year) || rows[0];
     const headBottom = header(ctx, g, `Digital book spending (${r.year})`, [['Through OverDrive, the service behind the Libby app', false]]);
 
-    // Names in regular weight: the title is bold and the shares are large, so the names stay quiet.
+    // Names in regular weight, as the title is: the large shares carry the emphasis.
     const nameCls = narrow ? 'cost-name' : 'cost-name cost-lg';
     const subCls = narrow ? 'muted' : 'muted cost-lg';
     const fs = narrow ? F.f : F.lg;

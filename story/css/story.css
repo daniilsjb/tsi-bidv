@@ -366,6 +366,8 @@ main { position: relative; }
 .viz { font-variant-numeric: lining-nums tabular-nums; font-variation-settings: "opsz" var(--chart-opsz, 16); }
 .viz text { font-family: var(--serif); font-size: var(--chart-font); fill: var(--ink-2); }
 .viz .label-strong { fill: var(--ink); font-weight: 600; }
+/* A chart's title: regular weight, so the slide's one emphasized figure stands out. Values and labels use .label-lg. */
+.viz .chart-title { font-size: var(--chart-font-lg); fill: var(--ink); font-weight: 400; }
 .viz .label-lg { font-size: var(--chart-font-lg); fill: var(--ink); font-weight: 600; }
 .viz .label-xl { font-family: var(--display); font-size: var(--chart-font-xl); fill: var(--ink); font-weight: 600; letter-spacing: -0.01em;
   font-variation-settings: normal; }

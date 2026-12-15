@@ -95,7 +95,7 @@
 
   /** The chart's title, on the first line; returns the height it takes. */
   function title(svg, w, F, text) {
-    const t = svg.append('text').attr('class', 'rules-text rules-title').attr('x', 0).attr('y', F.lg).text(text);
+    const t = svg.append('text').attr('class', 'chart-title rules-title').attr('x', 0).attr('y', F.lg).text(text);
     L.wrap(t, w, 1.2);
     return F.lg * (1.2 * Math.max(1, t.selectAll('tspan').size()) + 0.4);
   }

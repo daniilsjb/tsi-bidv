@@ -125,7 +125,7 @@
     // Title "Theo of Golden (June 26, 2026)": the date of the holds in muted text, in parentheses so it does not
     // read like the " · " in the format labels (the total is in the card's headline).
     const titleRest = ` (${holdsDate(T.holds_date)})`;
-    const titleW = Q.measureTitled(svg, T.title, titleRest, 'label-lg hook-title');
+    const titleW = Q.measureTitled(svg, T.title, titleRest, 'chart-title hook-title');
     const titleH = Math.round(fl * 1.35);
 
     const youW = L.measure(svg, Q.YOU_TEXT, 'label-lg');
@@ -270,7 +270,7 @@
 
       // Title (1.2): "Theo of Golden (June 26, 2026)".
       st.title = st.context.append('g').attr('class', 'hook-titlebar').attr('opacity', 0);
-      Q.titled(st.title.append('text').attr('class', 'label-lg hook-title').attr('x', g.inset).attr('y', g.titleBase), T.title, g.titleRest);
+      Q.titled(st.title.append('text').attr('class', 'chart-title hook-title').attr('x', g.inset).attr('y', g.titleBase), T.title, g.titleRest);
 
       // Key
       st.key = st.context.append('g').attr('transform', `translate(${g.keyX},${g.keyY})`);
