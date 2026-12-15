@@ -1449,7 +1449,6 @@ def page_claims(d: dict, pub: Published) -> list[tuple[str, str]]:
     high_path = f"On the high path, the money falls short from {first_short}"
     claim("7.5 source", true_or(one_run, high_path, "short years are not one run"))
     claim("7.5 source", f"the levy's {millions(levy_digital)} spread evenly over {word(len(LEVY_YEARS))} years")
-    claim("close", f"You are still number {you}.")
 
     # Four rules
     split = scen["split"]
