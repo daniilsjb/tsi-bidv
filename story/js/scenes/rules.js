@@ -1,17 +1,17 @@
 /* rules.js - scene 8, "Four rules" (4 steps).
  *
- * One rule on stage per step, with the four rules as a numbered ledger on the left: the ledger is the structure,
- * the stage the content. The current rule is in ink with an oxblood numeral, past rules in the second ink, and the
- * rules still to come stay hidden until their step (CSS). Each stage reuses a form the room has already seen
- * (repetition of earlier forms), with one hero figure:
- *   1 Follow readers          two 100% bars of book spending, 2027 and 2033, central path (2033 hatched)   50%
- *   2 Publish the wait        the slider track (2-20 people per license) with the peer range 9-12            27-36 weeks
- *   3 Change the license      the Theo of Golden queue against Braiding Sweetgrass with no queue             $24,297
- *   4 Bank the early surplus  annual need (hatched) against money each year (ink step line), central path   $2.1M
+ * One rule per step, and each rule has the whole graphic: a stripped-down echo of a chart the room has already seen,
+ * under a one-line title. The label counts the rules, the headline names them, and the close lists all four.
+ *   1 Follow readers          two 100% bars of book spending, 2027 and 2033, central path (2033 hatched)
+ *   2 Publish the wait        the slider track (2-20 people per license) with the peer range and the wait it means
+ *   3 Change the license      the Theo of Golden queue against Braiding Sweetgrass with no queue
+ *   4 Bank the early surplus  annual need (hatched) against money each year (ink step line), central path
  * No rust anywhere in this scene, and no ochre while an earlier section is on stage: the stage is hidden (CSS,
  * instantly) whenever this section does not carry data-current, and fades in when it does.
- * Layout is HTML (CSS grid) inside .viz; the charts are SVG sized to their boxes after layout, and a box too small
- * for its chart stays empty (the hero figure remains). Phone layout: the ledger is a row of numerals over the stage.
+ * At most one emphasis per chart: the figure the rule is about, in the display type (.rules-focus). Rule 1 has none:
+ * its shares all look the same. All other text is
+ * regular (.rules-text), and none of it is smaller than the large chart size.
+ * Each chart is its own SVG, sized to the graphic and stacked on the others.
  */
 (function () {
   'use strict';
@@ -21,7 +21,6 @@
   const int = d3.format(',');
   const usdM = (v) => '$' + d3.format('.2f')(v / 1e6) + 'M';
   const usdM1 = (v) => '$' + d3.format('.1f')(v / 1e6) + 'M';
-  const usd0 = (v) => '$' + d3.format(',.0f')(v);
   const bindTip = (sel, html) => window.Story.bindTip(sel, html);
   let uid = 0;
 
@@ -38,21 +37,6 @@
     if (parent) parent.appendChild(e);
     return e;
   }
-  /** A pixel-sized SVG filling a chart box. */
-  function boxSvg(box) {
-    const w = Math.max(10, Math.floor(box.clientWidth));
-    const h = Math.max(10, Math.floor(box.clientHeight));
-    const svg = d3.select(box).append('svg').attr('width', w).attr('height', h).attr('viewBox', `0 0 ${w} ${h}`)
-      .attr('focusable', 'false');
-    svg.append('defs');
-    return { svg, w, h };
-  }
-  /** A box too small for its chart stays empty (the hero figure, the table, and the card carry the values). */
-  function skip(box, svg) {
-    svg.remove();
-    box.classList.add('is-empty');
-    return false;
-  }
   /** Diagonal hatching (projection), with local ids so the charts never share pattern ids with other scenes.
    *  Same construction as L.hatch: a tint of the color plus a full-color stripe drawn wholly inside the tile. */
   function hatch(svg, color, opts = {}) {
@@ -64,15 +48,6 @@
     p.append('rect').attr('width', P).attr('height', P).attr('fill', color).attr('opacity', opts.base == null ? L.HATCH.tint : opts.base);
     p.append('rect').attr('x', 0).attr('y', 0).attr('width', S).attr('height', P).attr('fill', color);
     return `url(#${id})`;
-  }
-  /** Shrink a chart's box and SVG to the height its content uses, so the hero figure sits right under it. */
-  function fit(box, svg, used) {
-    const hh = Math.ceil(used);
-    svg.attr('height', hh).attr('viewBox', `0 0 ${svg.attr('width')} ${hh}`);
-    box.style.flex = 'none';
-    box.closest('.rs-panel').classList.add('is-fit');
-    box.style.height = hh + 'px';
-    return true;
   }
   /** The font size (px) a chart class resolves to, for SVG layout. */
   function fontPx(svg, cls) {
@@ -90,12 +65,6 @@
   function split(D, year) {
     const s = D.scenarios.shares.find((d) => d.scenario === 'Central' && d.year === year);
     return L.largestRemainder({ Print: s.Print, 'E-book': s['E-book'], 'E-audiobook': s['E-audiobook'] }, 100);
-  }
-  /** Rule 3's break-even: the licenses Theo's audiobook queue needs at the reference rule (10 holds per license).
-   *  A year of unlimited access that costs less is cheaper and leaves no queue. */
-  function breakEven(D) {
-    const base = (D.policy && D.policy.queue && D.policy.queue.base_target) || 10;
-    return Math.ceil(D.theo.holds['E-audiobook'] / base) * D.theo.price['E-audiobook'];
   }
   /** The wait a published queue rule makes known in advance: people per license x loan length. */
   function waitWeeks(D) {
@@ -124,276 +93,199 @@
 
   /* ======================= charts ======================= */
 
-  /** Center labels over their parts, pushed apart just enough to keep a gap; null when a label would leave
-   *  its part (then the next, smaller label style is tried). */
-  function placeLabels(parts, widths, maxX, gap) {
-    const c = parts.map((p) => (p.x0 + p.x1) / 2);
-    const n = c.length;
-    for (let it = 0; it < 40; it++) {
-      for (let j = 1; j < n; j++) {
-        const ov = c[j - 1] + widths[j - 1] / 2 + gap - (c[j] - widths[j] / 2);
-        if (ov > 0) { c[j - 1] -= ov / 2; c[j] += ov / 2; }
-      }
-      c[0] = Math.max(c[0], widths[0] / 2);
-      c[n - 1] = Math.min(c[n - 1], maxX - widths[n - 1] / 2);
-    }
-    for (let j = 0; j < n; j++) {
-      if (c[j] < parts[j].x0 - 8 || c[j] > parts[j].x1 + 8) return null; // still closest to its own part
-      if (j && c[j - 1] + widths[j - 1] / 2 + gap - 0.5 > c[j] - widths[j] / 2) return null;
-    }
-    return c;
+  /** The chart's title, on the first line; returns the height it takes. */
+  function title(svg, w, F, text) {
+    const t = svg.append('text').attr('class', 'rules-text rules-title').attr('x', 0).attr('y', F.lg).text(text);
+    L.wrap(t, w, 1.2);
+    return F.lg * (1.2 * Math.max(1, t.selectAll('tspan').size()) + 0.4);
+  }
+  /** Where a block of height `used` starts so that it sits a little above the middle of the room under the title. */
+  const startY = (top, h, used) => top + Math.max(0, (h - top - used) * 0.42);
+  /** The tall graphic beside the reader-mode text: the title moves down to its chart, so that the two read as one. */
+  function nearTitle(svg, y0, top, F) {
+    if (window.Story.presenter() || window.Story.isNarrow()) return;
+    svg.select('.rules-title').attr('transform', `translate(0,${Math.max(0, y0 - top - F.lg * 1.4)})`);
   }
 
   /* Rule 1: two 100% bars of book spending, 2027 (the split you adopt, solid) and 2033 (where the central path
-     leads, hatched as a projection). Labels above 2027 and below 2033, in the richest style that fits both bars:
-     icon + share; icon + number ("%" on the last part only); number with a key line that names the order.
-     Identity is never by color alone. */
-  function drawSplit(ctx, box, F) {
-    const { svg, w, h } = boxSvg(box);
+     leads, hatched as a projection). The formats are named once, over the first bar, and each share sits under its
+     own part. Where the names do not fit their parts (phones), they stack as a key. */
+  function drawSplit(ctx, svg, w, h, F) {
     const D = ctx.data;
-    const rows = [budgetYear(D), endYear(D)].map((year) => {
-      const s = D.scenarios.shares.find((d) => d.scenario === 'Central' && d.year === year);
-      const raw = { Print: s.Print, 'E-book': s['E-book'], 'E-audiobook': s['E-audiobook'] };
-      return { year, raw, pct: split(D, year) };
-    });
-    const yw = L.measure(svg, String(endYear(D)), 'label-strong') + 14;
+    const top = title(svg, w, F, 'Share of book spending');
+    const rows = [budgetYear(D), endYear(D)].map((year) => ({ year, pct: split(D, year),
+      raw: D.scenarios.shares.find((d) => d.scenario === 'Central' && d.year === year) }));
+    const yw = L.measure(svg, String(endYear(D)), 'rules-text') + F.lg * 0.8;
     const bw = w - yw;
-    const fNum = fontPx(svg, 'rules-num');
-    const iconS = Math.round(fNum * 0.95);
     rows.forEach((r) => {
       const sum = d3.sum(FORMATS, (f) => r.raw[f]);
       let x = yw;
-      r.parts = FORMATS.map((f, j) => {
-        const sw = (r.raw[f] / sum) * bw;
-        const p = { f, x0: x + (j > 0 ? 1 : 0), x1: x + sw - (j < FORMATS.length - 1 ? 1 : 0) };
-        x += sw;
-        return p;
+      r.parts = FORMATS.map((f) => {
+        const x0 = x;
+        x += (r.raw[f] / sum) * bw;
+        return { f, x0, x1: x };
       });
     });
-    const txtOf = (mode, r, f, j) => (mode === 'icon' || j === FORMATS.length - 1 ? r.pct[f] + '%' : String(r.pct[f]));
-    const labW = (mode, r, f, j) => L.measure(svg, txtOf(mode, r, f, j), 'rules-num') + (mode === 'num' ? 0 : iconS + 4);
-    let mode = null;
-    for (const m of ['icon', 'iconnum', 'num']) {
-      const cs = rows.map((r) => placeLabels(r.parts, FORMATS.map((f, j) => labW(m, r, f, j)), w, 6));
-      if (cs.every(Boolean)) { mode = m; rows.forEach((r, i) => { r.cx = cs[i]; }); break; }
-    }
-    // Key line (no icons on the parts): name the order once, wrapped to the box.
-    let keyH = 0;
-    if (mode === 'num' || !mode) {
-      const key = svg.append('text').attr('class', 'muted').attr('x', 0).attr('y', F.f * 0.9)
-        .text('% of book spending: print, e-book, e-audiobook');
-      L.wrap(key, w, 1.15);
-      keyH = key.selectAll('tspan').size() * F.f * 1.15 + 6;
-    }
-    const lab = fNum * 1.3;
-    const barH = Math.round(Math.max(14, Math.min(F.lg * 2.2, h * 0.22)));
-    const gapB = Math.round(Math.max(8, Math.min(F.lg * 1.1, h * 0.1)));
-    const total = keyH + lab + barH + gapB + barH + lab;
-    box.dataset.mode = mode || 'none'; // for layout probes
-    if (!mode || total > h) return skip(box, svg);
-    const y0 = keyH;
-
+    const size = F.lg * 1.1;
+    const nameW = (f) => size * 1.55 + 12 + L.measure(svg, f, 'rules-text');
+    const inline = rows[0].parts.every((p) => nameW(p.f) <= p.x1 - p.x0 - 4);
+    const nameH = inline ? F.lg * 1.6 : F.lg * 1.45 * FORMATS.length + 4;
+    const numH = F.lg * 1.35;
+    const fixed = nameH + 2 * numH;
+    const gap = Math.min(F.lg * 5, (h - top - fixed) * 0.42); // room for the arrow between the bars
+    const barH = Math.max(14, Math.min((h - top - fixed - gap) * 0.42, F.lg * 3.2));
+    const y0 = startY(top, h, fixed + 2 * barH + gap);
+    nearTitle(svg, y0, top, F);
+    rows[0].parts.forEach((p, j) => L.formatLabel(svg, p.f, p.f, inline
+      ? { x: p.x0, y: y0 + F.lg * 0.95, size, cls: 'rules-text' } : { x: 0, y: y0 + F.lg * (0.95 + 1.45 * j), size, cls: 'rules-text' }));
     rows.forEach((r, i) => {
-      const barY = i === 0 ? y0 + lab : y0 + lab + barH + gapB;
-      svg.append('text').attr('class', 'label-strong').attr('x', 0).attr('y', barY + barH / 2).attr('dy', '0.36em').text(r.year);
+      const y = y0 + nameH + i * (barH + numH + gap);
+      svg.append('text').attr('class', 'rules-text').attr('x', 0).attr('y', y + barH / 2).attr('dy', '0.36em').text(r.year);
       r.parts.forEach((p, j) => {
-        const f = p.f;
-        const color = ctx.color(f);
-        const g = svg.append('g').attr('class', 'rules-mark').datum({ f, r });
-        if (i === 0) {
-          g.append('rect').attr('x', p.x0).attr('y', barY).attr('width', Math.max(0, p.x1 - p.x0)).attr('height', barH).attr('rx', 3)
-            .attr('fill', color);
-        } else {
-          // Hatched projection with a thin outline in its own color, inset so the 2px gaps stay.
-          g.append('rect').attr('x', p.x0 + 0.5).attr('y', barY + 0.5).attr('width', Math.max(0, p.x1 - p.x0 - 1))
-            .attr('height', Math.max(0, barH - 1)).attr('rx', 2.5)
-            .attr('fill', hatch(svg, color)).attr('stroke', color).attr('stroke-width', 1);
-        }
-        g.append('rect').attr('x', p.x0).attr('y', barY - 4).attr('width', Math.max(0, p.x1 - p.x0)).attr('height', barH + 8).attr('fill', 'transparent');
-        bindTip(g, (d) => tipRows(`${d.f}, ${d.r.year}`, [['Share of book spending', d.r.pct[d.f] + '%']],
+        const color = ctx.color(p.f);
+        const last = j === FORMATS.length - 1;
+        const g = svg.append('g').attr('class', 'rules-mark').datum(p);
+        // Projected parts are hatched with an outline in their own color, inset so that the 2px gaps stay.
+        const inset = i ? 0.5 : 0;
+        const bar = g.append('rect').attr('x', p.x0 + (j ? 1 : 0) + inset).attr('y', y + inset)
+          .attr('width', Math.max(0, p.x1 - p.x0 - (j ? 1 : 0) - (last ? 0 : 1) - 2 * inset)).attr('height', barH - 2 * inset)
+          .attr('rx', 3).attr('fill', i ? hatch(svg, color) : color);
+        if (i) bar.attr('stroke', color).attr('stroke-width', 1);
+        bindTip(g, (d) => tipRows(`${d.f}, ${r.year}`, [['Share of book spending', r.pct[d.f] + '%']],
           'Central path at 2023 cost per checkout; illustrative.'));
-        const txt = txtOf(mode, r, f, j);
-        const lw = labW(mode, r, f, j);
-        const ty = i === 0 ? barY - fNum * 0.4 : barY + barH + fNum * 1.05;
-        const lx = r.cx[j] - lw / 2;
-        if (mode !== 'num') {
-          L.icon(svg, L.ICON_OF[f], { x: lx, y: ty - iconS * 0.86, size: iconS, stroke: 'var(--ink-2)' });
-          svg.append('text').attr('class', 'rules-num').attr('x', lx + iconS + 4).attr('y', ty).text(txt);
-        } else {
-          svg.append('text').attr('class', 'rules-num').attr('x', r.cx[j]).attr('y', ty).attr('text-anchor', 'middle').text(txt);
-        }
+        svg.append('text').attr('class', 'rules-text').attr('x', p.x0 + (j ? 1 : 0)).attr('y', y + barH + F.lg * 1.15).text(r.pct[p.f] + '%');
       });
     });
-    return fit(box, svg, total + fNum * 0.3);
+    // An arrow from the middle of the first bar to the second, which is where the first one leads. It runs between
+    // the shares under the first bar: the middle falls inside the e-book's part, well past its label.
+    const ax = yw + bw / 2, head = F.lg * 0.5;
+    const a0 = y0 + nameH + barH + F.lg * 0.75, a1 = y0 + nameH + barH + numH + gap - F.lg * 0.75;
+    svg.append('path').attr('class', 'rules-arrow').attr('d', `M${ax},${a0}V${a1}M${ax - head},${a1 - head}L${ax},${a1}L${ax + head},${a1 - head}`);
   }
 
-  /* Rule 2: the slider track from the levers scene, with the peer range (9-12 people per license) as a solid ink
-     band: a pale band washes out on a projector, and oxblood is the e-audiobook's color. */
-  function drawTarget(ctx, box, F) {
-    const { svg, w, h } = boxSvg(box);
+  /* Rule 2: the slider track from the levers scene, with the peer range as a solid ink band: a pale band washes out
+     on a projector, and oxblood is the e-audiobook's color. The range reads above the band, the wait it means below. */
+  function drawTarget(ctx, svg, w, h, F) {
     const D = ctx.data;
     const [lo, hi] = peerRange(D);
-    const pad = L.measure(svg, '20') / 2 + 4;
+    const [wLo, wHi] = waitWeeks(D);
+    const top = title(svg, w, F, 'The target other libraries aim for');
+    const pad = L.measure(svg, '20', 'rules-text') / 2 + 2;
     const x = d3.scaleLinear().domain([2, 20]).range([pad, w - pad]);
-    const fTop = fontPx(svg, 'rules-num-lg');
-    const topLab = fTop * 1.3;
-    const bandH = Math.round(Math.max(12, Math.min(F.lg * 1.3, h * 0.14)));
-    const names = D.peers.map((p) => p.library.split(' ')[0]).join(', ');
-    const capText = w > 360 ? `the peers’ range (${names})` : 'the peers’ range';
-    let caption = topLab + bandH + F.f * 3.2 <= h;
-    const block = topLab + bandH + F.f * (caption ? 3.2 : 1.6);
-    if (block > h + 1) return skip(box, svg);
-    const top = 0;
-    const trackY = top + topLab + bandH / 2;
+    const mid = (x(lo) + x(hi)) / 2;
+    const above = `${lo} to ${hi} people per license`, below = `${wLo}-${wHi} weeks`;
+    const big = fontPx(svg, 'rules-focus');
+    const bandH = Math.max(14, Math.min(F.lg * 1.2, h * 0.1));
+    const gap = F.lg * 0.7;
+    const y0 = startY(top, h, 2.4 * F.lg + big + 2 * gap + bandH);
+    nearTitle(svg, y0, top, F);
+    const trackY = y0 + F.lg + gap + bandH / 2;
     svg.append('line').attr('class', 'rules-track').attr('x1', x(2)).attr('x2', x(20)).attr('y1', trackY).attr('y2', trackY);
-    const bandG = svg.append('g').attr('class', 'rules-mark').datum(D.peers);
-    bandG.append('rect').attr('x', x(lo)).attr('y', trackY - bandH / 2).attr('width', x(hi) - x(lo)).attr('height', bandH)
-      .attr('rx', 2).attr('fill', ctx.color('--ink'));
-    bandG.append('rect').attr('x', x(lo) - 6).attr('y', trackY - bandH / 2 - 6).attr('width', x(hi) - x(lo) + 12).attr('height', bandH + 12)
-      .attr('fill', 'transparent');
-    bindTip(bandG, (ps) => tipRows('Peer rules: people waiting per license', ps.map((p) => [
+    const band = svg.append('rect').attr('class', 'rules-mark').datum(D.peers).attr('x', x(lo)).attr('y', trackY - bandH / 2)
+      .attr('width', x(hi) - x(lo)).attr('height', bandH).attr('rx', 3).attr('fill', ctx.color('--ink'));
+    bindTip(band, (ps) => tipRows('People waiting per license', ps.map((p) => [
       p.library.replace(' Public Library', '').replace(' County Library', ' County'),
-      (p.low === p.high ? p.low : `${p.low}-${p.high}`) + ' (' + p.scope + ')',
-    ]), 'SPL publishes no holds-per-license rule.'));
-    svg.append('text').attr('class', 'rules-num-lg').attr('x', (x(lo) + x(hi)) / 2).attr('y', trackY - bandH / 2 - fTop * 0.35)
-      .attr('text-anchor', 'middle').text(`${lo} to ${hi}`);
-    // The scale's ends, and the band's edges when there is room between them.
-    const by = trackY + bandH / 2 + F.f * 1.3;
-    [[2, 'start'], [20, 'end']].forEach(([v, a]) => svg.append('text').attr('class', 'muted').attr('x', x(v) + (a === 'start' ? -pad + 2 : pad - 2))
-      .attr('y', by).attr('text-anchor', a).text(v));
-    if (x(hi) - x(lo) >= L.measure(svg, `${lo}${hi}`, 'label-strong') / 2 + 10) {
-      [lo, hi].forEach((v) => svg.append('text').attr('class', 'label-strong').attr('x', x(v)).attr('y', by).attr('text-anchor', 'middle').text(v));
-    }
-    if (caption) {
-      svg.append('text').attr('class', 'muted').attr('font-style', 'italic').attr('x', (x(lo) + x(hi)) / 2).attr('y', by + F.f * 1.5)
-        .attr('text-anchor', 'middle').text(capText);
-    }
-    return fit(box, svg, block);
+      p.low === p.high ? p.low : `${p.low}-${p.high}`, // each rule's scope is in "Data": with it, the names wrap
+    ]), 'The Seattle library publishes no target.'));
+    const line = (cls, text, y) => svg.append('text').attr('class', cls).attr('x', mid).attr('y', y).attr('text-anchor', 'middle').text(text);
+    line('rules-text', above, trackY - bandH / 2 - gap);
+    line('rules-focus', below, trackY + bandH / 2 + gap + big * 0.75); // the emphasis: the wait to publish
+    line('rules-text', 'the longest wait', trackY + bandH / 2 + gap + big * 0.75 + F.lg * 1.5);
+    [2, 20].forEach((v) => svg.append('text').attr('class', 'rules-text').attr('x', x(v)).attr('y', trackY + bandH / 2 + F.lg)
+      .attr('text-anchor', 'middle').text(v));
   }
 
-  /* Rule 3: two queues for two e-audiobooks, as in step 6.3. Theo of Golden behind one-reader licenses, with the
-     reader ringed at the end; Braiding Sweetgrass with unlimited readers, an empty lane labeled directly. The row of dots is illustrative:
-     the hero figure and the table carry the numbers. */
-  function drawLicense(ctx, box, F) {
-    const { svg, w, h } = boxSvg(box);
+  /* Rule 3: two e-audiobooks, two licenses, as in step 6.3. Theo of Golden's queue fades in toward the reader, ringed
+     at its end (the title's and the close's motif: a queue, not a count of dots); Braiding Sweetgrass's lane is empty. */
+  function drawLicense(ctx, svg, w, h, F) {
     const D = ctx.data;
     const bs = D.licenses.braiding_sweetgrass;
-    const reader = 'no. ' + int(D.theo.holds['E-audiobook']);
+    const waiting = int(D.theo.holds['E-audiobook']);
     const lanes = [
-      { title: D.theo.title, note: 'one reader only', queue: true },
-      { title: 'Braiding Sweetgrass', note: 'unlimited readers', queue: false },
+      { title: D.theo.title, rule: 'One reader at a time', count: `${waiting} waiting`, queue: true },
+      { title: 'Braiding Sweetgrass', rule: 'Unlimited readers', count: '0 waiting', queue: false },
     ];
-    const titleH = F.f * 1.35;
-    const s = Math.round(Math.max(8, Math.min(F.f * 0.95, 16)));
-    const laneH = titleH + s + 14;
-    const gapL = Math.max(10, Math.min(F.lg * 1.4, h - 2 * laneH));
-    const total = 2 * laneH + gapL;
-    if (total > h) return skip(box, svg);
-    const y0 = 0;
-    const youW = L.measure(svg, reader, 'label-strong') + 12;
+    const big = fontPx(svg, 'rules-focus');
+    const size = F.lg * 1.1;
+    const r = Math.max(4, Math.min(F.lg * 0.38, 14));
+    const step = r * 2.7;
+    const textH = F.lg * 2.9; // the license, and the book under it
+    const laneH = textH + r * 4 + big;
+    const gap = Math.max(F.lg, Math.min(F.lg * 3, h - 2 * laneH));
+    const y0 = startY(0, h, 2 * laneH + gap);
     lanes.forEach((ln, i) => {
-      const top = y0 + i * (laneH + gapL);
-      const t = svg.append('text').attr('x', 0).attr('y', top + F.f * 0.95);
-      t.append('tspan').attr('class', 'rules-strong').attr('font-style', 'italic').text(ln.title);
-      t.append('tspan').attr('class', 'muted').text(', ' + ln.note);
-      if (t.node().getComputedTextLength() > w) t.select('.muted').remove();
-      const cy = top + titleH + 6 + s / 2;
+      const y = y0 + i * (laneH + gap);
+      svg.append('text').attr('class', 'rules-text').attr('x', 0).attr('y', y + F.lg * 0.95).text(ln.rule);
+      L.formatLabel(svg, 'E-audiobook', ln.title, { x: 0, y: y + F.lg * 2.35, size, cls: 'rules-text' }).select('text').attr('font-style', 'italic');
+      const cy = y + textH + r * 2;
       const g = svg.append('g').attr('class', 'rules-mark').datum(ln);
-      g.append('rect').attr('x', 0).attr('y', top).attr('width', w).attr('height', laneH).attr('fill', 'transparent');
+      g.append('rect').attr('x', 0).attr('y', cy - r * 2).attr('width', w).attr('height', r * 4).attr('fill', 'transparent');
       bindTip(g, (d) => d.queue
-        ? tipRows(`${d.title}: one reader only`, [['People waiting', int(D.theo.holds['E-audiobook'])]], 'One reader at a time per license.')
+        ? tipRows(`${d.title}: one reader at a time`, [['People waiting', waiting]], 'One reader at a time per license.')
         : tipRows(`${d.title}: unlimited readers`, [['People waiting', '0'], [`Loans, ${bs.period}`, int(bs.checkouts)]], bs.model + '.'));
+      const end = w - r - 6; // the reader, with room for the ring
       if (ln.queue) {
-        const n = Math.max(3, Math.floor((w - youW) / s));
-        svg.append('g').selectAll('circle').data(d3.range(n)).join('circle')
-          .attr('cx', (d) => d * s + s / 2).attr('cy', cy).attr('r', s * 0.36)
-          .attr('fill', ctx.color('E-audiobook'));
-        const lx = (n - 1) * s + s / 2;
-        svg.append('circle').attr('class', 'rules-you-ring').attr('cx', lx).attr('cy', cy).attr('r', s * 0.36 + 4);
-        svg.append('text').attr('class', 'label-strong').attr('x', lx + s * 0.36 + 9).attr('y', cy).attr('dy', '0.35em').text(reader);
+        const n = Math.floor((end - r) / step) + 1;
+        g.selectAll('circle').data(d3.range(n)).join('circle').attr('cx', (d) => end - d * step).attr('cy', cy).attr('r', r)
+          .attr('fill', ctx.color('E-audiobook')).attr('opacity', (d) => 1 - 0.85 * (d / n));
+        g.append('circle').attr('class', 'rules-you-ring').attr('cx', end).attr('cy', cy).attr('r', r + 4);
       } else {
-        const lab = svg.append('text').attr('class', 'label-strong').attr('x', 0).attr('y', cy).attr('dy', '0.35em').text('no queue');
-        const loans = `${int(bs.checkouts)} loans`;
-        const lw = lab.node().getComputedTextLength();
-        if (lw + L.measure(svg, ' · ' + loans) + 4 <= w) lab.append('tspan').attr('class', 'muted').attr('font-weight', 400).text(' · ' + loans);
-        const lx = lab.node().getComputedTextLength() + 10;
-        if (lx + 20 < w) svg.append('line').attr('class', 'rules-lane').attr('x1', lx).attr('x2', w).attr('y1', cy).attr('y2', cy);
+        g.append('line').attr('class', 'rules-track').attr('x1', 2).attr('x2', w - 2).attr('y1', cy).attr('y2', cy);
       }
+      // The emphasis: what the other license does to the line.
+      svg.append('text').attr('class', ln.queue ? 'rules-text' : 'rules-focus').attr('x', w).attr('y', cy + r * 2 + (ln.queue ? F.lg : big * 0.85)).attr('text-anchor', 'end').text(ln.count);
     });
-    return fit(box, svg, total);
   }
 
-  /* Rule 4: annual need (hatched, neutral) against money available that year (ink step line, labeled directly),
-     central path, with one bracket over the covered years and one over the short ones. Short boxes drop the
-     brackets first; no height can go negative. */
-  function drawBank(ctx, box, F) {
-    const { svg, w, h } = boxSvg(box);
-    const { rows, covered, short } = bank(ctx.data);
-    const firstShort = short[0].year;
-    const axisH = F.f * 1.7;
-    let bracketH = F.f * 2;
-    if (h < bracketH + axisH + 40) bracketH = 0;
-    if (h < axisH + 24) return skip(box, svg);
+  /* Rule 4: extra digital need (hatched, neutral) against the money available that year (ink step line, labeled
+     directly), central path. The emphasis is what the rule banks: the money over each covered year's column is solid ink,
+     under a bracket with its sum. The shortfall it is for has a quieter bracket over the later years. */
+  function drawBank(ctx, svg, w, h, F) {
+    const { rows, covered, short, banked, shortfall } = bank(ctx.data);
+    const top = title(svg, w, F, 'Extra money for digital each year');
+    const axisH = F.lg * 1.6;
+    const bracketH = F.lg * 2.2;
     const x = d3.scaleBand().domain(rows.map((d) => d.year)).range([0, w]).paddingInner(0.3).paddingOuter(0.12);
     const maxV = d3.max(rows, (d) => Math.max(d.need, d.available));
-    const y = d3.scaleLinear().domain([0, maxV * 1.04]).range([h - axisH, bracketH + 4]);
-    const bwid = Math.min(x.bandwidth(), 64);
-    const off = (x.bandwidth() - bwid) / 2;
-    const hatchCov = hatch(svg, ctx.color('--muted'), { base: 0.2, stroke: 2, gap: 7 });
-    const hatchShort = hatch(svg, ctx.color('--ink-2'), { base: 0.38, stroke: 2.8, gap: 7 });
-
-    const top = y.range()[1];
+    const y = d3.scaleLinear().domain([0, maxV]).range([h - axisH, Math.min(h - axisH, top + bracketH)]);
+    const bwid = x.bandwidth();
+    const slot = (d) => x(d.year) - (x.step() * x.paddingInner()) / 2;
+    const fill = hatch(svg, ctx.color('--muted'), { base: 0.2, stroke: 2, gap: 7 });
+    const plotTop = y.range()[1];
+    // The key, in the room over the covered years: what each part of a column is. The line is labeled directly.
+    [[fill, 'needed'], [ctx.color('--ink'), 'left over']].forEach(([paint, text], i) => {
+      const ky = top + F.lg * (0.95 + 1.45 * i), s = F.lg * 0.8;
+      svg.append('rect').attr('x', 0).attr('y', ky - s * 0.92).attr('width', s).attr('height', s).attr('rx', 2).attr('fill', paint);
+      svg.append('text').attr('class', 'rules-text').attr('x', s + F.lg * 0.4).attr('y', ky).text(text);
+    });
     rows.forEach((d) => {
       const g = svg.append('g').attr('class', 'rules-mark').datum(d);
-      g.append('path').attr('fill', d.gap < 0 ? hatchShort : hatchCov)
-        .attr('d', colPath(x(d.year) + off, y(d.need), bwid, Math.max(0, y(0) - y(d.need)), 3));
-      g.append('rect').attr('x', x(d.year) - x.step() * x.paddingInner() / 2).attr('y', top).attr('width', x.step())
-        .attr('height', Math.max(0, y(0) - top)).attr('fill', 'transparent');
+      g.append('path').attr('fill', fill).attr('d', colPath(x(d.year), y(d.need), bwid, y(0) - y(d.need), 3));
+      if (d.gap > 0) g.append('rect').attr('x', x(d.year)).attr('y', y(d.available)).attr('width', bwid)
+        .attr('height', y(d.need) - y(d.available)).attr('fill', ctx.color('--ink'));
+      g.append('rect').attr('x', slot(d)).attr('y', plotTop).attr('width', x.step()).attr('height', y(0) - plotTop).attr('fill', 'transparent');
       bindTip(g, (r) => tipRows(String(r.year), [
-        ['Digital need (vs 2025)', usdM(r.need)],
-        ['Money that year', usdM(r.available)],
-        [r.gap >= 0 ? 'Surplus' : 'Short', usdM(Math.abs(r.gap))],
+        ['Needed (vs 2025)', usdM(r.need)],
+        ['Available', usdM(r.available)],
+        [r.gap >= 0 ? 'Left over' : 'Short', usdM(Math.abs(r.gap))],
       ], 'Central path, 2023 costs; illustrative.'));
+      svg.append('text').attr('class', 'rules-text').attr('x', x(d.year) + bwid / 2).attr('y', y(0) + F.lg * 1.25).attr('text-anchor', 'middle').text(d.year);
     });
-    // Money available: an ink step line across each year's slot, labeled at its start.
-    const pts = [];
-    rows.forEach((d) => {
-      const x0 = x(d.year) - (x.step() * x.paddingInner()) / 2;
-      pts.push([Math.max(0, x0), y(d.available)], [Math.min(w, x0 + x.step()), y(d.available)]);
-    });
+    const pts = rows.flatMap((d) => [[Math.max(0, slot(d)), y(d.available)], [Math.min(w, slot(d) + x.step()), y(d.available)]]);
     svg.append('path').attr('class', 'rules-money').attr('d', d3.line()(pts));
-    const moneyLab = svg.append('text').attr('class', 'label-strong').attr('x', x(rows[0].year)).text('money that year');
-    const mlEnd = x(rows[0].year) + moneyLab.node().getComputedTextLength();
-    const spanned = rows.filter((d) => x(d.year) - x.step() * x.paddingInner() / 2 < mlEnd);
-    const lineLow = d3.max(spanned, (d) => y(d.available));
-    const below = lineLow + F.f * 1.25;
-    const room = d3.min(spanned, (d) => y(d.need)) - 4;
-    moneyLab.attr('y', below <= room ? below : d3.min(spanned, (d) => y(d.available)) - F.f * 0.5);
-    // Baseline and year labels: every year when they fit, else the first short year (strong) and the ends.
+    // The line's label sits over its start, clear of the steps it spans.
+    const lab = svg.append('text').attr('class', 'rules-text').attr('x', 0).text('money available');
+    const labEnd = lab.node().getComputedTextLength();
+    const labY = d3.min(rows.filter((d) => slot(d) < labEnd), (d) => y(d.available)) - F.lg * 0.45;
+    lab.attr('y', labY);
     svg.append('line').attr('class', 'rules-base').attr('x1', 0).attr('x2', w).attr('y1', y(0) + 0.5).attr('y2', y(0) + 0.5);
-    const yearW = L.measure(svg, '2027');
-    const every = yearW + 8 <= x.step();
-    const yx = (yr) => Math.max(yearW / 2, Math.min(w - yearW / 2, x(yr) + x.bandwidth() / 2));
-    const order = every ? rows.map((d) => d.year) : [firstShort, rows[0].year, rows[rows.length - 1].year];
-    const placed = [];
-    order.forEach((yr) => {
-      const cx = yx(yr);
-      if (placed.some((p) => Math.abs(p - cx) < yearW + 4)) return;
-      placed.push(cx);
-      svg.append('text').attr('class', yr === firstShort ? 'label-strong' : 'muted')
-        .attr('x', cx).attr('y', y(0) + F.f * 1.35).attr('text-anchor', 'middle').text(yr);
-    });
-    // Brackets: covered | short.
-    if (bracketH) {
-      const by = bracketH * 0.62;
-      [[covered, 'covered', false], [short, 'short', true]].forEach(([set, label, strong]) => {
-        const xa = x(set[0].year) + 1, xb = x(set[set.length - 1].year) + x.bandwidth() - 1;
-        svg.append('path').attr('class', 'rules-bracket').attr('d', `M${xa},${by + 7}V${by + 2}H${xb}V${by + 7}`);
-        svg.append('text').attr('class', strong ? 'label-strong' : 'muted').attr('x', (xa + xb) / 2).attr('y', by - 4)
-          .attr('text-anchor', 'middle').text(label);
-      });
-    }
-    return true;
+    const bracket = (set, by, cls, text) => {
+      const xa = x(set[0].year) + 1, xb = x(set[set.length - 1].year) + bwid - 1;
+      svg.append('path').attr('class', 'rules-bracket').attr('d', `M${xa},${by + 8}V${by}H${xb}V${by + 8}`);
+      svg.append('text').attr('class', cls).attr('x', (xa + xb) / 2).attr('y', by - F.lg * 0.45).attr('text-anchor', 'middle').text(text);
+    };
+    bracket(covered, Math.min(labY - F.lg * 1.5, y(covered[covered.length - 1].available) - F.lg * 0.8), 'rules-focus', `${usdM1(banked)} left over`);
+    bracket(short, plotTop - F.lg * 0.7, 'rules-text', `${usdM1(shortfall)} short`);
   }
   function colPath(x, y, w, h, r) {
     h = Math.max(0, h);
@@ -411,64 +303,23 @@
     init(ctx) {
       const st = ctx.state;
       const D = ctx.data;
-      st.phone = window.Story.isNarrow(); // one-column layout: cards cover the lower graphic
-      const [wLo, wHi] = (st.wait = waitWeeks(D));
-      const b = bank(D);
+      st.wait = waitWeeks(D);
       ensureDataBtn(ctx);
-
-      // Font sizes (px) as the chart classes resolve them, for SVG layout.
-      const probe = d3.select(ctx.viz).append('svg').style('position', 'absolute').style('width', '0').style('height', '0');
-      const F = (st.F = { f: fontPx(probe, ''), lg: fontPx(probe, 'label-lg') });
-      probe.remove();
-
-      const board = (st.board = el('div', 'rules-board' + (st.phone ? ' is-phone' : ''), ctx.viz));
+      const board = (st.board = el('div', 'rules-stage' + (window.Story.isNarrow() ? ' is-phone' : ''), ctx.viz));
       board.style.setProperty('--rules-dur', '0ms');
-      const ledger = el('ol', 'rules-ledger', board);
-      ledger.setAttribute('aria-hidden', 'true'); // the cards carry the rules for screen readers
-      const stage = el('div', 'rules-stage', board);
-
-      const end = endYear(D);
-      const heroes = [
-        { kicker: 'Share of book spending, central path', fig: split(D, end)['E-audiobook'] + '%',
-          sub: `of book spending on e-audiobooks by ${end}` },
-        { kicker: 'Target: people waiting per license', fig: `${wLo}-${wHi} weeks`, sub: 'longest wait for a hit, known in advance',
-          aside: ['Within the range, digital spending moves by about ', `$${d3.format('.0f')(rangeSpend(D) / 1e6)} million`,
-            ` over ${budgetYear(D)}-${end}.`] },
-        { kicker: 'Two e-audiobooks, two licenses', fig: usd0(breakEven(D)),
-          sub: ['a year of unlimited access to ', [D.theo.title], ' pays below this'] },
-        { kicker: 'Digital need each year, central path', fig: usdM1(b.banked),
-          sub: `banked by ${b.covered[b.covered.length - 1].year}, against ${usdM1(b.shortfall)} short in ` +
-            `${b.short[0].year}-${b.short[b.short.length - 1].year}` },
-      ];
-      st.items = [];
-      st.panels = ctx.steps.map((stepEl, i) => {
-        const h2 = stepEl.querySelector('h2');
-        const li = el('li', 'rl-item', ledger);
-        el('span', 'rl-num', li, String(i + 1));
-        el('span', 'rl-title', li, h2 ? h2.textContent.trim() : 'Rule ' + (i + 1));
-        st.items.push(li);
-
-        const hero = heroes[i];
-        const panel = el('div', 'rs-panel', stage);
-        el('p', 'rs-kicker', panel, hero.kicker);
-        const chart = el('div', 'rs-chart', panel);
-        const fig = el('p', 'rs-hero', panel);
-        el('span', 'rs-fig', fig, hero.fig);
-        const sub = el('span', 'rs-sub', fig);
-        [].concat(hero.sub).forEach((part) => (Array.isArray(part) ? el('em', null, sub, part[0])
-          : sub.appendChild(document.createTextNode(part))));
-        if (hero.aside) {
-          const aside = el('p', 'rs-aside', panel);
-          aside.appendChild(document.createTextNode(hero.aside[0]));
-          el('strong', null, aside, hero.aside[1]);
-          aside.appendChild(document.createTextNode(hero.aside[2]));
-        }
-        return { panel, chart };
+      const w = Math.max(10, Math.floor(board.clientWidth)), full = Math.max(10, Math.floor(board.clientHeight));
+      const boardTop = board.getBoundingClientRect().top - ctx.graphic.getBoundingClientRect().top;
+      st.panels = [drawSplit, drawTarget, drawLicense, drawBank].map((draw, i) => {
+        // On phones the step's card rests over the lower graphic, so the chart ends above it.
+        const card = window.Story.isNarrow() && ctx.steps[i].querySelector('.card');
+        const h = card ? Math.max(200, Math.min(full, window.innerHeight - card.offsetHeight - boardTop - 48)) : full;
+        const svg = d3.select(board).append('svg').attr('class', 'rules-panel').attr('width', w).attr('height', h)
+          .attr('viewBox', `0 0 ${w} ${h}`).attr('focusable', 'false').style('height', h + 'px');
+        svg.append('defs');
+        // Font sizes (px) as the chart classes resolve them, for layout.
+        draw(ctx, svg, w, h, { f: fontPx(svg, ''), lg: fontPx(svg, 'rules-text') });
+        return svg.node();
       });
-
-      // The charts are drawn into their laid-out boxes.
-      const draw = [drawSplit, drawTarget, drawLicense, drawBank];
-      st.drawn = st.panels.map((p, i) => draw[i](ctx, p.chart, F));
 
       // Entering the section fades the stage in (CSS hides it, instantly, while another section is current).
       if (!ctx.keep.sectionHook) {
@@ -483,11 +334,7 @@
       const st = ctx.state, D = ctx.data;
       const instant = prev === -1 || ctx.reduced;
       st.board.style.setProperty('--rules-dur', instant ? '0ms' : ctx.dur(520) + 'ms');
-      st.items.forEach((li, i) => {
-        li.classList.toggle('is-past', i < step);
-        li.classList.toggle('is-on', i === step);
-      });
-      st.panels.forEach((p, i) => p.panel.classList.toggle('is-on', i === step));
+      st.panels.forEach((p, i) => p.classList.toggle('is-on', i === step));
 
       const year = budgetYear(D);
       const end = endYear(D);
@@ -496,19 +343,16 @@
       const bk = bank(D);
       const levyDigital = (D.levy.added.find((d) => /e-books/i.test(d.item)) || { usd: 0 }).usd;
       const reader = int(D.theo.holds['E-audiobook']);
-      const ledger = (i) => `Rule ${i + 1} of 4, with the four rules listed at the left: Follow readers; Publish the wait; ` +
-        'Change the license; Bank the early surplus.';
+      const nth = (i) => `Rule ${i + 1} of 4.`;
       const descs = [
-        `${ledger(0)} Follow readers. Two 100% bars of book spending on the central path: ` +
+        `${nth(0)} Follow readers. Two 100% bars of book spending on the central path: ` +
           `${year} print ${a.Print}%, e-book ${a['E-book']}%, e-audiobook ${a['E-audiobook']}%; ${end} print ${b.Print}%, ` +
           `e-book ${b['E-book']}%, e-audiobook ${b['E-audiobook']}%.`,
-        `${ledger(1)} Publish the wait. A slider track from 2 to 20 people waiting per license with the peer range, ` +
-          `${lo} to ${hi}, marked: a hit’s longest wait is about ${st.wait[0]}-${st.wait[1]} weeks, known in advance. ` +
-          `Within the range, digital spending moves by about $${d3.format('.0f')(rangeSpend(D) / 1e6)} million.`,
-        `${ledger(2)} Change the license. ${D.theo.title} has ${reader} people waiting behind two-year ` +
-          `licenses, number ${reader} at the end; Braiding Sweetgrass has no queue with unlimited readers. ` +
-          `For ${D.theo.title}, a year of unlimited access pays below ${usd0(breakEven(D))}.`,
-        `${ledger(3)} Bank the early surplus. Annual columns on the central path: money covers need every year until ` +
+        `${nth(1)} Publish the wait. A slider track from 2 to 20 people waiting per license with the peer range, ` +
+          `${lo} to ${hi}, marked: a hit’s longest wait is about ${st.wait[0]}-${st.wait[1]} weeks, known in advance.`,
+        `${nth(2)} Change the license. ${D.theo.title} has ${reader} people waiting behind two-year ` +
+          `licenses, number ${reader} at the end; Braiding Sweetgrass has no queue with unlimited readers.`,
+        `${nth(3)} Bank the early surplus. Annual columns on the central path: money covers need every year until ` +
           `${bk.short[0].year - 1}, and need is larger from ${bk.short[0].year}. About ${usdM1(bk.banked)} is banked by ` +
           `${bk.short[0].year - 1}, against ${usdM1(bk.shortfall)} short after.`,
       ];
@@ -538,7 +382,8 @@
           // The libraries' notes are prose, so they read below the table rather than in a column.
           note: D.peers.map((p) => `${p.library}: ${p.note.charAt(0).toLowerCase()}${p.note.slice(1)}`).join(' ') +
             ` SPL publishes no holds-per-license rule. At ${lo} to ${hi} people per license and ${D.theo.loan_days}-day loans, ` +
-            `the last person in line waits about ${st.wait[0]}-${st.wait[1]} weeks.`,
+            `the last person in line waits about ${st.wait[0]}-${st.wait[1]} weeks. Within that range, the target moves ` +
+            `digital spending by about $${d3.format('.0f')(rangeSpend(D) / 1e6)} million over ${year}-${end}.`,
         });
       } else if (step === 2) {
         const lic = D.licenses;

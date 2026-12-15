@@ -1482,11 +1482,9 @@ def page_claims(d: dict, pub: Published) -> list[tuple[str, str]]:
     claim("8.2 card", f"the longest wait for a popular book would then be about {weeks_low} to {weeks_high} weeks.")
     claim("8.2 source", f"aims for {peers[0]['low']} holds per license for adult audiobooks")
     claim("8.2 source", f"for {peers[1]['low']} to {peers[1]['high']} for digital materials")
-    claim("8.2 presenter", f"a target of {low_peer} to {high_peer} holds per license")
     claim("8.3 card", f"For Theo of Golden, one license for every {n} people costs {dollars(cost_10)}.")
     bank = f"{covered[0]}-{covered[-1]} doesn't need for {short_years[0]}-{short_years[-1]}"
     claim("8.4 card", f"Keep what {bank}")
-    claim("8.4 presenter", f"keep what {bank}")
 
     # About the data
     claim("appendix", f"FY{sv.index.min()}-FY{sv.index.max()}")
