@@ -283,6 +283,8 @@ main { position: relative; }
    sits in the middle, so small differences in font rendering between browsers do not move them. Landscape screens
    below 900px wide use the desktop title too. */
 @media (min-width: 900px), (orientation: landscape) { #title .lede { max-width: 26.6em; text-wrap: wrap; } }
+/* The presenter says the setup aloud, so the slide keeps only the title and its queue. */
+:root[data-mode="presenter"] #title .lede { display: none; }
 /* The story's visual refrain under the title: a queue fading in from the left edge and ending in the ringed dot
    under the last digit, unlabeled (the hook labels it "you"). --s is the dot spacing; the dots and the ring use the hook's proportions (StoryQueue
    in hook.js), so step 1.1 opens on the same dot. */
