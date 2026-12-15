@@ -232,9 +232,10 @@
   /* ======================= layer 3: where the digital money goes (step 2) ======================= */
   /**
    * One 100% bar for 2023 (the year of the loan slide), in the form of the problem slide's budget bar: two rounded
-   * segments with a gap, each share inside in the display serif, the names above, the amount below. High-demand titles in the digital
-   * color, the rest faded. SPL's rounded wording stays as SPL wrote it ("almost $3 million"). No axis: the shares
-   * are written on the bar. 2024 (worded differently by SPL) is in the card and the data table.
+   * segments with a gap, each share inside in the display serif, the names above, the amount below. High-demand titles in ink
+   * (not the digital color: the whole bar is digital money), the rest faded. SPL's rounded wording stays as SPL
+   * wrote it ("almost $3 million"). No axis: the shares are written on the bar. 2024 (worded differently by SPL) is
+   * in the card and the data table.
    */
   function buildShare(ctx) {
     const st = ctx.state, F = st.F, D = ctx.data, W = ctx.width, narrow = st.narrow, k = st.k;
@@ -257,7 +258,7 @@
     const gap = 4;
     const x = d3.scaleLinear().domain([0, 1]).range([0, W]);
     const segs = [
-      { k: 'queue', v0: 0, v1: r.share, fill: ctx.color('Digital'), ink: ctx.color('--page'),
+      { k: 'queue', v0: 0, v1: r.share, fill: ctx.color('--ink'), ink: ctx.color('--page'),
         name: 'High-demand titles', sub: r.money, pct: d3.format('.0%')(r.share) },
       { k: 'rest', v0: r.share, v1: 1, fill: ctx.color('--fade'), ink: ctx.color('--ink-2'),
         // SPL gives only the high-demand amount and its share; the rest is estimated from the two.
