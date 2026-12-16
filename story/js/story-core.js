@@ -48,7 +48,7 @@
  * attribute `data-current`; no other section has it. It moves synchronously in Story.go to the TARGET's
  * section (before the scroll starts) and, for wheel and touch scrolling, when a stop crosses the midline.
  * CSS can therefore hide layers of a scene that is scrolling in or out, e.g.,
- *   #levy:not([data-current]) .lv-annual { opacity: 0; transition: none; }
+ *   #levy[data-current] ~ #rules .rules-stage { opacity: 0; transition: none; }
  * The utility class `.current-only` does this for any element. Story.emit('section', { el, prev }) fires
  * whenever the current section changes, and Story.emit('stop', { index, el }) on every Story.go.
  * Story.emit('step', { scene, step }) fires when a scene's active step changes.

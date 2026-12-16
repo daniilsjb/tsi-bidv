@@ -1428,27 +1428,8 @@ def page_claims(d: dict, pub: Published) -> list[tuple[str, str]]:
     claim("7.4 source", f"Assumes about {half_word} of digital spending goes to queues (SPL, 2024)")
     claim("7.4 source", f"the remaining money buys one license per about {pol['target']} holds instead of {n}.")
 
-    gaps, cumulative = scen["gaps"], scen["cumulative"]
     covered, short_years = scen["covered_years"]["Central"], scen["short_years"]["Central"]
     central_split = covered + short_years == LEVY_YEARS and covered == LEVY_YEARS[: len(covered)]
-    last = "Even at the slower pace, the early surplus doesn't last."
-    claim("7.5 card", true_or(central_split, last, "years do not split cleanly"))
-    runs_ahead = f"Through {max(covered)}, the library has more than it needs, and from {short_years[0]}, it has less."
-    claim("7.5 card", true_or(central_split, runs_ahead, "years do not split cleanly"))
-    late_gap = -sum(g for g in gaps["Central"] if g < 0)  # the central path's 2031-2033 shortfall
-    early_surplus = cumulative["Central"][max(covered)]
-    covers = true_or(0.85 <= early_surplus / late_gap < 1, "almost covers", f"is {early_surplus / late_gap:.0%} of")
-    claim(
-        "7.5 source",
-        f"The early surplus, about {millions(early_surplus)}, {covers} the late gap of about {millions(late_gap)}.",
-    )
-    first_short = scen["high_short"]
-    one_run = first_short is not None
-    one_run = one_run and all(gaps["High"][y] < 0 for y in LEVY_YEARS if y >= first_short)
-    one_run = one_run and all(gaps["High"][y] > 0 for y in LEVY_YEARS if y < first_short)
-    high_path = f"On the high path, the money falls short from {first_short}"
-    claim("7.5 source", true_or(one_run, high_path, "short years are not one run"))
-    claim("7.5 source", f"the levy's {millions(levy_digital)} spread evenly over {word(len(LEVY_YEARS))} years")
 
     # Four rules
     split = scen["split"]
@@ -1470,7 +1451,7 @@ def page_claims(d: dict, pub: Published) -> list[tuple[str, str]]:
     claim("8.2 source", f"for {peers[1]['low']} to {peers[1]['high']} for digital materials")
     claim("8.3 card", f"For Theo of Golden, one license for every {n} people costs {dollars(cost_10)}.")
     bank = f"{covered[0]}-{covered[-1]} doesn't need for {short_years[0]}-{short_years[-1]}"
-    claim("8.4 card", f"Keep what {bank}")
+    claim("8.4 card", true_or(central_split, f"Keep what {bank}", "years do not split cleanly"))
 
     # About the data
     claim("appendix", f"FY{sv.index.min()}-FY{sv.index.max()}")

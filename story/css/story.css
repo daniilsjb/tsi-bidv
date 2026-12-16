@@ -694,7 +694,7 @@ main { position: relative; }
   .step:not(.is-active) .card { opacity: 1; }
   .scene .current-only, .statement .current-only { opacity: 1 !important; }
   /* Layers that scenes hide while another section is current (rust/ochre rule) print in full. */
-  #rules .rules-stage, #levy .viz .lv-annual .lv-cols, #levy .viz .lv-annual .lv-legend .lv-out { opacity: 1 !important; }
+  #rules .rules-stage { opacity: 1 !important; }
   .card { box-shadow: none; max-width: none; }
   .statement, #title { min-height: 0; padding: 32px 0; break-after: page; }
 }

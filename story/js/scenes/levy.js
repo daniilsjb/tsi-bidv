@@ -1,4 +1,4 @@
-/* levy.js - scene 7, "What the levy can pay for" (side layout, 5 steps).
+/* levy.js - scene 7, "What the levy can pay for" (side layout, 4 steps).
  *
  *   7.1  A full-width 100% bar of the $14.1M the levy adds for materials: digital $9.4M (rust) and print $4.7M
  *        (blue), each share written on its segment and each value and name above it; a curly brace under the bar
@@ -14,19 +14,11 @@
  *   7.4  Low appears quietly; High grows past both lines to the edge of the fixed $0-25M scale, labeled
  *        "About $12M short, even with print savings" (High need - levy digital money - High's own print savings).
  *        "Covered if print savings move to digital" steps back to --muted (full opacity).
- *   7.5  Crossfade (new unit: per year) to one column per year, 2027-2033: the money available minus the need, above the
- *        zero line when money is left over (hatched neutral) and below it when it is short (hatched rust). Each run of
- *        years carries a brace on its own side with the run's total, the slide's two emphasized figures. A Central /
- *        High segmented control morphs the columns and the zero line together.
- *        Every visit to 7.5 from another step or scene opens on Central; a resize or theme redraw keeps the
- *        viewer's choice (ctx.keep.levyPath is the one state).
  *
  * Steps 7.2-7.4 share one fixed, zero-based scale, titled "Extra digital need, 2027-2033 total". render()
  * draws the full state of a step from the current DOM: transitions start where the marks are, so PageUp
  * reverses every morph and any jump works. Solid rust is money (7.1), hatched rust is projected need
- * (7.2-7.5); the need marks wait until the 7.1 segment has collapsed. At the scene boundary with rules, the
- * annual layer sits in a gate (g.lv-gate) that CSS hides at once while #levy is not [data-current] and shows
- * again, after a short delay, when it is (levy.css).
+ * (7.2-7.4); the need marks wait until the 7.1 segment has collapsed. The year-by-year view is rule 4's (rules.js).
  * Hatched (projected) marks carry a thin outline in their series color, inset so the 2px gaps stay 2px.
  * Marks are pointer-only (Story.bindTip): the card, the description, and "Data" carry every value; the need
  * bars' tooltips and the table keep the e-audiobook / e-book split.
@@ -42,13 +34,10 @@
   const BASIS_SHORT = { ...BASIS, Low: 'growth halved' };
   const PARTS = ['E-audiobook', 'E-book']; // the split the tooltips and the table give
   const NEED_KEY = 'Digital'; // the need bars' one legend key, named as in 7.1
-  const PATHS = ['Central', 'High']; // the annual view's control
   const PRICES = 'at 2023 prices, no inflation added';
-  const ROUNDED = 'Rounded; parts may not add up exactly.';
   // 7.2-7.4 say what the bars measure once, in the title: no subtitle (the dashed line names the levy money)
   // and no axis caption (the ticks are dollars; the title gives the period, "extra" the basis; 2025 is in Sources).
   const TITLE_TOTALS = 'Extra digital spending needed over 2027-2033';
-  const TITLE_ANNUAL = 'Digital money left over or short each year';
   const T = { out: 320, shrink: 520, lift: 400, collapse: 300, grow: 620, fade: 420, slide: 760, draw: 460 };
   const SW = 1.25; // outline of hatched (projected) marks, in their series color
   const IN = SW / 2; // inset that keeps the outline inside the mark's box
@@ -90,15 +79,9 @@
     const rr = Math.min(r, w, h / 2);
     return `M${x},${y}H${x + w - rr}A${rr},${rr} 0 0 1 ${x + w},${y + rr}V${y + h - rr}A${rr},${rr} 0 0 1 ${x + w - rr},${y + h}H${x}Z`;
   }
-  /** Column from a baseline, rounded at its data end: up for h > 0, down for h < 0. */
-  function vbar(x, base, w, h, r) {
-    const rr = Math.min(r, Math.abs(h), w / 2), d = h < 0 ? -1 : 1, sweep = h < 0 ? 0 : 1;
-    return `M${x},${base}V${base - h + d * rr}A${rr},${rr} 0 0 ${sweep} ${x + rr},${base - h}H${x + w - rr}A${rr},${rr} 0 0 ${sweep} ${x + w},${base - h + d * rr}V${base}Z`;
-  }
-  /** Curly brace under the span [xa, xb], its arms at y, its tip pointing down at the middle, 2 * arm tall.
-   *  A negative arm turns it over: a brace above the span, its tip pointing up. */
+  /** Curly brace under the span [xa, xb], its arms at y, its tip pointing down at the middle, 2 * arm tall. */
   function hbrace(xa, xb, y, arm) {
-    const mid = (xa + xb) / 2, q = Math.min(Math.abs(arm) * 1.6, (xb - xa) / 4), yb = y + arm;
+    const mid = (xa + xb) / 2, q = Math.min(arm * 1.6, (xb - xa) / 4), yb = y + arm;
     return `M${xa},${y}Q${xa},${yb} ${xa + q},${yb}H${mid - q}Q${mid},${yb} ${mid},${yb + arm}` +
       `Q${mid},${yb} ${mid + q},${yb}H${xb - q}Q${xb},${yb} ${xb},${y}`;
   }
@@ -187,7 +170,7 @@
     const P = {
       digital: add['E-books and e-audiobooks'], physical: add['Physical books'], peak: add['Peak Picks'],
       staff: add['Collections staffing'], need: sc.extra_digital, rates: sc.rates, savings: sc.print_savings,
-      cpc: sc.cost_per_checkout, annual: {},
+      cpc: sc.cost_per_checkout,
     };
     P.materials = P.digital + P.physical + P.peak;
     P.share = shares({ digital: P.digital, physical: P.physical, peak: P.peak }); // 67 + 15 + 18 = 100
@@ -199,8 +182,6 @@
     P.highShort = P.need.High.total - P.highMoney;
     P.highRatio = P.need.High.total / P.highMoney;
     P.xmax = Math.max(25e6, Math.ceil(P.need.High.total / 5e6) * 5e6);
-    SCEN.forEach((s) => { P.annual[s] = sc.annual.filter((r) => r.scenario === s).sort((a, b) => a.year - b.year); });
-    P.years = P.annual.Central.map((r) => r.year);
     return P;
   }
 
@@ -238,7 +219,7 @@
     SCEN.forEach((s) => { lay.hdr[s] = header(S, s, BASIS_SHORT[s], fmtM(P.need[s].total), x(P.need[s].total), W, x(P.digital) - 8); });
 
     // Title block for 7.2-7.4 (the shared chart-title style), wrapped where it does not fit on one line.
-    lay.titleBase = S.titleBase;
+    lay.titleBase = Math.round(S.fsL * 0.92);
     lay.titleLh = Math.round(S.fsL * 1.25);
     lay.titleLines = wrapLines(svg, TITLE_TOTALS, 'chart-title', W);
     const titleH = () => Math.round(lay.titleBase + (lay.titleLines.length - 1) * lay.titleLh + S.fsL * 0.3);
@@ -282,7 +263,7 @@
         add('gA', 0.05, lh * 0.35);
         add('gT', 0.05, lh * 0.5);
       }
-      // The title stays at the top (on 7.5's title baseline); spare height goes above the chart, as before.
+      // The title stays at the top; spare height goes above the chart, as before.
       const stack = (spare) => {
         let y = titleH() + g.gT + spare;
         lay.labTop = y;
@@ -534,199 +515,6 @@
     };
   }
 
-  /* ---------- layout + build: step 7.5 (annual columns) ---------- */
-  function buildAnnual(ctx, S) {
-    const { svg, P } = S;
-    const W = ctx.width, H = ctx.height;
-    const A = (S.ann = {});
-    // The gate is CSS-only (levy.css: hidden at once while #levy is not [data-current]); d3 animates the layer.
-    S.gate = svg.append('g').attr('class', 'lv-gate');
-    const g = (S.gAnn = S.gate.append('g').attr('class', 'lv-annual'));
-
-    // The title, left of the segmented control (HTML, top right), after the two digital formats' icons.
-    const tRow = S.tRow;
-    ['tablet', 'headphones'].forEach((name, i) => L.icon(g, name, { x: i * (S.fsL + 2), y: tRow.base - S.fsL * 0.84, size: S.fsL }));
-    tRow.lines.forEach((t, i) => g.append('text').attr('class', 'chart-title lv-title')
-      .attr('x', i ? 0 : titleIndent(S)).attr('y', tRow.base + i * S.fsL * 1.25).text(t));
-
-    A.x = d3.scaleBand().domain(P.years).range([0, W]).paddingInner(0.24).paddingOuter(0.04);
-    // Values and years take the large size where seven of them fit side by side, else (phones) the base size.
-    A.cls = L.measure(svg, '−$0.0M', 'label-lg') <= A.x.step() - 4 ? 'lv-lg' : null;
-    A.fs = A.cls ? S.fsL : S.fs;
-    A.top = tRow.bottom + Math.round(S.fsL * 0.5);
-    A.bottom = (S.btn.left < W ? Math.min(H, S.btn.top) : H) - Math.round(S.fsL * 0.5);
-
-    // Columns with full-height hover targets.
-    A.cols = g.append('g').attr('class', 'lv-cols').selectAll('g').data(P.years).join('g').attr('class', 'lv-mark');
-    A.cols.append('rect').attr('class', 'hit').attr('rx', 4)
-      .attr('x', (d) => A.x(d) - (A.x.step() - A.x.bandwidth()) / 2 + 2).attr('width', A.x.step() - 4)
-      .attr('y', A.top).attr('height', Math.max(0, A.bottom - A.top));
-    A.cols.append('path').attr('class', 'lv-col lv-out');
-    Story.bindTip(A.cols, (yr) => {
-      const path = ctx.keep.levyPath || 'Central';
-      const r = P.annual[path].find((q) => q.year === yr);
-      return tip(`${yr} · ${path} path`, [
-        ['Extra digital need', fmtM(r.need, 2)],
-        ['Money available', fmtM(r.available, 2)],
-        [r.gap >= 0 ? 'Left over' : 'Short by', fmtM(Math.abs(r.gap), 2)],
-        ['Running total since 2027', fmtSigned(r.cumulative)],
-      ], `Available = levy ${fmtM(r.levy_digital, 2)} + print savings ${fmtM(r.print_savings, 2)}. ${ROUNDED}`);
-    });
-    A.zero = g.append('line').attr('class', 'lv-zero').attr('x1', 0).attr('x2', W);
-    A.labels = g.append('g').attr('class', 'lv-labels').attr('pointer-events', 'none');
-    A.now = null; // the geometry on screen (see annualGeo), so a path toggle morphs from where the columns are
-  }
-  const titleIndent = (S) => 2 * (S.fsL + 2) + 6;
-
-  /** The 7.5 title: beside the Growth path control where it fits, else below it, wrapped where it must.
-   *  Also sets the title baseline 7.2-7.4 share. */
-  function titleRow(ctx, S) {
-    const fsL = S.fsL, indent = titleIndent(S);
-    const beside = indent + L.measure(S.svg, TITLE_ANNUAL, 'chart-title') <= ctx.width - S.ctl.w - 24;
-    const lines = beside ? [TITLE_ANNUAL] : wrapLines(S.svg, TITLE_ANNUAL, 'chart-title', ctx.width - indent);
-    const base = Math.round(beside ? Math.max(fsL * 0.92, S.ctl.mid + fsL * 0.36) : S.ctl.h + 8 + fsL * 0.92);
-    const bottom = base + Math.round(fsL * (0.3 + 1.25 * (lines.length - 1)));
-    S.tRow = { lines, base, bottom: beside ? Math.max(S.ctl.h, bottom) : bottom };
-    S.titleBase = beside ? base : Math.round(fsL * 0.92);
-  }
-
-  /** Group the years into runs of money left over and money short, each with its total. */
-  function runsOf(rows) {
-    const runs = [];
-    rows.forEach((r) => {
-      const short = r.gap < 0, last = runs[runs.length - 1];
-      if (last && last.short === short) last.rows.push(r); else runs.push({ short, rows: [r] });
-    });
-    runs.forEach((u) => { u.total = `${fmtM(Math.abs(d3.sum(u.rows, (r) => r.gap)))} ${u.short ? 'short' : 'left over'}`; });
-    return runs;
-  }
-
-  /** Where the zero line and the column ends go: the columns fill the height that the labels on each side leave. */
-  function annualGeo(S, rows, runs) {
-    const A = S.ann;
-    const braced = (short) => runs.some((u) => u.short === short && u.rows.length > 1);
-    const room = (short) => A.fs * 1.5 + (braced(short) ? A.fs * 0.8 + S.fsL * 1.3 : 0);
-    const hi = Math.max(0, d3.max(rows, (r) => r.gap)), lo = Math.min(0, d3.min(rows, (r) => r.gap));
-    const y = d3.scaleLinear().domain([lo, hi]).range([A.bottom - room(true), A.top + room(false)]);
-    return { zero: y(0), h: rows.map((r) => y(0) - y(r.gap)) };
-  }
-
-  function placeColumns(ctx, S, geo) {
-    const A = S.ann;
-    A.now = geo;
-    A.zero.attr('y1', geo.zero).attr('y2', geo.zero);
-    A.cols.select('path.lv-col').each(function (yr, i) {
-      const h = geo.h[i], d = h < 0 ? -1 : 1;
-      // The outline is inset (see SW); a collapsed column has none, or it would paint a hairline on the zero line.
-      d3.select(this).attr('d', vbar(A.x(yr) + IN, geo.zero - d * IN, A.x.bandwidth() - SW, d * Math.max(0, Math.abs(h) - SW), 4 - IN))
-        .attr('fill', fill(S, 'hatch', h < 0 ? 'Digital' : '--muted')).attr('stroke', h < 0 ? ctx.color('Digital') : 'var(--muted)')
-        .style('stroke-width', Math.abs(h) < 0.5 ? '0px' : SW + 'px');
-    });
-  }
-
-  /** Each column's value at its end and its year across the zero line from it; each run's total on a brace beyond
-   *  the values, on the run's own side. */
-  function drawLabels(ctx, S, rows, runs, geo, anim, delay) {
-    const A = S.ann;
-    A.labels.interrupt().selectAll('*').remove();
-    const put = (x, y, t, cls, anchor = 'middle') => A.labels.append('text').attr('class', cls)
-      .attr('x', x).attr('y', y).attr('text-anchor', anchor).text(t);
-    const asc = A.fs * 0.72; // the figures' height
-    const gap = A.fs * 0.4;
-    rows.forEach((r, i) => {
-      const cx = A.x(r.year) + A.x.bandwidth() / 2, end = geo.zero - geo.h[i], short = r.gap < 0;
-      put(cx, short ? geo.zero - gap : geo.zero + gap + asc, r.year, A.cls);
-      const run = runs.find((u) => u.rows.includes(r));
-      const y = short ? end + gap + asc : end - gap;
-      if (run.rows.length > 1) { put(cx, y, (short ? '−' : '') + fmtM(Math.abs(r.gap)), A.cls); return; }
-      // A run of one year needs no brace: its total is the column's value.
-      const half = L.measure(S.svg, run.total, 'label-lg') / 2;
-      put(clamp(cx, half, ctx.width - half), y, run.total, 'label-lg');
-    });
-    runs.filter((u) => u.rows.length > 1).forEach((u) => {
-      const ends = u.rows.map((r) => geo.zero - geo.h[rows.indexOf(r)]);
-      const xa = A.x(u.rows[0].year), xb = A.x(u.rows[u.rows.length - 1].year) + A.x.bandwidth();
-      const d = u.short ? 1 : -1, arm = A.fs * 0.3;
-      const y = (u.short ? d3.max(ends) : d3.min(ends)) + d * (gap + asc + A.fs * 0.35);
-      A.labels.append('path').attr('class', 'lv-brace').attr('d', hbrace(xa, xb, y, d * arm));
-      const tipY = y + d * 2 * arm, half = L.measure(S.svg, u.total, 'label-lg') / 2;
-      put(clamp((xa + xb) / 2, half, ctx.width - half), u.short ? tipY + S.fsL * 0.95 : tipY - S.fsL * 0.3, u.total, 'label-lg');
-    });
-    A.labels.style('opacity', anim ? 0 : 1);
-    tr(A.labels, anim, T.fade, delay).style('opacity', 1);
-  }
-
-  /** Draw the annual view for a path: the columns and the zero line morph together, then the labels come in at
-   *  their new places. `grow` starts the columns from the zero line (a fresh crossfade in). */
-  function drawAnnual(ctx, S, path, anim, delay, grow) {
-    const A = S.ann;
-    const rows = S.P.annual[path], runs = runsOf(rows);
-    const to = annualGeo(S, rows, runs);
-    if (anim) {
-      if (grow || !A.now) placeColumns(ctx, S, { zero: to.zero, h: rows.map(() => 0) });
-      const mix = d3.interpolate(A.now, to);
-      // d3 reuses the interpolated object, so each frame keeps its own copy.
-      S.gAnn.select('.lv-cols').transition('morph').duration(T.grow).delay(delay).ease(d3.easeCubicInOut)
-        .tween('columns', () => (t) => { const m = mix(t); placeColumns(ctx, S, { zero: m.zero, h: m.h.slice() }); });
-    } else placeColumns(ctx, S, to);
-    drawLabels(ctx, S, rows, runs, to, anim, delay + T.grow * 0.8);
-  }
-
-  function describeAnnual(ctx, S, path) {
-    const parts = runsOf(S.P.annual[path]).map((u) => {
-      const a = u.rows[0].year, b = u.rows[u.rows.length - 1].year;
-      return `${a === b ? a : `${a}-${b}`}: ${u.total} (${u.rows.map((r) => `${r.year} ${fmtM(Math.abs(r.gap))}`).join(', ')})`;
-    });
-    const end = S.P.annual[path][S.P.annual[path].length - 1].cumulative;
-    ctx.describe(`${TITLE_ANNUAL}, ${path} path: one column per year, 2027-2033, above the zero line for money left over and below it for money short, once the extra digital need, compared with 2025, is paid from the levy’s ${fmtM(S.P.digital)}, spread evenly over seven years, plus that year’s print savings. ${parts.join('; ')}. If every surplus is saved, the running total by 2033 is ${fmtSigned(end, 1)}.`);
-  }
-
-  /* ---------- the Central / High control ---------- */
-  function buildControls(ctx, S) {
-    const wrap = document.createElement('div');
-    wrap.className = 'viz-controls lv-controls';
-    const lab = document.createElement('span');
-    lab.className = 'lv-ctl-label';
-    lab.id = 'lv-path-label';
-    lab.textContent = 'Growth path';
-    const seg = document.createElement('div');
-    seg.className = 'seg';
-    seg.setAttribute('role', 'group');
-    seg.setAttribute('aria-labelledby', lab.id);
-    S.ctlButtons = PATHS.map((p) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.textContent = p;
-      b.setAttribute('aria-pressed', 'false');
-      b.addEventListener('click', () => {
-        if ((ctx.keep.levyPath || 'Central') === p) return;
-        ctx.keep.levyPath = p;
-        syncControls(S, p);
-        S.svg.selectAll('.lv-annual *').interrupt().interrupt('morph');
-        drawAnnual(ctx, S, p, !ctx.reduced, 0, false);
-        describeAnnual(ctx, S, p);
-      });
-      seg.appendChild(b);
-      return b;
-    });
-    wrap.append(lab, seg);
-    ctx.graphic.appendChild(wrap);
-    S.ctlEl = wrap;
-    const gr = ctx.viz.getBoundingClientRect();
-    const cr = wrap.getBoundingClientRect();
-    S.ctl = { w: Math.ceil(gr.right - cr.left), h: Math.max(0, Math.ceil(cr.bottom - gr.top)),
-      mid: Math.max(0, (cr.top + cr.bottom) / 2 - gr.top) };
-  }
-  function syncControls(S, path) {
-    S.ctlButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.textContent === path)));
-  }
-  function showControls(ctx, S, on, delay) {
-    const el = S.ctlEl;
-    el.style.transitionDelay = on && !ctx.reduced ? delay + 'ms' : '0ms';
-    el.classList.toggle('is-on', on);
-    if (on) el.removeAttribute('inert'); else el.setAttribute('inert', '');
-  }
-
   /* ---------- tables ---------- */
   function tableFor(ctx, S, step) {
     const P = S.P;
@@ -744,24 +532,6 @@
           { item: 'Collections staffing (not materials)', usd: P.staff, share: null },
         ],
         csv: 'data/levy.csv',
-      };
-    }
-    if (step === 4) {
-      return {
-        title: 'Extra digital need and money available, by year',
-        caption: `Illustrative projection: extra digital need compared with 2025, 2023 cost per checkout, ${PRICES}. Available = levy digital money / 7 + that year’s print savings. A plus sign means money to spare; a minus sign, a gap. ${ROUNDED}`,
-        columns: [
-          { key: 'scenario', label: 'Path' }, { key: 'year', label: 'Year' },
-          { key: 'need', label: 'Need', format: (v) => fmtM(v, 2) },
-          { key: 'levy_digital', label: 'Levy', format: (v) => fmtM(v, 2) },
-          { key: 'print_savings', label: 'Print savings', format: (v) => fmtM(v, 2) },
-          { key: 'available', label: 'Available', format: (v) => fmtM(v, 2) },
-          { key: 'gap', label: 'Available minus need', format: (v) => fmtSigned(v) },
-          { key: 'cumulative', label: 'Running total', format: (v) => fmtSigned(v) },
-        ],
-        rows: () => PATHS.flatMap((p) => P.annual[p]),
-        csv: 'data/scenarios_annual.csv',
-        note: 'The CSV also has the low path.',
       };
     }
     return {
@@ -799,7 +569,7 @@
             : `runs ${fmtM(-P.spare)} past it: short, even with print savings.`),
       `Low path (digital growth halved, an assumption): ${fmtM(P.need.Low.total)}, under both lines. High path (January-August 2026 growth): ${fmtM(P.need.High.total)}, ${timesWords(P.highRatio)} the levy and print savings together (${fmtM(P.highMoney)} with the high path’s own savings): ${fmtM(P.highShort)} short, even with print savings. It runs past both lines to the edge of the scale. Costs are held ${PRICES}, so the real need is likely higher.`,
     ];
-    if (step <= 3) ctx.describe(t[step]);
+    ctx.describe(t[step]);
   }
 
   /* ---------- scene ---------- */
@@ -817,51 +587,27 @@
       const vr = ctx.viz.getBoundingClientRect();
       const br = btn ? btn.getBoundingClientRect() : null;
       S.btn = br && br.width ? { left: br.left - vr.left, top: br.top - vr.top } : { left: ctx.width + 1, top: ctx.height + 1 };
-      buildControls(ctx, S);
-      titleRow(ctx, S);
       S.lay = layoutBars(ctx, S);
       buildBars(ctx, S);
-      buildAnnual(ctx, S);
-
-      // Every visit to 7.5 opens on the central path (the card speaks about it). Returning from the rules
-      // scene does not re-render (levy's step is still 7.5), so the path resets when levy becomes the current
-      // section again: synchronously, while the annual layer's gate is still closed (levy.css), so the redraw
-      // is never seen. Resizes and theme changes do not change the section, so they keep the viewer's choice.
-      // Registered once: init re-runs on every resize.
-      if (!ctx.keep.sectionHooked) {
-        ctx.keep.sectionHooked = true;
-        Story.on('section', ({ el, prev }) => {
-          if (el !== ctx.el || prev === ctx.el) return;
-          if ((ctx.keep.levyPath || 'Central') === 'Central') return;
-          ctx.keep.levyPath = 'Central';
-          const St = ctx.state;
-          if (!St.ctlButtons || ctx.step !== 4) return; // another step: render() resets it on the way back
-          syncControls(St, 'Central');
-          St.svg.selectAll('.lv-annual *').interrupt().interrupt('morph');
-          drawAnnual(ctx, St, 'Central', false, 0, false);
-          describeAnnual(ctx, St, 'Central');
-        });
-      }
     },
 
     render(ctx, step, prev) {
       const S = ctx.state, P = S.P, lay = S.lay;
       const anim = prev !== -1 && prev !== step && !ctx.reduced;
-      S.svg.selectAll('*').interrupt().interrupt('morph');
+      S.svg.selectAll('*').interrupt();
       const C = S.rows.Central, Lo = S.rows.Low, Hi = S.rows.High;
 
       // Which layers are on screen now, from the DOM (a transition may have been cut short): the 7.1 segment
-      // or the annual columns (rustNow), and the 7.2-7.4 need bars (barsNow).
-      const rustNow = isOn(S.mag) || isOn(S.gAnn);
+      // (rustNow), and the 7.2-7.4 need bars (barsNow).
+      const rustNow = isOn(S.mag);
       const barsNow = isOn(S.legend) || SCEN.some((s) => isOn(S.rows[s].bar));
       const liftNow = prev === 0 && isOn(S.mag);
       // tIn: when the incoming colored marks may start; tInk: when incoming ink (text, axes) may start.
       let tIn = 0, tInk = 0;
       if (anim) {
-        // The need bars wait for the 7.1 segment; a change of unit (annual <-> totals) is a sequential crossfade.
+        // The need bars wait for the 7.1 segment.
         if (bars(step) && rustNow) tIn = liftNow ? T.shrink + T.lift + T.collapse + 40 : T.out + 40;
-        if (step === 0 && (barsNow || isOn(S.gAnn))) tIn = T.out + 40;
-        if (step === 4 && (barsNow || isOn(S.g71))) tIn = T.out + 40;
+        if (step === 0 && barsNow) tIn = T.out + 40;
         tInk = tIn ? Math.min(tIn, T.out) : 0;
       }
 
@@ -929,10 +675,8 @@
         S.lane.style('visibility', null);
         tr(S.lane, anim, savFirst && prev <= 1 ? T.slide : T.fade, dLane).attr('transform', 'translate(0,0)').style('opacity', 1);
       } else if (anim && isOn(S.lane)) {
-        // Into 7.5 the lane leaves with the other totals layers (quick, ease-out), so it never lingers alone.
-        const t = S.lane.transition().duration(step === 4 ? T.out * 0.6 : T.out + 80)
-          .ease(step === 4 ? d3.easeCubicOut : d3.easeCubicIn).style('opacity', 0);
-        if (step <= 1) t.attr('transform', `translate(0,${lay.slideDy * 0.5})`);
+        const t = S.lane.transition().duration(T.out + 80).ease(d3.easeCubicIn).style('opacity', 0);
+        t.attr('transform', `translate(0,${lay.slideDy * 0.5})`);
         t.on('end', function () { d3.select(this).style('visibility', 'hidden'); });
       } else S.lane.style('opacity', 0).style('visibility', 'hidden');
       const docked = savFirst && anim && prev <= 1 ? dLane + T.slide - 120 : dLane;
@@ -956,10 +700,7 @@
             tr(row.seg, anim, dur, delay).attr('d', row.geo.on).style('stroke-width', ON_W);
           }
         } else if (anim && wasOn) {
-          const shrink = step === 0 || (step >= 1 && step <= 3);
-          if (shrink) {
-            row.seg.transition().duration(T.out).ease(d3.easeCubicIn).attr('d', row.geo.off).style('stroke-width', OFF_W);
-          }
+          row.seg.transition().duration(T.out).ease(d3.easeCubicIn).attr('d', row.geo.off).style('stroke-width', OFF_W);
           row.bar.transition().duration(T.out).ease(d3.easeCubicIn).style('opacity', 0)
             .on('end', function () { d3.select(this).style('visibility', 'hidden'); });
         } else {
@@ -993,23 +734,7 @@
       layer(Hi.times, step === 3, anim, hiDelay + Math.round(T.grow * 1.45) - 100);
       layer(S.legend, cOn, anim, tIn);
 
-      /* ---- 7.5: annual view ---- */
-      if (step === 4) {
-        // Each visit opens on the central path, in both motion modes; a redraw (prev -1) keeps the choice.
-        if (prev !== 4 && prev !== -1) ctx.keep.levyPath = 'Central';
-        const path = ctx.keep.levyPath || 'Central';
-        syncControls(S, path);
-        const fresh = !isOn(S.gAnn);
-        layer(S.gAnn, true, anim, tIn, T.fade);
-        drawAnnual(ctx, S, path, anim, tIn + (anim ? 80 : 0), fresh && anim);
-        showControls(ctx, S, true, tIn);
-        describeAnnual(ctx, S, path);
-      } else {
-        layer(S.gAnn, false, anim, 0, T.out);
-        showControls(ctx, S, false, 0);
-        describe(ctx, S, step);
-      }
-
+      describe(ctx, S, step);
       ctx.table(tableFor(ctx, S, step));
     },
   });

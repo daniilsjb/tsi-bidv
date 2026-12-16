@@ -1,15 +1,10 @@
 /* Scene-specific styles for the "levy" scene (js/scenes/levy.js). Every rule is scoped to #levy:
-   the levers scene reuses some lv- class names (lv-controls, lv-key, lv-lane, lv-axis). */
+   the levers scene reuses some lv- class names (lv-key, lv-lane, lv-axis). */
 
 /* Reference lines: dashed ink (the one place dashes are used: thresholds, not grids). */
 #levy .viz .lv-ref { stroke: var(--ink); stroke-width: 1.6px; stroke-dasharray: 6 5; fill: none; }
 #levy .viz .lv-baseline { stroke: var(--axis); stroke-width: 1px; shape-rendering: crispEdges; }
 #levy .viz .lv-brace { stroke: var(--ink-2); stroke-width: 1.6px; fill: none; stroke-linecap: round; stroke-linejoin: round; }
-/* 7.5: the zero line between money left over and money short, and the values and years in the large size. */
-#levy .viz .lv-zero { stroke: var(--ink); stroke-width: 2px; }
-#levy .viz .lv-labels text { fill: var(--ink); }
-#levy .viz .lv-lg { font-size: var(--chart-font-lg); }
-
 /* Hatched (projected) marks and their legend squares: a thin outline in the series color (set in levy.js),
    inset by half its width so the marks keep their size and their 2px gaps. */
 #levy .viz .lv-out { stroke-width: 1.25px; stroke-linejoin: round; }
@@ -34,25 +29,3 @@
 
 /* Tooltip footnote. The shared tooltip lives in <body>, outside #levy; the class name is levy's own. */
 .tooltip .lv-tt-foot { margin-top: 6px; color: var(--ink-2); font-size: 0.85em; line-height: 1.35; max-width: 18em; }
-
-/* The Central / High control: projector-sized, shown only in the annual view. */
-#levy .lv-controls { font-size: var(--chart-font); gap: 10px; opacity: 0; visibility: hidden;
-  transition: opacity 0.3s ease, visibility 0s linear 0.3s; }
-#levy .lv-controls.is-on { opacity: 1; visibility: visible; transition: opacity 0.4s ease, visibility 0s linear 0s; }
-#levy .lv-ctl-label { font-weight: 600; color: var(--ink-2); }
-#levy .lv-controls .seg button { font-size: 0.92em; min-height: 36px; padding: 0.38em 1.05em; }
-:root[data-motion="off"] #levy .lv-controls, :root[data-motion="off"] #levy .lv-controls.is-on { transition: none; }
-@media (prefers-reduced-motion: reduce) { #levy .lv-controls, #levy .lv-controls.is-on { transition: none; } }
-@media (max-width: 899px) and (orientation: portrait) { /* the phone layout; landscape keeps clear of the chapter dots */
-  #levy .lv-controls { top: 3svh; right: 16px; max-width: none; }
-  #levy .lv-controls .seg button { min-height: 32px; padding: 0.3em 0.9em; }
-}
-
-/* Scene boundary with rules (8.1 opens on the e-book ochre): only the columns of 7.5 are gated on the engine's data-current. They vanish at once when levy stops being the
-   current section and come back after a short delay when it is current again, so rust and ochre never share
-   the screen, while the rest of the 7.5 chart (title, zero line, labels, control) stays with its card.
-   d3 animates the enclosing layers, never that element's opacity, so CSS and d3 never fight. */
-#levy .viz .lv-annual .lv-cols { transition: opacity 0.2s ease 0.3s; }
-#levy:not([data-current]) .viz .lv-annual .lv-cols { opacity: 0; transition: none; }
-:root[data-motion="off"] #levy .viz .lv-annual .lv-cols { transition: none; }
-@media (prefers-reduced-motion: reduce) { #levy .viz .lv-annual .lv-cols { transition: none; } }
