@@ -341,6 +341,10 @@ main { position: relative; }
 .statement .close-rules { margin: 1.1em 0 0; padding-left: 1.6em; font: 500 calc(var(--step-text) * 1.4)/1.3 var(--display); color: var(--ink); }
 .statement .close-rules li + li { margin-top: 0.15em; }
 .statement .close-rules li::marker { font: italic 400 1em var(--display); color: var(--accent); }
+/* The sign-off, in the agenda's italic oxblood: larger than the rules, just under the headline in presenter mode. */
+.statement .close-thanks { margin-top: 1.1em; font: italic 400 calc(var(--step-text) * 1.9)/1.15 var(--display); color: var(--accent); white-space: nowrap; }
+/* A pen stroke with one loop, as under a signature, in place of a period. */
+.close-flourish { display: inline-block; width: 2.4em; height: 0.64em; margin-left: 0.16em; vertical-align: -0.08em; overflow: visible; }
 #close .lede { font-size: var(--step-text); margin-top: 1.4em; }
 /* The agenda: the four parts after the decision's question, numbered as the close numbers its rules. */
 .statement .agenda-parts { margin: 0.9em 0 0; padding-left: 1.6em; font: 500 calc(var(--step-text) * 1.6)/1.3 var(--display); color: var(--ink); }
@@ -495,6 +499,7 @@ main { position: relative; }
 /* Short landscape screens (at most 500px tall): smaller type and tighter spacing too. */
 @media (max-width: 899px) and (max-height: 500px) and (orientation: landscape) {
   :root { --step-text: 0.9rem; --step-head: 1.12rem; }
+  .statement .close-thanks { margin-top: 0.55em; } /* clear of the corner buttons */
   .scene > .graphic, .scene[data-overlay] > .graphic { padding-top: 2vh; padding-bottom: 2vh; }
   .step { padding: 3vh 0; }
   .card { padding: 0.75em 0.9em; }
