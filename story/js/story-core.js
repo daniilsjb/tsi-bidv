@@ -723,6 +723,9 @@
     if (i < 0 || i >= stops.length) return;
     shownStop = i;
     markCurrent(stops[i]);
+    // The slide number counts the stops from the title, which shows none; the appendix is a page, not a slide.
+    const num = document.querySelector('.slide-number');
+    if (num) num.textContent = i > 0 && i !== appendixIdx ? i + 1 : '';
     if (i > 0) root.classList.add('has-moved');
   }
   Story.current = () => ({ index: shownStop, el: stops[shownStop] || null, section: currentSection });

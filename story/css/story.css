@@ -142,6 +142,13 @@ strong { font-weight: 600; }
 .chapters a[aria-current="step"]::after { background: var(--accent); border-color: var(--accent); width: 10px; height: 10px; }
 .chapters a:hover .label, .chapters a:focus-visible .label { opacity: 1; transform: translate(0, -50%); }
 
+/* The slide number, in the right margin: centered under the chapter dots (14px + half of 24px from the edge) and level
+   with the foot row. The phone layout has no margin for it, and its cards scroll rather than turn as slides. */
+.slide-number { position: fixed; right: 0; bottom: 2vh; width: 52px; min-height: var(--frame-row); z-index: 40;
+  display: flex; align-items: center; justify-content: center; pointer-events: none;
+  font: 400 var(--ui-font)/1 var(--serif); font-variant-numeric: lining-nums tabular-nums; color: var(--ink-2); }
+:root[data-layout="phone"] .slide-number { display: none; }
+
 /* The corner buttons, bottom left: the theme switch (the moon in light pages, the sun in dark ones), full screen, and
    the keys. Quiet furniture, as in the dashboard's running head: no box, the icon in --ink-2, oxblood on hover. The
    theme switch stays on phones, where there is no T key; the title's running head has a labeled copy. */
@@ -683,7 +690,7 @@ main { position: relative; }
 
 /* ---------- Print: the narrative as a readable document ---------- */
 @media print {
-  .progress, .chapters, .theme-btn, .presenter-btn, .help-btn, .data-btn, .card-data-btn, .scroll-cue, .tooltip, .status-toast,
+  .progress, .chapters, .slide-number, .theme-btn, .presenter-btn, .help-btn, .data-btn, .card-data-btn, .scroll-cue, .tooltip, .status-toast,
   .sources-btn, .card-sources-btn, .frame-label, .frame-caption, .frame-credit, .card .presenter { display: none !important; }
   :root[data-layout] .card { width: auto; height: auto; clip-path: none; overflow: visible; white-space: normal; }
   .card .source, .card .credit { display: block !important; }
