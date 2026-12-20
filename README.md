@@ -2,23 +2,19 @@
 
 [![The title screen of the story, "You are number 2,700", above a line of grey dots that ends in a ringed dark red dot](story/assets/og-image.png)][story]
 
-This repository contains the data pipeline and analysis of book borrowing at The Seattle Public Library across print books, e-books, and e-audiobooks. The work was done for the Business Intelligence and Data Visualization course of the master's program in Data Analytics and Artificial Intelligence at Transport and Telecommunication Institute.
-
-The results are published as a data story, [You are number 2,700][story], and an interactive [dashboard][dashboard].
-
-This is university coursework and is not affiliated with The Seattle Public Library.
+This repository contains the data pipeline and analysis of book borrowing at The Seattle Public Library across print books, e-books, and e-audiobooks, published as a data story, [You are number 2,700][story], and an interactive [dashboard][dashboard]. The work was done for the Business Intelligence and Data Visualization course of the master's program in Data Analytics and Artificial Intelligence at Transport and Telecommunication Institute.
 
 [story]: <https://daniilsjb.github.io/tsi-bidv/>
 [dashboard]: <https://daniilsjb.github.io/tsi-bidv/dashboard/>
 
 ## Questions
 
-The library levy that Seattle voters approved in August 2026 funds the library's collections from 2027 to 2033. The analysis takes the view of the library's collections management, which has to decide how to split that budget across print books, e-books, and e-audiobooks, and which rules for digital access should come with the split. It asks:
+In August 2026, Seattle voters renewed the library levy, which pays for more than half of the library's budget for books and materials from 2027 to 2033. The analysis takes the view of the library's collections management and asks how that budget should be split across print books, e-books, and e-audiobooks to decide how long readers wait. The answer depends on four questions:
 
-1. How has demand shifted across print books, e-books, and e-audiobooks?
-2. What does each format cost per checkout, compared with its price per copy?
-3. How concentrated is digital demand?
-4. What would current trends cost by 2033, compared with the levy?
+1. Where did readers go?
+2. What does a queue cost?
+3. What controls the wait?
+4. What can the levy pay for?
 
 ## Data
 
