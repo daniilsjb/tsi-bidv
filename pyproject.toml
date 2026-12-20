@@ -7,6 +7,7 @@ name = "tsi-bidv"
 version = "0.1.0"
 description = "Seattle Public Library checkouts: data pipeline and analysis"
 requires-python = ">=3.14"
+license = "MIT"
 dependencies = [
     "altair==6.3.0",
     "duckdb==1.5.6",

@@ -99,3 +99,7 @@ The notebooks in `notebooks/` are paired with percent-format scripts by [Jupytex
 | `data/external/` | Figures entered by hand from the library's publications                |
 | `data/processed/`| Cleaned data and the answers to the four questions                     |
 | `assets/fonts/`  | EB Garamond and Source Serif 4, under the SIL Open Font License        |
+
+## License
+
+The code and the analysis are under the [MIT License](LICENSE). The fonts in `assets/fonts/` and the chart libraries in `dashboard/vendor/` and `story/js/vendor/` keep their own licenses, which sit next to them. The data belongs to its sources, listed under [Data](#data).
